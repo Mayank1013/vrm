@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRM vision site</title>
+<meta name="claude:search" content="A one-page vision site for VRM, a customer-level intelligence layer for a life insurer. The front page has an animated isometric diagram showing how a customer moment becomes a decision, an agent action, a channel touch and a record. Below it are a one-customer story, guesstimate business impact and a three-phase roadmap. Light grey and blue, isometric tiles, concept draft.">
+<meta name="description" content="Vision concept: one relationship, every moment that matters. A customer-level intelligence layer that decides whom to reach, how and about what.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="VRM, back to top">
+      <svg width="26" height="26" viewBox="0 0 24 26" aria-hidden="true">
+        <polygon points="12,1 22,6.5 12,12 2,6.5" fill="#6C9CFF"/>
+        <polygon points="2,6.5 12,12 12,25 2,19" fill="#2F66DB"/>
+        <polygon points="22,6.5 12,12 12,25 22,19" fill="#0A2A5E"/>
+      </svg>
+      VRM
+    </a>
+    <ul>
+      <li><a href="#idea">The idea</a></li>
+      <li><a href="#why">Why now</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <span class="tag">Concept draft</span>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Vision concept for HDFC Life servicing</p>
+      <h1>One relationship. Every moment that matters.</h1>
+      <p class="lede">VRM is the intelligence layer that decides whom to reach, how, and about what. Then it hands each moment to the right agent, channel or person.</p>
+      <div class="cta">
+        <a class="btn primary" href="#story">See one customer's story</a>
+        <a class="btn ghost" href="#impact">Business impact</a>
+      </div>
+    </div>
+
+    <div class="hero-demo">
+      <div class="stage" id="stage">
+        <svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet">
+          <title id="vrm-t">How VRM works</title>
+          <desc id="vrm-d">An isometric diagram. A customer moment enters VRM, which decides whom, how and what. A sub-agent runs the playbook, a channel reaches the customer, a fulfilment bot can finish the job, and the outcome is written back to Customer 360.</desc>
+        </svg>
+        <div class="player">
+          <div class="chips" role="group" aria-label="Choose a customer moment">
+            <button class="chip" data-s="debit" type="button">Auto-debit off</button>
+            <button class="chip" data-s="policy" type="button">New policy</button>
+            <button class="chip" data-s="bday" type="button">Birthday</button>
+            <button class="chip" data-s="complaint" type="button">Severe complaint</button>
+            <button class="pp" id="pp" type="button" aria-label="Pause animation">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <ol class="steps" id="steps">
+            <li data-i="0"><span>1</span>Signal</li>
+            <li data-i="1"><span>2</span>Decide</li>
+            <li data-i="2"><span>3</span>Act</li>
+            <li data-i="3"><span>4</span>Remember</li>
+          </ol>
+          <p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="idea">
+  <div class="wrap">
+    <div class="box">
+      <h2>Today, every team talks to the same customer on its own. VRM makes it one voice.</h2>
+      <div class="trio">
+        <article>
+          <h3>Decide</h3>
+          <p>One brain per customer picks whom to reach, how, and about what. It also holds back when silence is the better move.</p>
+        </article>
+        <article>
+          <h3>Act</h3>
+          <p>Sub-agents run one playbook per moment, across voice, WhatsApp, email, SMS and people. Welcome calls, detag saves and the persistency bot all plug in here.</p>
+        </article>
+        <article>
+          <h3>Remember</h3>
+          <p>Customer 360 keeps every touch and outcome, so each next decision starts smarter than the last.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <p class="kicker">Why now</p>
+    <h2>The signals are already in HDFC Life's public numbers.</h2>
+    <div class="stats">
+      <article class="stat reveal">
+        <b>83%</b>
+        <h3>13th-month persistency</h3>
+        <p>H1 FY27, down from 86% a year earlier.</p>
+      </article>
+      <article class="stat reveal">
+        <b>22.3%</b>
+        <h3>Total expense ratio</h3>
+        <p>H1 FY27, up from 21.6%. Cost to serve is under pressure.</p>
+      </article>
+      <article class="stat reveal">
+        <b>70%+</b>
+        <h3>First-time buyers</h3>
+        <p>Share of new customers in FY26 who had no earlier HDFC Life policy.</p>
+      </article>
+      <article class="stat reveal">
+        <b>46M</b>
+        <h3>Lives insured in FY26</h3>
+        <p>Every one is a relationship that today runs through many separate teams.</p>
+      </article>
+    </div>
+    <p class="src">Sources:
+      <a href="https://cafemutual.com/news/insurance/39102-hdfc-life-jul-sep-profit-rises-15-to-rs-540-crore">Cafemutual, Q2 FY27 results</a>,
+      <a href="https://nsearchives.nseindia.com/corporate/PRASAD_23042026224833_EarningsCallTranscript.pdf">HDFC Life Q4 FY26 earnings call</a>.
+    </p>
+  </div>
+</section>
+
+<section id="story" class="tint">
+  <div class="wrap">
+    <p class="kicker">One customer, thirteen months</p>
+    <h2>Asha's first year, with and without VRM.</h2>
+    <p class="sub">An illustrative customer. The difference is not more calls. It is one thread that knows what happened before.</p>
+
+    <div class="story" role="table" aria-label="Asha's first thirteen months, today and with VRM">
+      <div class="srow head" role="row">
+        <div role="columnheader">When</div>
+        <div role="columnheader">Today</div>
+        <div role="columnheader">With VRM</div>
+      </div>
+      <div class="srow" role="row">
+        <div class="when" role="cell">Day 0<small>Policy issued</small></div>
+        <div class="now" role="cell"><em>Today</em>A generic SMS from one team.</div>
+        <div class="vrm" role="cell"><em>With VRM</em>Welcome on WhatsApp, then a call. Preferences saved.</div>
+      </div>
+      <div class="srow" role="row">
+        <div class="when" role="cell">Month 5<small>Birthday</small></div>
+        <div class="now" role="cell"><em>Today</em>Nobody owns the moment.</div>
+        <div class="vrm" role="cell"><em>With VRM</em>A short, personal message. No sales push.</div>
+      </div>
+      <div class="srow" role="row">
+        <div class="when" role="cell">Month 12<small>Auto-debit switched off</small></div>
+        <div class="now" role="cell"><em>Today</em>No one is told.</div>
+        <div class="vrm" role="cell"><em>With VRM</em>The signal fires. The VSM agent calls and offers to restore it.</div>
+      </div>
+      <div class="srow" role="row">
+        <div class="when" role="cell">Month 13<small>Renewal due</small></div>
+        <div class="now bad" role="cell"><em>Today</em>Premium missed. The policy lapses.</div>
+        <div class="vrm good" role="cell"><em>With VRM</em>Mandate restored. Premium collected.</div>
+      </div>
+      <div class="srow" role="row">
+        <div class="when" role="cell">Always<small>The record</small></div>
+        <div class="now" role="cell"><em>Today</em>Each team sees a different slice.</div>
+        <div class="vrm" role="cell"><em>With VRM</em>One Customer 360. Every touch written back.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <p class="kicker">Business impact</p>
+    <h2>What it could be worth: a guesstimate to react to.</h2>
+    <p class="sub">The persistency lever, sized in three scenarios. Every input is an assumption. The pilot, run with a control group, replaces each one with a measured value.</p>
+
+    <div class="scen">
+      <article class="sc reveal" data-v="47">
+        <h3>Cautious</h3>
+        <p class="big"><span class="num" data-to="47">47</span><small> cr a year</small></p>
+        <p class="pts">about 0.3 points of 13th-month persistency</p>
+        <div class="bar"><i style="--w:17%"></i></div>
+        <ul><li>20% of lapsed premium is addressable</li><li>10% of that is saved</li></ul>
+      </article>
+      <article class="sc base reveal" data-v="142">
+        <h3>Base</h3>
+        <p class="big"><span class="num" data-to="142">142</span><small> cr a year</small></p>
+        <p class="pts">about 1.0 point of 13th-month persistency</p>
+        <div class="bar"><i style="--w:50%"></i></div>
+        <ul><li>30% of lapsed premium is addressable</li><li>20% of that is saved</li></ul>
+      </article>
+      <article class="sc reveal" data-v="283">
+        <h3>Stretch</h3>
+        <p class="big"><span class="num" data-to="283">283</span><small> cr a year</small></p>
+        <p class="pts">about 2.0 points of 13th-month persistency</p>
+        <div class="bar"><i style="--w:100%"></i></div>
+        <ul><li>40% of lapsed premium is addressable</li><li>30% of that is saved</li></ul>
+      </article>
+    </div>
+
+    <p class="formula">Lapse pool, about ₹2,360 cr (FY26 regular-premium new business of ₹13,879 cr, times the 17% not renewed at month 13) × addressable share × save rate. First-year effect only: saved premium keeps renewing after this, and that is not counted.</p>
+
+    <div class="levers">
+      <article class="lever reveal">
+        <h3>Protect renewals</h3>
+        <p>Reach at-risk customers before the policy lapses. Detag saves come first.</p>
+        <small>Measured as: save rate against a control group</small>
+      </article>
+      <article class="lever reveal">
+        <h3>Lower cost to serve</h3>
+        <p>AI takes routine contacts. People keep the severe and the sensitive.</p>
+        <small>Guess: about ₹4.8 cr saved per million contacts moved, at ₹60 per human contact and ₹12 per AI contact</small>
+      </article>
+      <article class="lever reveal">
+        <h3>Fewer complaints</h3>
+        <p>Act on the signal before the customer has to complain.</p>
+        <small>Measured as: complaints per thousand policies</small>
+      </article>
+      <article class="lever reveal">
+        <h3>Deepen the relationship</h3>
+        <p>The right moment for the right offer: protection, a second policy.</p>
+        <small>Measured as: second-policy conversion</small>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" class="tint">
+  <div class="wrap">
+    <p class="kicker">How we get there</p>
+    <h2>Prove it small, then let each new use case plug in.</h2>
+    <p class="sub">VSM is built as the first instance of the framework, not as a one-off bot. Each gate decides whether to go on.</p>
+
+    <div class="phases">
+      <article class="phase reveal">
+        <header><b>VSM</b><span>Prove</span></header>
+        <h3>Save customers who detag auto-debit</h3>
+        <ul>
+          <li>One trigger, one agent, voice</li>
+          <li>About 1,000 cases with a control group</li>
+          <li>Outcomes written back to Customer 360</li>
+        </ul>
+        <p class="gate"><i></i>Gate: save-rate uplift against control, and cost per contact</p>
+      </article>
+      <article class="phase reveal">
+        <header><b>VEM</b><span>Scale</span></header>
+        <h3>Engage across more moments</h3>
+        <ul>
+          <li>Welcome calling, birthday and the persistency bot join</li>
+          <li>One shared contact policy decides who goes first</li>
+          <li>Voice plus WhatsApp, with a standard playbook format</li>
+        </ul>
+        <p class="gate"><i></i>Gate: fewer contacts per customer while saves hold</p>
+      </article>
+      <article class="phase reveal">
+        <header><b>VRM</b><span>Orchestrate</span></header>
+        <h3>One relationship across the lifecycle</h3>
+        <ul>
+          <li>Live signals and a decision engine that learns</li>
+          <li>Tiered escalation to people and leadership</li>
+          <li>Many fulfilment hand-offs; later, a channel for customers' own AI agents</li>
+        </ul>
+        <p class="gate"><i></i>Gate: cost per retained policy and complaint rate</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Concept draft for discussion.</strong> Figures marked as a guess or scenario are illustrative assumptions, not forecasts. Public figures are from HDFC Life disclosures as reported in the sources above, plus the <a href="https://www.indiainfoline.com/company/hdfc-life-insurance-company-ltd/directors-report/21997">FY26 directors' report</a> for regular-premium new business.</p>
+  </div>
+</footer>
+
+<script src="diagram.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
