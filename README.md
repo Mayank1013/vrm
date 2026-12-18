@@ -5,7 +5,7 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 ## Pages
 Left navigation, no page scroll on desktop:
 1. **Vision**: the idea and an animated isometric diagram of how VRM works.
-2. **How it works**: six animated data flows (auto-debit off, new policy, renewal, severe complaint, cannot reach, birthday), with the data and the checks at every step.
+2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
 3. **Playground**: change a customer and the rules and see what VRM decides and why. A second mode runs the same rules over 1,000 synthetic customers.
 4. **Story**: one customer across thirteen months, eight illustrated and animated moments.
 5. **Features**: the complete feature list (72 features, tagged by phase), searchable.

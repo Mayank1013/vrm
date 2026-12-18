@@ -53,7 +53,11 @@ window.VRM = window.VRM || { pages: {} };
     cross: '<path d="M6 6l12 12M18 6L6 18"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/>',
     link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
-    cal: '<rect x="4" y="5" width="16" height="15" rx="2.2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2.2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.6 6.2a3 3 0 005.2 0zM19 7l-2.6 6.2a3 3 0 005.2 0z"/>',
+    flask: '<path d="M9.5 3h5M10.5 3v6L5 18.6A1.7 1.7 0 006.5 21h11a1.7 1.7 0 001.5-2.4L13.5 9V3"/><path d="M7.6 15h8.8"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>',
+    app: '<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 17.5h3"/>'
   };
   VRM.icons = I;
   VRM.ic = function (name, size, cls) {
