@@ -2,8 +2,13 @@
    Plain SVG + vanilla JS. No dependencies. */
 (function () {
   'use strict';
-  var svg = document.getElementById('vrm');
-  if (!svg) return;
+  var stopFn = null;
+  VRM.iso = {
+    mount: function () { var s = document.getElementById('vrm'); if (s) stopFn = build(s); },
+    unmount: function () { if (stopFn) stopFn(); stopFn = null; }
+  };
+  function build(svg) {
+  var dead = false, raf = 0;
 
   var NS = 'http://www.w3.org/2000/svg';
   var K = 0.8660254;
@@ -75,7 +80,7 @@
   }
   function mkNode(id, x, y, icon, label, o) {
     o = o || {};
-    var g = el('g', { 'class': 'node' + (o.red ? ' red' : '') }, gScene);
+    var g = el('g', { 'class': 'node' + (o.red ? ' red' : '') + (o.chc ? ' chn' : ''), style: o.chc ? '--c:' + o.chc : '' }, gScene);
     prism(g, x, y, 16, 16, PL, 18, 'ped' + (o.ghost ? ' ghost' : ''));
     var b = P(x, y, PL + 18 + 22);
     var bg = el('g', { transform: 'translate(' + f(b[0]) + ' ' + f(b[1]) + ')' }, g);
@@ -87,7 +92,8 @@
 
   var mLab = ['New policy', 'Auto-debit off', 'Birthday', 'Complaint'];
   var aLab = ['Welcome', 'VSM detag', 'Birthday', 'Persistency bot'];
-  var cLab = ['Voice', 'WhatsApp', 'Email, SMS', 'Human team'];
+  var cLab = ['Voice', 'WhatsApp', 'SMS', 'Human team'];
+  var CHC = ['#1E88E5', '#1FAF5A', '#E39A00', '#D93A8C'];
 
   prism(gScene, MX, 0, 34, 128, 0, PL, 'platform');
   groundTitle('MOMENTS', MX, 112);
@@ -114,7 +120,7 @@
 
   prism(gScene, CX, 0, 34, 128, 0, PL, 'platform');
   groundTitle('CHANNELS', CX, 112);
-  ['phone', 'chat', 'mail', 'person'].forEach(function (ic, i) { mkNode('c' + i, CX, Y[i], ic, cLab[i], { red: i === 3 }); });
+  ['phone', 'chat', 'mail', 'person'].forEach(function (ic, i) { mkNode('c' + i, CX, Y[i], ic, cLab[i], { chc: CHC[i] }); });
 
   prism(gScene, EX, 0, 34, 80, 0, PL, 'platform');
   groundTitle('CUSTOMER', EX, 70);
@@ -171,9 +177,9 @@
       if (!cancelled && w.fn) w.fn(w.ease(p));
       if (p >= 1) { waiters.splice(i, 1); w.res(); }
     }
-    requestAnimationFrame(frame);
+    if (!dead) raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
   var lin = function (p) { return p; };
   var inOut = function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
   function tween(dur, fn, ease) {
@@ -235,9 +241,10 @@
     trails.push(trail);
     var len = trail.getTotalLength();
     trail.style.strokeDasharray = len;
+    if (o.color) trail.style.stroke = o.color;
     if (fast) { trail.style.strokeDashoffset = 0; return Promise.resolve(); }
     trail.style.strokeDashoffset = len;
-    var color = o.red ? '#D7263D' : '#2F6BF0';
+    var color = o.color || (o.red ? '#D7263D' : '#2F6BF0');
     var pk = el('g', {}, gTop);
     el('circle', { r: 15, fill: color, 'fill-opacity': 0.16 }, pk);
     el('ellipse', { cx: 0, cy: 16, rx: 8, ry: 4, fill: '#0A2A5E', 'fill-opacity': 0.16 }, pk);
@@ -305,13 +312,13 @@
       nodeOn('a' + s.a, aLab[s.a]);
       await sendRoute(rA(s.a)); if (!alive()) return;
       clearPills();
-      await Promise.all(s.ch.map(function (k) { nodeOn('c' + k, cLab[k]); return sendRoute(rC(s.a, k)); })); if (!alive()) return;
+      await Promise.all(s.ch.map(function (k) { nodeOn('c' + k, cLab[k]); return sendRoute(rC(s.a, k), { color: CHC[k] }); })); if (!alive()) return;
     } else {
       nodeOn('c' + s.ch[0], cLab[s.ch[0]], true);
       await sendRoute(rH(s.ch[0]), { red: true, speed: 230 }); if (!alive()) return;
     }
     clearPills();
-    await Promise.all(s.ch.map(function (k) { return sendRoute(rE(k), { red: s.red }); })); if (!alive()) return;
+    await Promise.all(s.ch.map(function (k) { return sendRoute(rE(k), { red: s.red, color: s.red ? null : CHC[k] }); })); if (!alive()) return;
     nodeOn('cust', s.out, s.red);
     if (s.ful) {
       await W(350); if (!alive()) return;
@@ -371,8 +378,10 @@
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.1 }).observe(document.getElementById('stage'));
   }
 
-  var go = function () { if (reduce) showFinal(0); else loop(0); };
+  var go = function () { if (dead) return; if (reduce) showFinal(0); else loop(0); };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 
   window.__vrm = { choose: choose, count: SC.length };
+  return function () { dead = true; runTok++; cancelAnimationFrame(raf); };
+  }
 })();
