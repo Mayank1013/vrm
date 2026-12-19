@@ -1,21 +1,23 @@
-/* Vision: one page. One isometric picture of VRM stays on screen; the Next button walks through the story
-   by changing what that picture shows (see VRM.iso.mode in iso.js). Slide 0 is the picture running on its own. */
+/* Vision: one page. Text on the left, one isometric picture of VRM on the right. Slide 0 shows the whole vision
+   running on its own; the Next button then rebuilds it piece by piece (see BUILD in iso.js). */
 (function () {
   'use strict';
   var $ = VRM.$, ic = VRM.ic, esc = VRM.esc;
 
   var SL = [
-    { mode: 'intro', e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.' },
-    { mode: 'problem', e: 'The problem', h: 'Today, customers hear from us in pieces.', p: 'Welcome, renewals, collections and service each reach out on their own. Nobody sees the whole picture, least of all the customer.' },
-    { mode: 'picture', e: 'The picture', h: 'VRM keeps one live picture of every customer.', p: 'Payments, policy, past calls, language and consent come together in one view that updates with every touch.' },
-    { mode: 'decision', e: 'The decision', h: 'Then it makes one decision, for one person.', p: 'Whom to reach, how, about what, and when. Always inside the customer\'s consent and our contact limits.' },
-    { mode: 'agents', e: 'The specialists', h: 'The right specialist takes it from there.', p: 'Welcome, auto-debit, birthday and more: each is a small agent with its own playbook. Fulfilment bots finish the paperwork.' },
-    { mode: 'people', e: 'The people', h: 'And when it matters, a person steps in.', p: 'Severe or high-value cases go straight to a senior desk or to leadership, with the full history already on screen.' },
-    { mode: 'loop', e: 'The loop', h: 'Every conversation makes the next one smarter.', p: 'Outcomes flow back into the picture. What works is repeated, and a control group keeps the proof honest.' },
-    { mode: 'year', e: 'The year', h: 'One customer. One year. One relationship.', p: 'From her welcome to her renewal, Asha hears from one voice that remembers. Nothing collides, nothing repeats, nothing falls through.' },
-    { mode: 'start', e: 'The start', h: 'Start small. Prove it. Then let it grow.', p: 'Begin with one pilot: customers whose auto-debit has switched off. Prove the save rate against a control group, then give the brain more moments.', cta: true }
+    { mode: 'intro', b: 6, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.' },
+    { mode: 'problem', b: 1, f: 0, e: 'The problem', h: 'Today, customers hear from us in pieces.', p: 'Welcome, renewals, collections and service each reach out on their own. Nobody sees the whole picture, least of all the customer.' },
+    { mode: 'picture', b: 2, f: 1, e: 'The picture', h: 'VRM keeps one live picture of every customer.', p: 'Payments, policy, past calls, language and consent come together in one view that updates with every touch.' },
+    { mode: 'decision', b: 3, f: 2, e: 'The decision', h: 'Then it makes one decision, for one person.', p: 'Whom to reach, how, about what, and when. Always inside the customer\'s consent and our contact limits.' },
+    { mode: 'agents', b: 4, f: 3, e: 'The specialists', h: 'The right specialist takes it from there.', p: 'Welcome, auto-debit, birthday and more: each is a small agent with its own playbook. Fulfilment bots finish the paperwork.' },
+    { mode: 'people', b: 5, f: 4, e: 'The people', h: 'And when it matters, a person steps in.', p: 'Severe or high-value cases go straight to a senior desk or to leadership, with the full history already on screen.' },
+    { mode: 'loop', b: 6, f: 5, e: 'The loop', h: 'Every conversation makes the next one smarter.', p: 'Outcomes flow back into the picture. What works is repeated, and a control group keeps the proof honest.' },
+    { mode: 'year', b: 6, f: -1, e: 'The year', h: 'One customer. One year. One relationship.', p: 'From her welcome to her renewal, Asha hears from one voice that remembers. Nothing collides, nothing repeats, nothing falls through.' },
+    { mode: 'start', b: 6, f: -1, e: 'The start', h: 'Start small. Prove it. Then let it grow.', p: 'Begin with one pilot: customers whose auto-debit has switched off. Prove the save rate against a control group, then give the brain more moments.', cta: true }
   ];
   var N = SL.length;
+  /* the pieces the picture is built from, in the order the chapters add them */
+  var LAYERS = ['Channels', 'Customer 360', 'Signals', 'Specialists', 'People', 'Learning loop'];
 
   VRM.pages.vision = {
     nav: 'Vision', icon: 'story', title: 'Vision', noHead: true,
@@ -23,16 +25,9 @@
       var DUR = 10, last = N - 1, i = 0, playing = true;
       el.innerHTML =
         '<div class="sty is-intro" id="sty">' +
-          '<div class="sty-art" id="stage">' +
+          '<div class="sty-left">' +
             '<div class="sty-copy" id="scopy" aria-live="polite"></div>' +
-            '<div class="iso-wrap" id="isoWrap">' +
-              '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="0 0 912 624" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric picture. A customer moment enters the VRM tower, which decides whom to reach, how and about what. A sub-agent takes the moment, one or more channels reach the customer, and the outcome is saved to Customer 360.</desc></svg>' +
-            '</div>' +
             '<div class="hud-bar">' +
-              '<div class="hud-steps">' +
-                '<ol class="steps" id="steps"><li data-i="0"><span>1</span>Signal</li><li data-i="1"><span>2</span>Decide</li><li data-i="2"><span>3</span>Act</li><li data-i="3"><span>4</span>Remember</li></ol>' +
-                '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
-              '</div>' +
               '<div class="hud-pick"><span class="hud-k">See it run</span>' +
                 '<div class="chips" role="group" aria-label="Choose a customer moment">' +
                   '<button class="chip" data-s="debit" type="button">Auto-debit off</button>' +
@@ -41,7 +36,17 @@
                   '<button class="chip" data-s="complaint" type="button">Severe complaint</button>' +
                 '</div>' +
               '</div>' +
+              '<div class="hud-steps">' +
+                '<ol class="steps" id="steps"><li data-i="0"><span>1</span>Signal</li><li data-i="1"><span>2</span>Decide</li><li data-i="2"><span>3</span>Act</li><li data-i="3"><span>4</span>Remember</li></ol>' +
+                '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
+              '</div>' +
             '</div>' +
+          '</div>' +
+          '<div class="sty-art" id="stage">' +
+            '<div class="iso-wrap" id="isoWrap">' +
+              '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="-410 -224 900 534" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric picture. A customer moment enters the VRM tower, which decides whom to reach, how and about what. A sub-agent takes the moment, one or more channels reach the customer, and the outcome is saved to Customer 360.</desc></svg>' +
+            '</div>' +
+            '<ol class="layers" id="layers" aria-label="What the picture is built from">' + LAYERS.map(function (n, k) { return '<li data-k="' + k + '"><i></i>' + n + '</li>'; }).join('') + '</ol>' +
           '</div>' +
           '<div class="sty-nav">' +
             '<button class="icon-btn" id="sprev" type="button" aria-label="Previous">' + ic('prev', 18) + '</button>' +
@@ -51,7 +56,7 @@
             '<span class="sty-cnt" id="scnt"></span>' +
           '</div>' +
         '</div>';
-      var root = $('#sty', el), copy = $('#scopy', el), prog = $('#sprog', el), play = $('#splay', el), cnt = $('#scnt', el);
+      var root = $('#sty', el), copy = $('#scopy', el), layers = $('#layers', el), prog = $('#sprog', el), play = $('#splay', el), cnt = $('#scnt', el);
       prog.innerHTML = SL.map(function (c, k) { return '<button type="button" data-i="' + k + '" aria-label="' + (k === 0 ? 'Intro' : 'Chapter ' + k + ': ' + esc(c.e)) + '"><i></i></button>'; }).join('');
       prog.style.setProperty('--dur', DUR + 's');
       prog.style.gridTemplateColumns = 'repeat(' + N + ',minmax(0,1fr))';
@@ -68,6 +73,7 @@
         root.classList.toggle('is-intro', i === 0);
         copy.innerHTML = '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
           (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+        Array.prototype.forEach.call(layers.children, function (li, k) { li.classList.toggle('built', k < c.b); li.classList.toggle('now', k === c.f); });
         VRM.iso.pause(false);
         VRM.iso.mode(c.mode);
         Array.prototype.forEach.call(prog.children, function (b, k) {

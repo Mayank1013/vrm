@@ -30,8 +30,8 @@
     }
     function txt(parent, s, attrs) { var t = el('text', attrs || {}, parent); t.textContent = s; return t; }
 
-    /* view box: fixed, so the copy and the controls can sit in the empty corners of the picture */
-    var VB = { x: -420, y: -252, w: 912, h: 624 };
+    /* view box: fixed and tight to the scene */
+    var VB = { x: -410, y: -224, w: 900, h: 534 };
     svg.setAttribute('viewBox', VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h);
     var stageEl = svg.parentNode;
 
@@ -62,7 +62,7 @@
 
     /* ---------- layers ---------- */
     var root = el('g', {}, svg);
-    var gFloor = el('g', {}, root);
+    var gFloor = el('g', { 'class': 'dz' }, root);
     var gPads = el('g', {}, root);
     var gPipes = el('g', {}, root);
     var gTrail = el('g', {}, root);
@@ -117,14 +117,16 @@
     }
 
     /* pads under each zone */
-    prism(gPads, MF, 0, 28, 108, 0, T, 'pad');
-    prism(gPads, 0, AL, 108, 26, 0, T, 'pad');
-    prism(gPads, 0, HL, 110, 26, 0, T, 'pad');
-    prism(gPads, 0, UL, 98, 30, 0, T, 'pad');
-    floorText(gPads, 'MOMENTS', MF - 46, 0, 'l');
-    floorText(gPads, 'SUB-AGENTS', 118, AL + 38, 'f');
-    floorText(gPads, 'CHANNELS', 120, HL + 38, 'f');
-    floorText(gPads, 'CUSTOMER', 110, UL + 46, 'f');
+    var pd = {};
+    ['m', 'a', 'h', 'u'].forEach(function (k) { pd[k] = el('g', { 'class': 'dz' }, gPads); });
+    prism(pd.m, MF, 0, 28, 108, 0, T, 'pad');
+    prism(pd.a, 0, AL, 108, 26, 0, T, 'pad');
+    prism(pd.h, 0, HL, 110, 26, 0, T, 'pad');
+    prism(pd.u, 0, UL, 98, 30, 0, T, 'pad');
+    floorText(pd.m, 'MOMENTS', MF - 46, 0, 'l');
+    floorText(pd.a, 'SUB-AGENTS', 118, AL + 38, 'f');
+    floorText(pd.h, 'CHANNELS', 120, HL + 38, 'f');
+    floorText(pd.u, 'CUSTOMER', 110, UL + 46, 'f');
 
     /* Customer 360 memory: the ring the tower stands on */
     var fnd = el('g', { 'class': 'found dz' }, gPads);
@@ -134,7 +136,7 @@
     /* ---------- pipes, grouped by stage so a slide can fade the ones it does not need ---------- */
     var PZ = T + 0.4;
     var gP = {};
-    ['in', 'ag', 'out', 'ch', 'ret'].forEach(function (k) { gP[k] = el('g', { 'class': 'pz dz' }, gPipes); });
+    ['in', 'ag', 'out', 'ch', 'ret', 'hd', 'fu'].forEach(function (k) { gP[k] = el('g', { 'class': 'pz dz' }, gPipes); });
     function pipe(zone, route) {
       var d = 'M' + route.map(function (p) { var s = Q(p[0], p[1], PZ); return r1(s[0]) + ' ' + r1(s[1]); }).join(' L');
       el('path', { 'class': 'pipe', d: d }, gP[zone]);
@@ -147,12 +149,16 @@
     pipe('ag', [[AF[0], B2], [AF[3], B2]]);
     AF.forEach(function (f) { pipe('ag', [[f, B2], [f, AL - 24]]); });
     AF.forEach(function (f) { pipe('out', [[f, AL + 24], [f, B3]]); });
-    pipe('out', [[HF[0], B3], [HF[4], B3]]);
-    HF.forEach(function (f) { pipe('out', [[f, B3], [f, HL - 24]]); });
-    HF.forEach(function (f) { pipe('ch', [[f, HL + 24], [f, B4]]); });
-    pipe('ch', [[HF[0], B4], [HF[4], B4]]);
+    pipe('out', [[HF[0], B3], [HF[3], B3]]);
+    HF.slice(0, 4).forEach(function (f) { pipe('out', [[f, B3], [f, HL - 24]]); });
+    HF.slice(0, 4).forEach(function (f) { pipe('ch', [[f, HL + 24], [f, B4]]); });
+    pipe('ch', [[HF[0], B4], [HF[3], B4]]);
     pipe('ch', [[UF, B4], [UF, UL - 24]]);
-    pipe('ch', [[UF, UL], [XF, UL]]);
+    pipe('hd', [[HF[3], B3], [HF[4], B3]]);
+    pipe('hd', [[HF[4], B3], [HF[4], HL - 24]]);
+    pipe('hd', [[HF[4], HL + 24], [HF[4], B4]]);
+    pipe('hd', [[HF[3], B4], [HF[4], B4]]);
+    pipe('fu', [[UF, UL], [XF, UL]]);
     pipe('ret', [[UF, UL + 8], [RF, UL + 8], [RF, 70], [-70, 70], [-70, 28]]);
 
     /* "CUSTOMER 360", printed on the ring (drawn over the pipes, with a pale halo so it stays readable) */
@@ -223,12 +229,15 @@
     })();
 
     /* things the slides can dim (everything not named in a slide's "lit" list fades back) */
-    var dim = { tower: [gTower], found: [fnd, gMem], p_in: [gP['in']], p_ag: [gP.ag], p_out: [gP.out], p_ch: [gP.ch], p_ret: [gP.ret] };
+    var dim = { tower: [gTower], found: [fnd, gMem], p_in: [gP['in']], p_ag: [gP.ag], p_out: [gP.out], p_ch: [gP.ch], p_ret: [gP.ret], p_hd: [gP.hd], p_fu: [gP.fu], floor: [gFloor], pad_m: [pd.m], pad_a: [pd.a], pad_h: [pd.h], pad_u: [pd.u] };
     Object.keys(nodes).forEach(function (k) { dim[k] = [nodes[k].g]; });
-    function applyLit(lit) {
+    /* lit: what the slide is about (full strength). built: what exists by now (the rest is not drawn yet).
+       Built but not lit fades back. null means everything. */
+    function applyLit(lit, built) {
       Object.keys(dim).forEach(function (k) {
-        var off = !!lit && lit.indexOf(k) === -1;
-        dim[k].forEach(function (e) { e.classList.toggle('dim', off); });
+        var off = !!built && built.indexOf(k) === -1;
+        var back = !off && !!lit && lit.indexOf(k) === -1 && k.indexOf('pad_') !== 0 && k !== 'floor';
+        dim[k].forEach(function (e) { e.classList.toggle('off', off); e.classList.toggle('dim', back); });
       });
     }
 
@@ -580,16 +589,26 @@
       await W(2600);
     }
 
+    /* the picture is built up over the story: each chapter adds a piece, earlier pieces stay (faded) */
+    var BUILD = {
+      today:  ['c0', 'c1', 'c2', 'c3', 'cust', 'p_ch', 'pad_h', 'pad_u'],
+      brain:  ['tower', 'found', 'floor'],
+      moms:   ['m0', 'm1', 'm2', 'm3', 'p_in', 'pad_m'],
+      agents: ['a0', 'a1', 'a2', 'a3', 'ful', 'p_ag', 'p_out', 'p_fu', 'pad_a'],
+      people: ['c4', 'p_hd'],
+      loop:   ['p_ret']
+    };
+    function upto(n) { return [].concat.apply([], ['today', 'brain', 'moms', 'agents', 'people', 'loop'].slice(0, n).map(function (k) { return BUILD[k]; })); }
     var MODES = {
-      intro:    { lit: null, run: iterIntro, pan: null },
-      problem:  { lit: ['c0', 'c1', 'c2', 'c3', 'cust', 'p_ch'], run: iterProblem, pan: 0.68 },
-      picture:  { lit: ['tower', 'found'], run: iterPicture, pan: 0.46 },
-      decision: { lit: ['tower', 'found', 'm1', 'p_in'], run: iterDecision, pan: 0.58 },
-      agents:   { lit: ['tower', 'a0', 'a1', 'a2', 'a3', 'ful', 'p_ag'], run: iterAgents, pan: 0.67 },
-      people:   { lit: ['tower', 'found', 'm3', 'c4', 'cust', 'p_in', 'p_out', 'p_ch', 'p_ret'], run: iterPeople, pan: 0.64 },
-      loop:     { lit: ['tower', 'found', 'cust', 'p_ret'], run: iterLoop, pan: 0.6 },
-      year:     { lit: null, run: iterYear, pan: 0.6 },
-      start:    { lit: ['tower', 'found', 'm1', 'a1', 'c0', 'cust', 'ful', 'p_in', 'p_ag', 'p_out', 'p_ch', 'p_ret'], run: iterStart, pan: 0.52 }
+      intro:    { lit: null, built: null, run: iterIntro, pan: null },
+      problem:  { lit: BUILD.today, built: upto(1), run: iterProblem, pan: 0.68 },
+      picture:  { lit: ['tower', 'found'], built: upto(2), run: iterPicture, pan: 0.46 },
+      decision: { lit: ['tower', 'found'].concat(BUILD.moms), built: upto(3), run: iterDecision, pan: 0.58 },
+      agents:   { lit: ['tower'].concat(BUILD.agents), built: upto(4), run: iterAgents, pan: 0.67 },
+      people:   { lit: ['tower', 'found', 'm3', 'cust', 'p_in', 'p_out', 'p_ch', 'p_ret', 'c4', 'p_hd'], built: upto(5), run: iterPeople, pan: 0.64 },
+      loop:     { lit: ['tower', 'found', 'cust', 'p_ret'], built: upto(6), run: iterLoop, pan: 0.6 },
+      year:     { lit: null, built: null, run: iterYear, pan: 0.6 },
+      start:    { lit: ['tower', 'found', 'm1', 'a1', 'c0', 'cust', 'ful', 'p_in', 'p_ag', 'p_out', 'p_ch', 'p_ret', 'p_fu'], built: null, run: iterStart, pan: 0.52 }
     };
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -607,7 +626,7 @@
       cur = key;
       var tok = ++runTok;
       svg.setAttribute('data-mode', key);
-      reset(); clearKeep(); applyLit(m.lit);
+      reset(); clearKeep(); applyLit(m.lit, m.built);
       curText = '';
       if (key === 'intro') { introIdx = introFrom; introFrom = 0; }
       else { setChip(null); steps.forEach(function (li) { li.classList.remove('on', 'done'); }); }

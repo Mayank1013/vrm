@@ -105,12 +105,13 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm .gt{font-size:10.5px;font-weight:600;letter-spacing:.22em;fill:#AEBBD3}
 #vrm .gt.mem{font-size:10px;fill:#7E96BF;paint-order:stroke;stroke:#E8EFFA;stroke-width:5px;stroke-linejoin:round}
 #vrm .gt-h{font-size:10.5px;font-weight:600;letter-spacing:.2em;fill:#9AA6BA}
-#vrm .key-t{font-size:11.5px;fill:#5B677D}
+#vrm .key-t{font-size:12.5px;fill:#5B677D}
 
 /* fading things back */
-#vrm .dz{transition:opacity .5s ease}
-#vrm .dz.dim{opacity:.2}
-#vrm .pz.dim{opacity:.35}
+#vrm .dz{transition:opacity .9s ease}
+#vrm .dz.dim{opacity:.4}
+#vrm .pz.dim{opacity:.55}
+#vrm .dz.off{opacity:0;pointer-events:none}
 
 /* Customer 360 ring */
 #vrm .fd-a{fill:#E6EEFA;stroke:#C6D6EE;stroke-width:1.2;transition:fill .6s,stroke .6s}
@@ -142,7 +143,7 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm .tile.ful .ico{stroke:#8F82D9}
 #vrm .tile.ghost .prism polygon{fill:#F6F8FC;stroke:#B9C7E0;stroke-width:1;stroke-dasharray:3 3}
 #vrm .tile.ghost .ico{stroke:#B3BFD6}
-#vrm .cap{font-size:10.5px;font-weight:500;fill:#7E8CA6;transition:fill .3s}
+#vrm .cap{font-size:11.5px;font-weight:500;fill:#7E8CA6;transition:fill .3s}
 #vrm .tile.on .cap{fill:#0F1B33}
 #vrm .tile .ok{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:opacity .3s,transform .3s}
 #vrm .tile.on .ok{opacity:1;transform:none}
@@ -160,19 +161,19 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm .slab.on.red .f-right{fill:#BA232D}
 #vrm .lt{font-size:10px;font-weight:600;letter-spacing:.26em;fill:rgba(255,255,255,.9)}
 #vrm .hub-name{font-size:22px;font-weight:600;fill:#0A2F6E;letter-spacing:.02em}
-#vrm .hub-sub{font-size:12px;fill:#6A7690}
+#vrm .hub-sub{font-size:13px;fill:#6A7690}
 
 /* pills (events) and tags (facts) */
 #vrm .pill rect,#vrm .pill path{fill:#0A2F6E}
 #vrm .pill.red rect,#vrm .pill.red path{fill:#D32029}
-#vrm .pill text{fill:#fff;font-size:13px;font-weight:500}
-#vrm .pill.sm text{font-size:11px}
+#vrm .pill text{fill:#fff;font-size:14px;font-weight:500}
+#vrm .pill.sm text{font-size:12px}
 #vrm .pill.soft rect{fill:#fff;stroke:#0B5CC4;stroke-width:1.2}
 #vrm .pill.soft text{fill:#0B5CC4;font-size:11.5px;font-weight:600;letter-spacing:.08em}
 #vrm .pill-in{animation:pillin .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pillin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 #vrm .tagg rect{fill:#fff;stroke:#C6D4EC;stroke-width:1}
-#vrm .tagg text{fill:#0F1B33;font-size:12.5px;font-weight:500}
+#vrm .tagg text{fill:#0F1B33;font-size:13.5px;font-weight:500}
 #vrm .tagg line{stroke:#9DB2D8;stroke-width:1.2}
 #vrm .tagg circle{fill:#3B7BFF}
 
@@ -434,53 +435,61 @@ body.no-head .page.pg-flows{padding:24px 40px 24px}
 .ask b{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35}
 .ask em{grid-column:1 / -1;font-style:normal;font-size:12.5px;color:var(--muted);line-height:1.5}
 /* =====================================================================
-   VISION: one card, one picture. The copy sits in the picture's empty top-left corner,
-   the controls under it. Next re-focuses the same picture.
+   VISION: text on the left, the picture on the right, controls underneath.
+   Slide 0 shows the whole picture; the chapters then build it up piece by piece.
    ===================================================================== */
-body.no-head .page.pg-vision{padding:36px 56px 28px;overflow:hidden}
-.sty{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;flex:1;min-height:0}
-.sty-art{container-type:inline-size;position:relative;background:var(--card);border-radius:28px;overflow:hidden;align-self:center;justify-self:center;aspect-ratio:912/624;width:min(100%,calc((100dvh - 158px)*1.4615))}
-.iso-wrap{position:absolute;inset:0}
+body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
+.sty{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,70%);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(28px,3.4vw,52px);flex:1;min-height:0;container-type:inline-size}
+.sty-left{grid-column:1;grid-row:1;align-self:center;display:flex;flex-direction:column;gap:clamp(18px,3.2vh,32px);min-width:0}
+.sty-art{grid-column:2;grid-row:1;align-self:center;position:relative;background:var(--card);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.iso-wrap{position:relative;flex:none;width:100%;aspect-ratio:900/534}
 .sty-art #vrm{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-/* copy */
-.sty-copy{position:absolute;z-index:2;left:3.4%;top:5%;width:33%;display:flex;flex-direction:column;gap:clamp(7px,1.1cqw,12px);pointer-events:none}
-.sty-copy a{pointer-events:auto}
+/* what the picture is built from: lights up as the chapters add each piece */
+.layers{list-style:none;margin:0;padding:6px 12px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
+.layers li{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;font-weight:500;color:var(--faint);transition:color .5s}
+.layers li i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #C9D3E4;background:transparent;transition:background .5s,box-shadow .5s}
+.layers li.built{color:var(--muted)}
+.layers li.built i{background:var(--mid);box-shadow:none}
+.layers li.now{color:var(--navy);font-weight:600}
+.layers li.now i{background:var(--blue);box-shadow:0 0 0 4px rgba(11,92,196,.16)}
+
+/* copy: a fixed-height block so the heading never jumps between slides */
+.sty-copy{display:flex;flex-direction:column;gap:12px;height:clamp(230px,38vh,310px)}
 .sty-copy>*{animation:swap .6s cubic-bezier(.2,.7,.2,1) both}
 .sty-copy>:nth-child(2){animation-delay:.07s}
 .sty-copy>:nth-child(3){animation-delay:.14s}
 .sty-copy>:nth-child(4){animation-delay:.21s}
-.sty-e{font-size:clamp(9.5px,.85cqw,11.5px);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-.sty-h{font-size:clamp(19px,3.15cqw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:600;color:var(--ink)}
-.sty-p{font-size:clamp(11px,1.2cqw,15.5px);line-height:1.55;color:var(--muted);max-width:29cqw}
-.sty-cta{display:flex;gap:clamp(12px,1.6cqw,22px);align-items:center;flex-wrap:wrap;margin-top:2px;font-size:clamp(11px,1.15cqw,14px)}
+.sty-e{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.sty-h{font-size:clamp(24px,2.3vw,34px);line-height:1.12;letter-spacing:-.03em;font-weight:600;color:var(--ink);text-wrap:balance}
+.sty-p{font-size:clamp(13.5px,1.08vw,15.5px);line-height:1.6;color:var(--muted);max-width:30em}
+.sty-cta{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
 
-/* first slide: the "see it run" bar along the bottom of the card; other slides hide it */
-.hud-bar{position:absolute;z-index:2;left:3.4%;right:3.4%;bottom:3.2%;display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(16px,3cqw,36px);transition:opacity .35s}
+/* first slide: "see it run" and the four steps sit under the copy; other slides keep the space but hide it */
+.hud-bar{display:flex;flex-direction:column;gap:18px;transition:opacity .35s}
 .sty:not(.is-intro) .hud-bar{opacity:0;visibility:hidden;pointer-events:none}
-.hud-steps{flex:1;min-width:0;max-width:52%}
-.hud-pick{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:50%}
+.hud-pick{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .hud-k{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-.chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.chip{font:500 clamp(10.5px,1.2cqw,13px)/1 var(--font);padding:clamp(6px,.55cqw,9px) clamp(9px,.85cqw,14px);border-radius:999px;border:0;background:#fff;color:var(--muted);cursor:pointer;transition:background .2s,color .2s;box-shadow:0 0 0 1px var(--line);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12.5px/1 var(--font);padding:8px 13px;border-radius:999px;border:0;background:#fff;color:var(--muted);cursor:pointer;transition:background .2s,color .2s;box-shadow:0 0 0 1px var(--line);white-space:nowrap}
 .chip:hover{color:var(--ink)}
 .chip.on{background:var(--navy);color:#fff;box-shadow:none}
 .chip[data-s="complaint"].on{background:var(--red)}
-.steps{list-style:none;margin:0 0 9px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px}
+.steps{list-style:none;margin:0 0 9px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .steps li{display:block;font-size:11.5px;font-weight:500;color:var(--faint);padding-top:7px;border-top:3px solid #E3E9F2;transition:color .3s,border-color .3s}
 .steps li span{display:none}
 .steps li.on{color:var(--navy);border-color:var(--blue2)}
 .steps li.done{color:var(--muted);border-color:var(--mid)}
-.stage-text{font-size:clamp(12px,1.3cqw,14px);line-height:1.5;color:var(--ink);min-height:3em;transition:opacity .25s}
+.stage-text{font-size:13.5px;line-height:1.5;color:var(--ink);min-height:4.5em;transition:opacity .25s}
 .stage-text.fade{opacity:0}
 
-/* controls under the card */
-.sty-nav{display:flex;align-items:center;gap:16px;padding-top:20px}
+/* controls: one row under both columns */
+.sty-nav{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:16px;padding-top:20px}
 .sty-nav .icon-btn{width:38px;height:38px}
 .sty-nav .icon-btn.pri{background:var(--navy);color:#fff}
 .sty-nav #snext{gap:8px}
 .sty-nav #snext .lbl{display:none;font-size:13.5px;font-weight:500;white-space:nowrap}
-.sty.is-intro #snext{width:auto;padding:0 18px 0 20px;background:var(--navy);color:#fff;animation:cue 2.6s ease-in-out infinite}
+.sty.is-intro #snext{width:auto;border-radius:999px;padding:0 18px 0 20px;background:var(--navy);color:#fff;animation:cue 2.6s ease-in-out infinite}
 .sty.is-intro #snext:hover{background:#0c3a88}
 .sty.is-intro #snext .lbl{display:inline}
 @keyframes cue{50%{box-shadow:0 0 0 8px rgba(11,92,196,.13)}}
@@ -606,27 +615,24 @@ body.no-head .page.pg-vision{padding:36px 56px 28px;overflow:hidden}
 
 @media (min-width:901px) and (max-height:740px){.ask em{display:none}.rm{gap:16px}.rr:not(.rr-h){min-height:26px}}
 
-/* the Vision card on small screens: copy, picture (wider than the screen, it glides), then the controls, all in normal flow */
+/* the Vision page on small screens: copy, then the picture (wider than the screen, it glides), then the steps; controls stay in reach */
 @media (max-width:900px){
-  .sty{display:flex;flex-direction:column;gap:16px}
-  .sty-art{aspect-ratio:auto!important;width:100%;display:flex;flex-direction:column;padding:22px 18px 18px;gap:14px;overflow:hidden}
-  .sty-copy{position:static;width:auto;min-height:250px;pointer-events:auto}
+  .sty{display:flex;flex-direction:column;gap:16px;container-type:normal}
+  .sty-left{display:contents}
+  .sty-copy{order:1;height:auto;min-height:250px}
+  .sty-art{order:2;width:100%;border-radius:22px}
+  .layers{display:none}
+  .hud-bar{order:3}
+  .sty-nav{order:4}
   .sty-h{font-size:27px}
   .sty-p{font-size:15px;max-width:none}
-  .sty-e{font-size:11px}
-  .iso-wrap{position:relative;inset:auto;overflow-x:auto;overflow-y:hidden;margin:0 -18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .iso-wrap{aspect-ratio:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .iso-wrap::-webkit-scrollbar{display:none}
-  .sty-art #vrm{position:static;width:230%;height:auto;aspect-ratio:912/624;max-width:none;margin-bottom:-40px}
-  .hud-bar{position:static;flex-direction:column;align-items:stretch;gap:14px}
+  .sty-art #vrm{position:static;width:230%;height:auto;aspect-ratio:900/534;max-width:none}
   .sty:not(.is-intro) .hud-bar{display:none}
-  .hud-steps{max-width:none;order:2}
-  .hud-pick{max-width:none;align-items:flex-start;order:1}
-  .chips{justify-content:flex-start}
-  .stage-text{min-height:4.5em}
   .sty-prog{gap:5px}
   .sty-cnt{display:none}
   .sty-nav #snext .lbl{display:none!important}
   .sty.is-intro #snext{width:38px;padding:0}
-  /* controls stay in reach while the copy and picture scroll */
   .sty-nav{position:sticky;bottom:0;z-index:6;margin:0 -20px;padding:16px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 38%)}
 }
