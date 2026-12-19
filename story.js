@@ -210,42 +210,84 @@
     { e: 'The start', h: 'Start small. Prove it. Then let it grow.', p: 'Begin with one pilot: customers whose auto-debit has switched off. Prove the save rate against a control group, then give the brain more moments.', art: art8, cta: true }
   ];
 
+  /* slide 0: the vision. The live isometric scene, with a short picker and the four steps around it. */
+  var HERO = { e: 'Intro' };
+  function heroArt() {
+    return '<div class="hero-copy">' +
+        '<p class="sty-e">HDFC Life · Servicing vision</p>' +
+        '<h1 class="v-h1">One relationship.<br><em>Every moment<br>that matters.</em></h1>' +
+        '<p class="v-lede">VRM is one brain behind every conversation we have with a customer. It decides whom to reach, how, and about what, then hands each moment to the right agent, channel or person.</p>' +
+      '</div>' +
+      '<div class="iso-wrap" id="isoWrap"><svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="0 0 912 624" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric picture. A customer moment enters the VRM tower, which decides whom to reach, how and about what. A sub-agent takes the moment, one or more channels reach the customer, and the outcome is saved to Customer 360.</desc></svg></div>' +
+      '<div class="hud-bar">' +
+        '<div class="hud-steps">' +
+          '<ol class="steps" id="steps"><li data-i="0"><span>1</span>Signal</li><li data-i="1"><span>2</span>Decide</li><li data-i="2"><span>3</span>Act</li><li data-i="3"><span>4</span>Remember</li></ol>' +
+          '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
+        '</div>' +
+        '<div class="hud-pick"><div class="hud-row"><span class="hud-k">See it run</span><button class="pp" id="pp" type="button" aria-label="Pause animation"></button></div>' +
+          '<div class="chips" role="group" aria-label="Choose a customer moment">' +
+            '<button class="chip" data-s="debit" type="button">Auto-debit off</button>' +
+            '<button class="chip" data-s="policy" type="button">New policy</button>' +
+            '<button class="chip" data-s="bday" type="button">Birthday</button>' +
+            '<button class="chip" data-s="complaint" type="button">Severe complaint</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  var N = CH.length + 1;
+
   VRM.pages.story = {
     nav: 'Story', icon: 'story', title: 'Story', noHead: true,
     mount: function (el) {
-      var DUR = 9, last = CH.length - 1, i = 0, playing = true;
+      var DUR = 9, last = N - 1, i = 0, playing = true, heroOn = false;
       el.innerHTML =
         '<div class="sty" id="sty">' +
           '<div class="sty-copy" id="scopy" aria-live="polite"></div>' +
           '<div class="sty-art" id="sart"></div>' +
           '<div class="sty-nav">' +
-            '<button class="icon-btn" id="sprev" type="button" aria-label="Previous chapter">' + ic('prev', 18) + '</button>' +
+            '<button class="icon-btn" id="sprev" type="button" aria-label="Previous">' + ic('prev', 18) + '</button>' +
             '<button class="icon-btn pri" id="splay" type="button" aria-label="Pause"></button>' +
-            '<button class="icon-btn" id="snext" type="button" aria-label="Next chapter">' + ic('next', 18) + '</button>' +
-            '<div class="sty-prog" id="sprog" role="group" aria-label="Chapters"></div>' +
+            '<button class="icon-btn" id="snext" type="button" aria-label="Next">' + ic('next', 18) + '<span class="lbl">Start the story</span></button>' +
+            '<div class="sty-prog" id="sprog" role="group" aria-label="Slides"></div>' +
             '<span class="sty-cnt" id="scnt"></span>' +
           '</div>' +
         '</div>';
       var root = $('#sty', el), copy = $('#scopy', el), art = $('#sart', el), prog = $('#sprog', el), play = $('#splay', el), cnt = $('#scnt', el);
-      prog.innerHTML = CH.map(function (c, k) { return '<button type="button" data-i="' + k + '" aria-label="Chapter ' + (k + 1) + ': ' + esc(c.e) + '"><i></i></button>'; }).join('');
+      prog.innerHTML = [HERO].concat(CH).map(function (c, k) { return '<button type="button" data-i="' + k + '" aria-label="' + (k === 0 ? 'Intro: the vision' : 'Chapter ' + k + ': ' + esc(c.e)) + '"><i></i></button>'; }).join('');
       prog.style.setProperty('--dur', DUR + 's');
+      prog.style.gridTemplateColumns = 'repeat(' + N + ',minmax(0,1fr))';
 
       function setPlay() {
         play.innerHTML = ic(playing ? 'pause' : 'play', 18);
         play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
         root.classList.toggle('paused', !playing);
       }
+      function leaveHero() { if (heroOn) { VRM.iso.unmount(); heroOn = false; } }
       function show(n) {
         i = Math.max(0, Math.min(last, n));
-        var c = CH[i];
-        copy.innerHTML = '<p class="sty-e">' + String(i + 1).padStart(2, '0') + ' · ' + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
-          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
-        art.innerHTML = svg(c.art()) + '<span class="tag-ill">Illustration</span>';
+        leaveHero();
+        root.classList.toggle('hero', i === 0);
+        art.classList.toggle('hero-art', i === 0);
+        art.id = 'sart';
+        if (i === 0) {
+          copy.innerHTML = '';
+          art.innerHTML = heroArt();
+          art.setAttribute('id', 'stage');
+          VRM.iso.mount(); heroOn = true;
+        } else {
+          var c = CH[i - 1];
+          copy.innerHTML = '<p class="sty-e">' + String(i).padStart(2, '0') + ' · ' + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
+            (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+          art.setAttribute('id', 'sart');
+          art.style.aspectRatio = '';
+          art.innerHTML = svg(c.art()) + '<span class="tag-ill">Illustration</span>';
+        }
         Array.prototype.forEach.call(prog.children, function (b, k) {
-          b.classList.remove('on'); b.classList.toggle('done', k < i);
-          if (k === i) { void b.offsetWidth; b.classList.add('on'); }
+          b.classList.remove('on', 'hold'); b.classList.toggle('done', k < i);
+          if (k === i) { void b.offsetWidth; b.classList.add('on'); if (i === 0) b.classList.add('hold'); }
         });
-        cnt.textContent = (i + 1) + ' / ' + CH.length;
+        cnt.textContent = i === 0 ? 'Intro' : i + ' / ' + CH.length;
         if (i === last && !playing) setPlay();
       }
       function next() { if (i < last) show(i + 1); }
@@ -272,8 +314,8 @@
       }
       document.addEventListener('keydown', key);
       setPlay(); show(0);
-      window.__vrmStory = { show: show, count: CH.length, state: function () { return { i: i, playing: playing }; } };
-      return function () { document.removeEventListener('keydown', key); delete window.__vrmStory; };
+      window.__vrmStory = { show: show, count: N, state: function () { return { i: i, playing: playing }; } };
+      return function () { document.removeEventListener('keydown', key); leaveHero(); delete window.__vrmStory; };
     }
   };
 })();

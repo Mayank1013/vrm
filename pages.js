@@ -1,40 +1,7 @@
-/* Pages: Vision, Features, Impact, Roadmap. */
+/* Pages: Features, Impact, Roadmap. (Vision and Story live together in story.js.) */
 (function () {
   'use strict';
   var $ = VRM.$, $$ = VRM.$$, ic = VRM.ic, esc = VRM.esc;
-
-  /* =====================================================================
-     VISION
-     ===================================================================== */
-  VRM.pages.vision = {
-    nav: 'Vision', icon: 'vision', title: 'Vision', noHead: true,
-    mount: function (el) {
-      el.innerHTML =
-        '<div class="vision">' +
-        '<div class="v-copy">' +
-          '<p class="eyebrow">HDFC Life · Servicing vision</p>' +
-          '<h2 class="v-h1">One relationship.<br><em>Every moment that matters.</em></h2>' +
-          '<p class="v-lede">VRM is one brain behind every conversation we have with a customer. It decides whom to reach, how, and about what, then hands each moment to the right agent, channel or person.</p>' +
-          '<div class="v-cta"><a class="btn primary" href="#/story">Start the story ' + ic('next', 16) + '</a><a class="link" href="#/flows">See how it works ' + ic('next', 14) + '</a></div>' +
-        '</div>' +
-        '<div class="v-demo"><div class="stage" id="stage">' +
-          '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric diagram. A customer moment enters VRM, which decides whom, how and what. A sub-agent runs the playbook, a channel reaches the customer, a fulfilment bot can finish the job, and the outcome is written back to Customer 360.</desc></svg>' +
-          '<div class="player">' +
-            '<div class="chips" role="group" aria-label="Choose a customer moment">' +
-              '<button class="chip" data-s="debit" type="button">Auto-debit off</button>' +
-              '<button class="chip" data-s="policy" type="button">New policy</button>' +
-              '<button class="chip" data-s="bday" type="button">Birthday</button>' +
-              '<button class="chip" data-s="complaint" type="button">Severe complaint</button>' +
-              '<button class="pp" id="pp" type="button" aria-label="Pause animation"></button>' +
-            '</div>' +
-            '<ol class="steps" id="steps"><li data-i="0"><span>1</span>Signal</li><li data-i="1"><span>2</span>Decide</li><li data-i="2"><span>3</span>Act</li><li data-i="3"><span>4</span>Remember</li></ol>' +
-            '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
-          '</div></div></div>' +
-        '</div>';
-      VRM.iso.mount();
-      return function () { VRM.iso.unmount(); };
-    }
-  };
 
   /* =====================================================================
      FEATURES

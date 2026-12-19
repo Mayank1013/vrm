@@ -4,12 +4,11 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 
 ## Pages
 Left navigation, no page scroll on desktop:
-1. **Vision**: the idea and an animated isometric diagram of how VRM works.
+1. **Story**: opens on a live isometric diagram of VRM (pick a moment and watch signal, decide, act, remember). The Next button then walks through nine short chapters: one brain behind every customer conversation, the problem, the live picture, the decision, the specialists, the people, the learning loop, one customer's year, and how to start. Autoplays after the intro, with controls. `#/vision` still works and lands here.
 2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
-3. **Story**: nine short chapters that sell the idea. It opens with one brain behind every customer conversation, then follows the problem, the live picture, the decision, the specialists, the people, the learning loop, one customer's year, and how to start. Autoplays, with controls.
-4. **Features**: the complete feature list (72 features, tagged by phase), searchable.
-5. **Impact**: a guesstimate model with sliders. Every input is an assumption.
-6. **Roadmap**: three phases, building blocks and the decisions needed to start.
+3. **Features**: the complete feature list (72 features, tagged by phase), searchable.
+4. **Impact**: a guesstimate model with sliders. Every input is an assumption.
+5. **Roadmap**: three phases, building blocks and the decisions needed to start.
 
 Clean light theme with HDFC Life navy and blue. One fixed colour per channel (voice, WhatsApp, SMS, email, push, human, alert) is used on every page.
 
@@ -27,9 +26,9 @@ Put the official HDFC Life logo at `assets/hdfc-life-logo.png` (a PNG with a tra
 This is an internal concept draft that uses an HDFC Life name and illustrative figures. A public repository means a public page. Check with the right people before making it public.
 
 ## Where the numbers come from
-- Public anchors (13th-month persistency, expense ratio, new business, lives insured) are cited on the Vision and Impact pages.
+- Public anchors (13th-month persistency, expense ratio, new business, lives insured) are cited on the Impact page.
 - Everything else (save rates, costs per contact, cohort rates) is illustrative. Replace each with a measured value after the pilot.
 - Rules shown (consent, do-not-disturb, quiet hours, approved templates) are generic real-world constraints, not claims about HDFC Life's actual systems.
 
 ## Accessibility
-Keyboard navigable. Respects `prefers-reduced-motion`. Story: Left and Right arrow keys move between moments.
+Keyboard navigable. Respects `prefers-reduced-motion`. Story: Left and Right arrow keys and the Space bar move between slides. On a phone the intro picture pans by itself and can be swiped.
