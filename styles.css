@@ -10,7 +10,7 @@
   --side:224px;
   color-scheme:light;
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.page:not(.pg-vision) *,.page:not(.pg-vision) *::before,.page:not(.pg-vision) *::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -110,9 +110,9 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 /* build-up: pieces rise in, hide, or fade back */
 #vrm .dz{transition:opacity .9s cubic-bezier(.3,.7,.2,1),transform 1s cubic-bezier(.2,.9,.2,1)}
 #vrm .dz.dim{opacity:.38}
-#vrm .pz.dim{opacity:.5}
+#vrm .net.dim{opacity:.4}
 #vrm .dz.off{opacity:0;transform:translateY(20px);pointer-events:none}
-#vrm .pz.dz.off{transform:none}
+#vrm .net.dz.off{transform:none}
 #vrm .dz.tower.off{transform:translateY(-26px)}
 #vrm .dz.found.off{transform:translateY(8px)}
 #vrm .dz.deco.off{transform:translateY(-12px)}
@@ -172,8 +172,8 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm .node .lift{transition:transform .55s cubic-bezier(.2,.9,.2,1)}
 #vrm .node.on .lift{transform:translateY(-7px)}
 #vrm .node.dim .lift{transform:none}
-#vrm .cap{font-size:11px;font-weight:500;fill:#7E8CA6;transition:fill .3s}
-#vrm .node.on .cap{fill:#0F1B33}
+#vrm .cap{font-size:13px;font-weight:600;fill:#0A2F6E;opacity:0;transition:opacity .45s;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#vrm .cap.on{opacity:1}
 #vrm .ico{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #vrm .bob{animation:bob 3.8s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
@@ -224,9 +224,41 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm .tagg circle{fill:#3B7BFF}
 
 #vrm.still .ping,#vrm.still .pill-in,#vrm.still .float,#vrm.still .bob,#vrm.still .glow{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){
-  #vrm *{animation:none!important;transition:none!important}
-}
+
+
+/* title above the tower, only where it helps */
+#vrm .ttl{transition:opacity .5s}
+#vrm .ttl.off{opacity:0}
+/* routes drawn for one slide */
+#vrm .dynp{animation:fadein .8s .35s both}
+#vrm .dynp.out{opacity:0;transition:opacity .4s;animation:none}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* fact tiles: what Customer 360 knows */
+#vrm .fact .pole{stroke:#CBD6EA}
+#vrm .ftile rect{fill:#fff;stroke:#C9D6EC;stroke-width:1.2;filter:drop-shadow(0 3px 4px rgba(20,50,110,.14));transition:fill .4s,stroke .4s}
+#vrm .fact.on .ftile rect{fill:#EAF2FF;stroke:#2F6BF0}
+#vrm .faa{font-size:17px;font-weight:600;fill:#2F6BF0}
+#vrm .flab{font-size:12.5px;font-weight:500;fill:#51607C;paint-order:stroke;stroke:#fff;stroke-width:3.4px;stroke-linejoin:round}
+#vrm .fact.on .flab{fill:#0A2F6E;font-weight:600}
+/* messages stacking above a house */
+#vrm .msg{transition:opacity .3s}
+#vrm .msg.out{opacity:0}
+/* explanation cards */
+#vrm .cardg{transition:opacity .3s}
+#vrm .cardg.out{opacity:0}
+#vrm .cardg rect{fill:#fff;stroke:#C6D4EC;stroke-width:1.2;filter:drop-shadow(0 6px 10px rgba(20,50,110,.16))}
+#vrm .cardg .tailw{fill:#fff;stroke:#C6D4EC;stroke-width:1.2}
+#vrm .cardg .ct{font-size:14.5px;font-weight:600;fill:#0A2F6E}
+#vrm .cardg .cl{font-size:12.5px;fill:#51607C}
+/* the control-group house */
+#vrm .rfg{fill:#F3F6FB;fill-opacity:.8;stroke:#B9C7E0;stroke-width:1;stroke-dasharray:3 3}
+
+/* reduced motion: keep the story, drop the movement (no zoom, no bobbing, no rising). Fades and drawing routes stay. */
+#vrm.calm .float,#vrm.calm .bob,#vrm.calm .glow,#vrm.calm .ping{animation:none}
+#vrm.calm .dz.off,#vrm.calm .dz.tower.off,#vrm.calm .dz.found.off,#vrm.calm .dz.deco.off{transform:none}
+#vrm.calm .node.on .lift{transform:none}
+#vrm.calm .pill-in{animation:fadein .4s both}
+#vrm.calm .glow{opacity:.8}
 /* =====================================================================
    HOW IT WORKS (data flows): quiet panels, borderless rows, one lit path
    ===================================================================== */
@@ -558,7 +590,15 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 .sty.paused .sty-prog button.on i{animation-play-state:paused}
 @keyframes sfill{from{width:0}to{width:100%}}
 .sty-cnt{font-size:12.5px;color:var(--faint);min-width:44px;text-align:right}
-@media (prefers-reduced-motion:reduce){.sty.is-intro #snext{animation:none}.sty-copy>*,.sty-copy.out>*{animation:none!important}.sty-prog button.on i{width:100%}}
+@media (prefers-reduced-motion:reduce){
+  .sty.is-intro #snext{animation:none}
+  .sty-copy>*{animation-name:sfade;animation-duration:.5s}
+  .sty-copy.out>*{animation-name:sfadeout;animation-duration:.2s}
+}
+@keyframes sfade{from{opacity:0}to{opacity:1}}
+@keyframes sfadeout{to{opacity:0}}
+.mot{border:0;background:transparent;color:var(--muted);font:500 12.5px/1 var(--font);padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.mot:hover{background:var(--card);color:var(--ink)}
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */

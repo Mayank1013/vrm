@@ -5,7 +5,19 @@
 (function () {
   'use strict';
   var inst = null;
+  /* Reduced motion: the picture still tells its story (fades, routes drawing, no zoom, no bobbing).
+     A visitor whose system asks for less motion can switch full motion on with the button under the picture. */
+  var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var motion = VRM.motion = { os: !!(mq && mq.matches), full: false };
+  try { motion.full = localStorage.getItem('vrm-motion') === 'full'; } catch (e) { /* storage can be blocked */ }
+  motion.calm = function () { return motion.os && !motion.full; };
+  motion.set = function (full) {
+    motion.full = !!full;
+    try { localStorage.setItem('vrm-motion', full ? 'full' : 'calm'); } catch (e) { /* ignore */ }
+    if (inst) inst.refresh();
+  };
   VRM.iso = {
+    refresh: function () { if (inst) inst.refresh(); },
     mount: function () { var s = document.getElementById('vrm'); if (s) inst = build(s); },
     unmount: function () { if (inst) inst.stop(); inst = null; },
     mode: function (k) { if (inst) inst.mode(k); },
@@ -13,10 +25,11 @@
   };
 
   function build(svg) {
-    var dead = false, raf = 0, fast = false, cur = 'intro', started = false;
+    var dead = false, raf = 0, cur = 'intro', started = false;
+    var wrap = document.getElementById('isoWrap');
+    function calm() { return motion.calm(); }
     var NS = 'http://www.w3.org/2000/svg';
     var K = 0.8660254;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function Q(f, l, z) { return [(f + l) * K, (l - f) * 0.5 - (z || 0)]; }
     function r1(n) { return Math.round(n * 10) / 10; }
     function pts(a) { return a.map(function (p) { return r1(p[0]) + ',' + r1(p[1]); }).join(' '); }
@@ -91,6 +104,7 @@
     var gPipes = el('g', {}, camG);
     var gTrail = el('g', {}, camG);
     var gZ = el('g', {}, camG);
+    var gCaps = el('g', {}, camG);
     var gTop = el('g', {}, camG);
     var gKeep = el('g', {}, camG);
     var gHud = el('g', { style: 'transition:opacity .5s' }, svg);
@@ -163,7 +177,7 @@
 
     /* ---------- zones, in back-to-front order ---------- */
     var gDeco = el('g', { 'class': 'dz deco' }, gZ);          /* a ghost cube: the moments still to come */
-    var zPod = el('g', {}, gZ), zAgt = el('g', {}, gZ), zMom = el('g', {}, gZ), zChn = el('g', {}, gZ), zCus = el('g', {}, gZ);
+    var zPod = el('g', {}, gZ), zFact = el('g', {}, gZ), zAgt = el('g', {}, gZ), zMom = el('g', {}, gZ), zChn = el('g', {}, gZ), zCus = el('g', {}, gZ);
 
     (function () {
       var f = -118, l = -226, z0 = 58, h = 46, hh = h / 2;
@@ -228,7 +242,7 @@
         var t = el('text', { 'class': 'rt' }, g);
         var tp = el('textPath', { href: '#' + id, startOffset: '0', textLength: W * 3, lengthAdjust: 'spacing' }, t);
         tp.textContent = unit + unit + unit;
-        if (!reduce) {
+        {
           var a = el('animate', { attributeName: 'startOffset', from: '-' + W, to: '0', dur: '22s', repeatCount: 'indefinite' }, tp);
           a.setAttribute('calcMode', 'linear');
         }
@@ -253,13 +267,38 @@
     });
     var topZ = TZ + 3 * SLH + 2 * SLG;
     var topY = Q(TW, -TW, topZ)[1];
-    txt(gTowerW, 'VRM', { x: 0, y: r1(topY - 30), 'text-anchor': 'middle', 'class': 'hub-name' });
-    txt(gTowerW, 'Intelligence layer', { x: 0, y: r1(topY - 11), 'text-anchor': 'middle', 'class': 'hub-sub' });
+    var gTitle = el('g', { 'class': 'ttl' }, gTowerW);
+    txt(gTitle, 'VRM', { x: 0, y: r1(topY - 30), 'text-anchor': 'middle', 'class': 'hub-name' });
+    txt(gTitle, 'Intelligence layer', { x: 0, y: r1(topY - 11), 'text-anchor': 'middle', 'class': 'hub-sub' });
+
+    /* what Customer 360 knows: five small tiles stand round the front of the podium */
+    var FACTS = [['Payments', 'card'], ['Policy', 'doc'], ['Past calls', 'phone'], ['Language', 'lang'], ['Consent', 'tick']];
+    var FANG = [-80, -40, 0, 40, 80], FR = 108, factG = [];
+    function factPos(i) { var th = FANG[i] * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th); return [FR * (-0.7071 * c + 0.7071 * sn), FR * (0.7071 * c + 0.7071 * sn)]; }
+    FACTS.forEach(function (ft, i) {
+      var p = factPos(i), g = el('g', { 'class': 'dz fact' }, zFact);
+      var b = billboard(g, p[0], p[1], 0);
+      el('ellipse', { cx: 3, cy: 4, rx: 22, ry: 10, fill: 'url(#sh)' }, b);
+      cyl(g, p[0], p[1], 10, 0, 4, 'clay');
+      var up = el('g', { 'class': 'bob', style: 'animation-delay:' + (i * 0.5) + 's' }, el('g', { transform: 'translate(0 -4)' }, b));
+      el('line', { 'class': 'pole', x1: 0, y1: 0, x2: 0, y2: -13 }, up);
+      var tile = el('g', { 'class': 'ftile' }, up);
+      el('rect', { x: -21, y: -49, width: 42, height: 36, rx: 11 }, tile);
+      var ig = el('g', { transform: 'translate(0 -31)' }, tile);
+      if (ft[1] === 'lang') txt(ig, 'Aa', { 'class': 'faa', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+      else if (ft[1] === 'card') { var cg = el('g', { 'class': 'ico', transform: 'scale(.76) translate(-12 -12)', style: 'stroke:#2F6BF0' }, ig); cg.innerHTML = '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>'; }
+      else icon(ig, ft[1], 0.76, '#2F6BF0');
+      var cp = Q(p[0], p[1], 0);
+      var side = i === 0 ? -1 : i === 4 ? 1 : 0;
+      txt(g, ft[0], { 'class': 'flab', x: r1(cp[0] + side * 24), y: r1(cp[1] + (side ? 4 : 25)), 'text-anchor': side < 0 ? 'end' : side > 0 ? 'start' : 'middle' });
+      factG.push(g);
+    });
 
     /* ---------- hairline routes, grouped by stage so a chapter can bring them in one at a time ---------- */
     var PZ0 = 0.5;
+    var gNet = el('g', { 'class': 'net dz' }, gPipes), gDynCur = null;
     var gP = {};
-    ['in', 'ag', 'out', 'ch', 'ret', 'hd', 'fu'].forEach(function (k) { gP[k] = el('g', { 'class': 'pz dz' }, gPipes); });
+    ['in', 'ag', 'out', 'ch', 'ret', 'hd', 'fu'].forEach(function (k) { gP[k] = gNet; });
     function path(route, z) { return 'M' + route.map(function (p) { var s = Q(p[0], p[1], z); return r1(s[0]) + ' ' + r1(s[1]); }).join(' L'); }
     function pipe(zone, route) {
       var d = path(route, PZ0);
@@ -278,12 +317,22 @@
     HF.slice(0, 4).forEach(function (f) { pipe('ch', [[f, HL + 24], [f, B4]]); });
     pipe('ch', [[HF[0], B4], [HF[3], B4]]);
     pipe('ch', [[UF, B4], [UF, UL - 24]]);
+    pipe('hd', [[0, B2], [0, B3]]);
     pipe('hd', [[HF[3], B3], [HF[4], B3]]);
     pipe('hd', [[HF[4], B3], [HF[4], HL - 24]]);
     pipe('hd', [[HF[4], HL + 24], [HF[4], B4]]);
     pipe('hd', [[HF[3], B4], [HF[4], B4]]);
     pipe('fu', [[UF, UL], [XF, UL]]);
     pipe('ret', [[UF, UL + 8], [RF, UL + 8], [RF, 70], [-70, 70], [-70, 28]]);
+
+    /* the routes a slide needs, drawn fresh for it (the full network only shows on the overview slides) */
+    function setPipes(routes) {
+      if (gDynCur) { var old = gDynCur; old.classList.add('out'); setTimeout(function () { old.remove(); }, 600); gDynCur = null; }
+      if (!routes || !routes.length) return;
+      var g = el('g', { 'class': 'dynp' }, gPipes);
+      routes.forEach(function (r) { var d = path(r, PZ0); el('path', { 'class': 'pipe-u', d: d }, g); el('path', { 'class': 'pipe', d: d }, g); });
+      gDynCur = g;
+    }
 
     /* ---------- small objects, each standing on its own pedestal ---------- */
     function dDoc(g, f, l, z) {
@@ -339,12 +388,13 @@
       var ig = el('g', { transform: 'translate(0 -32)' }, p);
       icon(ig, glyph, 0.62);
     }
-    function dHouse(g, f, l, z) {
+    function dHouse(g, f, l, z, ghost) {
       var hf = 15, hl = 15, wh = 20, rt = z + wh, rk = rt + 14, o = 3.5;
-      box(g, f - hf, f + hf, l - hl, l + hl, z, rt, 'clay');
-      face(g, 'rfb', [Q(f - hf - o, l - hl - o, rt), Q(f + hf + o, l - hl - o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
-      face(g, 'gab', [Q(f - hf, l - hl, rt), Q(f - hf, l + hl, rt), Q(f - hf, l, rk)]);
-      face(g, 'rfa', [Q(f - hf - o, l + hl + o, rt), Q(f + hf + o, l + hl + o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
+      box(g, f - hf, f + hf, l - hl, l + hl, z, rt, ghost ? 'ghostbox' : 'clay');
+      face(g, ghost ? 'rfg' : 'rfb', [Q(f - hf - o, l - hl - o, rt), Q(f + hf + o, l - hl - o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
+      if (!ghost) face(g, 'gab', [Q(f - hf, l - hl, rt), Q(f - hf, l + hl, rt), Q(f - hf, l, rk)]);
+      face(g, ghost ? 'rfg' : 'rfa', [Q(f - hf - o, l + hl + o, rt), Q(f + hf + o, l + hl + o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
+      if (ghost) return;
       var d = wallR(g, f - 4, l + hl, z);
       rect(d, 0, -13, 8, 13, 1.5, 'var(--c)');
       var w1 = wallL(g, f - hf, l - 10, z + 8); rect(w1, 0, -7, 7, 7, 1.5, '#CFDDF6'); rect(w1, 13, -7, 7, 7, 1.5, '#CFDDF6');
@@ -376,6 +426,8 @@
     HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
     spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 52, hw: 21, draw: dHouse, cap: 'Customer' });
     spec(zCus, 'ful', XF, UL, { k: 'ful', c: VIOLET, h: 32, hw: 22, draw: dVan, cap: 'Fulfilment bot' });
+    spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 52, hw: 21, ghost: true, draw: function (g, f, l, z) { dHouse(g, f, l, z, true); }, cap: 'Control group' });
+    var DEFCAP = { m0: 'New policy', m1: 'Auto-debit off', m2: 'Birthday', m3: 'Complaint', a0: 'Welcome', a1: 'Auto-debit', a2: 'Birthday', a3: 'Voice bot', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
     specs.sort(function (a, b) { return (a.l - a.f) - (b.l - b.f); });
     specs.forEach(function (s) {
       var o = s.o, hw = o.hw || 17;
@@ -386,11 +438,11 @@
       face(g, 'hi', [Q(s.f - hw, s.l - hw, Z0), Q(s.f + hw, s.l - hw, Z0), Q(s.f + hw, s.l + hw, Z0), Q(s.f - hw, s.l + hw, Z0)]);
       var lift = el('g', { 'class': 'lift' }, g);
       o.draw(lift, s.f, s.l, Z0);
-      if (o.cap) {
-        var cp = Q(s.f, s.l + hw, SZ);
-        txt(g, o.cap, { 'class': 'cap', x: r1(cp[0]), y: r1(cp[1] + 16), 'text-anchor': 'middle' });
-      }
-      nodes[s.id] = { g: g, f: s.f, l: s.l, top: Z0 + o.h, hw: hw };
+      /* a name under (or, for the moments, beside) every object, shown where the slide needs it */
+      var capEl = txt(gCaps, '', { 'class': 'cap' }), cx0, cy0, anc;
+      if (o.k === 'mom') { var lp = Q(s.f - hw, s.l - hw, SZ); cx0 = lp[0] - 8; cy0 = lp[1] + 14; anc = 'end'; }
+      else { var bp = Q(s.f, s.l, SZ); cx0 = bp[0]; cy0 = bp[1] + hw + 15; anc = 'middle'; }
+      nodes[s.id] = { g: g, f: s.f, l: s.l, top: Z0 + o.h, hw: hw, capEl: capEl, cx: cx0, cy: cy0, anchor: anc, defCap: o.cap || DEFCAP[s.id] || '' };
       if (o.click != null) {
         g.style.cursor = 'pointer';
         g.addEventListener('click', function () { if (cur === 'intro') choose(o.click === 0 ? 1 : o.click === 1 ? 0 : o.click); });
@@ -409,38 +461,54 @@
       });
     })();
 
-    /* ---------- what can be built, faded back or hidden, one chapter at a time ---------- */
+    /* ---------- what each slide keeps in view: everything else is taken away, not just faded ---------- */
     var dim = {
-      tower: [gTowerW], found: [gFoundA, gFoundB], deco: [gDeco],
-      p_in: [gP['in']], p_ag: [gP.ag], p_out: [gP.out], p_ch: [gP.ch], p_ret: [gP.ret], p_hd: [gP.hd], p_fu: [gP.fu],
+      tower: [gTowerW], found: [gFoundA, gFoundB], deco: [gDeco], net: [gNet],
       pad_m: [padM], pad_a: [padA], pad_h: [padH], pad_u: [padU]
     };
     Object.keys(nodes).forEach(function (k) { dim[k] = [nodes[k].g]; });
-    var shown = {};                                           /* keys currently built */
-    function applyLit(lit, built, o) {
+    factG.forEach(function (g, i) { dim['f' + i] = [g]; });
+    var shown = {};                                           /* key -> currently in view */
+    function setRise(k, d) { dim[k].forEach(function (e) { e.style.transitionDelay = d + 's'; }); }
+    function applyLit(show, faded, o) {
       o = o || {};
       var fresh = [];
       Object.keys(dim).forEach(function (k) {
-        var off = !!built && built.indexOf(k) === -1;
-        var back = !off && !!lit && lit.indexOf(k) === -1 && k.indexOf('pad_') !== 0 && k !== 'deco';
+        var full = show.indexOf(k) !== -1, ghost = !full && faded.indexOf(k) !== -1, off = !full && !ghost;
         if (!off && shown[k] === false) fresh.push(k);
         shown[k] = !off;
         dim[k].forEach(function (e) {
           if (off) e.style.transitionDelay = '0s';
-          e.classList.toggle('off', off); e.classList.toggle('dim', back);
+          e.classList.toggle('off', off); e.classList.toggle('dim', ghost);
         });
       });
-      /* newly built pieces rise in one after another, once the camera has started to move */
-      fresh.sort(function (a, b) { return (o.order || ORDER)(a) - (o.order || ORDER)(b); });
+      /* what comes into view rises in one piece after another, in the order the slide lists it */
+      var rank = function (k) { var i = show.indexOf(k); return i === -1 ? 500 + faded.indexOf(k) : i; };
+      fresh.sort(function (a, b) { return rank(a) - rank(b); });
       fresh.forEach(function (k, i) {
-        var d = reduce ? 0 : (o.base || 0.35) + i * (o.gap || 0.07);
-        dim[k].forEach(function (e) { e.style.transitionDelay = d + 's'; });
-        if (!reduce && /^[mac]\d$|^cust$|^ful$/.test(k)) { var tk = runTok; tween((d + 0.4) * 1000).then(function () { if (!dead && tk === runTok && nodes[k]) ping(nodes[k].f, nodes[k].l, nodes[k].g.style.getPropertyValue('--c') || BLUE, SZ); }); }
+        var d = calm() ? 0 : (o.base || 0.35) + i * (o.gap || 0.07);
+        setRise(k, d);
+        if (!calm() && /^[mac]\d$|^cust$|^ful$/.test(k)) { var tk = runTok; tween((d + 0.4) * 1000).then(function () { if (!dead && tk === runTok && nodes[k]) ping(nodes[k].f, nodes[k].l, nodes[k].g.style.getPropertyValue('--c') || BLUE, SZ); }); }
       });
     }
-    var STAGE = { pad_h: 0, pad_u: 0, c0: 0, c1: 0, c2: 0, c3: 0, cust: 0, p_ch: 0, found: 1, tower: 1, deco: 1, pad_m: 2, m0: 2, m1: 2, m2: 2, m3: 2, p_in: 2, pad_a: 3, a0: 3, a1: 3, a2: 3, a3: 3, ful: 3, p_ag: 3, p_out: 3, p_fu: 3, c4: 4, p_hd: 4, p_ret: 5 };
-    function ORDER(k) { return (STAGE[k] || 0) * 20 + (/^[mac]\d$/.test(k) ? +k.slice(1) : 0) + (k.indexOf('pad_') === 0 ? -10 : 0) + (k.indexOf('p_') === 0 ? 5 : 0); }
-    function ORDER_FIRST(k) { return ORDER(k); }
+    /* bring pieces in, or take them away, in the middle of a slide */
+    function reveal(keys) { keys.forEach(function (k, i) { if (!dim[k]) return; shown[k] = true; setRise(k, calm() ? 0 : 0.2 + i * 0.12); dim[k].forEach(function (e) { e.classList.remove('off', 'dim'); }); }); }
+    function conceal(keys) { keys.forEach(function (k) { if (!dim[k]) return; shown[k] = false; dim[k].forEach(function (e) { e.style.transitionDelay = '0s'; e.classList.add('off'); e.classList.remove('dim'); }); }); }
+    /* names under the objects a slide is about */
+    function setCaps(map) {
+      var k = kz();
+      Object.keys(nodes).forEach(function (id) {
+        var n = nodes[id], v = map && map[id];
+        if (v) {
+          var o = typeof v === 'object' ? v : { t: v === true ? n.defCap : v };
+          n.capEl.textContent = o.t;
+          n.capEl.setAttribute('text-anchor', o.a || n.anchor);
+          n.capEl.setAttribute('transform', 'translate(' + r1(n.cx + (o.dx || 0)) + ' ' + r1(n.cy + (o.dy || 0)) + ') scale(' + k.toFixed(3) + ')');
+          n.capEl.classList.add('on');
+        } else n.capEl.classList.remove('on');
+      });
+    }
+    function cap(id, text) { var n = nodes[id]; n.capEl.textContent = text; n.capEl.classList.add('on'); }
 
     /* ---------- scenarios ---------- */
     var SC = [
@@ -504,7 +572,7 @@
     function tween(dur, fn, ease) {
       return new Promise(function (res) { waiters.push({ start: vt, dur: dur, fn: fn, ease: ease || linear, res: res, tok: runTok }); });
     }
-    function W(ms) { return fast ? Promise.resolve() : tween(ms); }
+    function W(ms) { return tween(ms); }
 
     /* camera: a focus point (in picture coordinates) and a zoom. Kept inside the frame. */
     function setCam(fx, fy, s, snap) {
@@ -513,7 +581,7 @@
       var x = Math.max(VB.x + hw - 26, Math.min(VB.x + VB.w - hw + 26, fx));
       var y = Math.max(VB.y + hh - 26, Math.min(VB.y + VB.h - hh + 26, fy));
       camT = { x: x, y: y, s: s };
-      if (snap || fast) { cam = { x: x, y: y, s: s }; applyCam(); }
+      if (snap || calm()) { cam = { x: x, y: y, s: s }; applyCam(); }
     }
     function kz() { return 1 / Math.pow(camT.s, 0.75); }
     var panLeft = 0;
@@ -527,25 +595,25 @@
     function visBounds0() { var hw = VB.w / (2 * camT.s), hh = VB.h / (2 * camT.s); return { x0: camT.x - hw, x1: camT.x + hw, y0: camT.y - hh, y1: camT.y + hh }; }
 
     /* ---------- drawing state ---------- */
-    var pills = {}, trails = [], extras = [], keeps = [];
+    var pills = {}, trails = [], extras = [], keeps = [], curCaps = {};
     function kill(n, ms) {
       if (!n || !n.parentNode) return;
-      if (fast) { n.remove(); return; }
       n.classList.add('out');
       setTimeout(function () { n.remove(); }, ms || 320);
     }
     function reset() {
       Object.keys(nodes).forEach(function (k) { nodes[k].g.classList.remove('on', 'warn'); });
+      setCaps(curCaps);
       nodes.cust.g.style.setProperty('--c', BLUE);
       layers.forEach(function (l) { l.classList.remove('on', 'red'); });
       svg.classList.remove('wrote', 'alarm');
       Object.keys(pills).forEach(function (k) { kill(pills[k]); }); pills = {};
       trails.forEach(function (t) { kill(t, 450); }); trails = [];
-      extras.forEach(function (t) { t.remove(); }); extras = [];
+      extras.forEach(function (t) { kill(t, 320); }); extras = [];
     }
     function clearKeep() { keeps.forEach(function (k) { k.remove(); }); keeps = []; }
     function ping(f, l, color, z) {
-      if (fast) return;
+      if (calm()) return;
       var e = ell(gTrail, f, l, z == null ? SZ + 0.6 : z, 26, { 'class': 'ping', stroke: color });
       e.addEventListener('animationend', function () { e.remove(); });
       extras.push(e);
@@ -600,9 +668,14 @@
     function nodeOn(id, text, o) {
       var n = nodes[id];
       n.g.classList.add('on');
+      if (!n.capEl.classList.contains('on')) {
+        n.capEl.textContent = n.defCap; n.capEl.setAttribute('text-anchor', n.anchor);
+        n.capEl.setAttribute('transform', 'translate(' + r1(n.cx) + ' ' + r1(n.cy) + ') scale(' + kz().toFixed(3) + ')');
+        n.capEl.classList.add('on');
+      }
       if (text) {
         o = o || {};
-        if (o.below) { var b = Q(n.f, n.l, 0); pill(id, text, b[0], b[1] + n.hw + 22, o); }
+        if (o.below) { var b = Q(n.f, n.l, 0); pill(id, text, b[0], b[1] + n.hw + 30, o); }
         else { var p = Q(n.f, n.l, n.top); pill(id, text, p[0], p[1] - 8, o); }
       }
     }
@@ -626,7 +699,6 @@
       trails.push(tg);
       var len = trail.getTotalLength();
       [glow, trail].forEach(function (p) { p.style.strokeDasharray = len; });
-      if (fast) { glow.style.strokeDashoffset = 0; trail.style.strokeDashoffset = 0; return Promise.resolve(); }
       glow.style.strokeDashoffset = len; trail.style.strokeDashoffset = len;
       var dot = el('g', { 'class': 'pkt' }, gTop);
       el('circle', { r: 13, fill: 'url(#dotg)' }, dot);
@@ -649,14 +721,13 @@
     var steps = Array.prototype.slice.call(document.querySelectorAll('#steps li'));
     var stageText = document.getElementById('stageText');
     var curText = '';
-    var wrap = document.getElementById('isoWrap');
 
     function setChip(key) { chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-s') === key); }); }
     /* on a phone the picture is wider than the screen: glide to where the action is */
     function panTo(fx) {
       if (!wrap || fx == null || wrap.scrollWidth <= wrap.clientWidth + 4) return;
       panLeft = Math.max(0, Math.min(wrap.scrollWidth - wrap.clientWidth, fx * wrap.scrollWidth - wrap.clientWidth / 2));
-      wrap.scrollTo({ left: panLeft, behavior: fast ? 'auto' : 'smooth' });
+      wrap.scrollTo({ left: panLeft, behavior: calm() ? 'auto' : 'smooth' });
     }
     function setStage(i, s) {
       if (cur === 'intro') panTo([0.3, 0.46, 0.64, 0.6][i]);
@@ -664,7 +735,7 @@
       var tx = s.t[i];
       if (!stageText || tx === curText) return;
       curText = tx;
-      if (fast) { stageText.textContent = tx; return; }
+      if (calm()) { stageText.textContent = tx; return; }
       stageText.classList.add('fade');
       setTimeout(function () { if (curText === tx) { stageText.textContent = tx; stageText.classList.remove('fade'); } }, 220);
     }
@@ -678,7 +749,7 @@
 
       /* 1 signal */
       setStage(0, s);
-      nodeOn('m' + s.m, o.when || mLab[s.m], { red: red });
+      nodeOn('m' + s.m, o.when || null, { red: red });
       ping(nodes['m' + s.m].f, nodes['m' + s.m].l, red ? RED : BLUE);
       await W(420); if (!alive()) return;
       await sendRoute(rM(s.m), { red: red, speed: 190 }); if (!alive()) return;
@@ -703,17 +774,17 @@
       setStage(2, s);
       clearPills();
       if (s.a !== null) {
-        nodeOn('a' + s.a, aLab[s.a]);
+        nodeOn('a' + s.a);
         ping(nodes['a' + s.a].f, nodes['a' + s.a].l, BLUE);
         await sendRoute(rA(s.a)); if (!alive()) return;
         clearPills();
         await Promise.all(s.ch.map(function (k) {
-          nodeOn('c' + k, CHN[k], { dot: CHC[k] });
+          nodeOn('c' + k);
           ping(nodes['c' + k].f, nodes['c' + k].l, CHC[k]);
           return sendRoute(rC(s.a, k), { color: CHC[k] });
         })); if (!alive()) return;
       } else {
-        nodeOn('c' + s.ch[0], CHN[s.ch[0]], { red: true });
+        nodeOn('c' + s.ch[0]);
         ping(nodes['c' + s.ch[0]].f, nodes['c' + s.ch[0]].l, RED);
         await sendRoute(rH(s.ch[0]), { red: true, speed: 230 }); if (!alive()) return;
       }
@@ -746,132 +817,185 @@
 
     /* ---------- what each slide shows ---------- */
     var introIdx = 0, introFrom = 0, yearIdx = 0;
-    var TEAMS = ['Collections', 'Welcome', 'Renewals', 'Service'];
     var YEAR = [[1, 'Day 1 · New policy'], [2, 'Month 6 · Birthday'], [0, 'Month 13 · Auto-debit off']];
-
     function iterIntro(tok) { var s = SC[introIdx % SC.length]; introIdx++; return play(s, tok, { chip: true }); }
     function iterPeople(tok) { return play(SC[3], tok); }
     function iterStart(tok) { return play(SC[0], tok); }
     function iterYear(tok) { var y = YEAR[yearIdx % YEAR.length]; yearIdx++; return play(SC[y[0]], tok, { when: y[1] }); }
 
-    /* the problem: four teams, four messages, one customer, nobody co-ordinating */
+    /* a small chat bubble that stacks above a customer's house, one per message received */
+    function stackMsg(n, color, glyph) {
+      var p = Q(UF, UL, Z0 + 14 + n * 19); p[0] += 78;
+      var g = el('g', { 'class': 'msg', transform: 'translate(' + r1(p[0]) + ' ' + r1(p[1]) + ')' }, gTop);
+      var inner = el('g', { 'class': 'pill-in' }, g);
+      el('rect', { x: -15, y: -9.5, width: 30, height: 19, rx: 8, style: 'fill:' + color }, inner);
+      el('rect', { x: -15, y: -9.5, width: 30, height: 7, rx: 3.5, fill: '#fff', opacity: 0.18 }, inner);
+      icon(el('g', {}, inner), glyph, 0.5);
+      extras.push(g);
+    }
+    /* a white card standing above a point, with a title and a couple of plain lines */
+    function card(id, title, lines, ax, ay) {
+      if (pills[id]) pills[id].remove();
+      var g = el('g', { 'class': 'cardg' }, gTop);
+      var inner = el('g', { 'class': 'pill-in' }, g);
+      var t = el('text', { 'class': 'ct', 'dominant-baseline': 'central' }, inner); t.textContent = title;
+      var w = t.getComputedTextLength(), ls = lines.map(function (ln) { var e = el('text', { 'class': 'cl', 'dominant-baseline': 'central' }, inner); e.textContent = ln; w = Math.max(w, e.getComputedTextLength()); return e; });
+      w += 32; var h = 36 + lines.length * 21;
+      var k = kz(), vb = visBounds();
+      var cx = Math.max(vb.x0 + w * k / 2 + 8, Math.min(vb.x1 - w * k / 2 - 8, ax));
+      var bg = el('rect', { x: r1(-w / 2), y: r1(-h - 10), width: r1(w), height: h, rx: 14 }, inner);
+      inner.insertBefore(bg, inner.firstChild);
+      el('path', { 'class': 'tailw', d: 'M-7 -10.5 L0 0 L7 -10.5 Z' }, inner);
+      t.setAttribute('x', r1(-w / 2 + 16)); t.setAttribute('y', r1(-h - 10 + 20));
+      ls.forEach(function (e, i) { e.setAttribute('x', r1(-w / 2 + 16)); e.setAttribute('y', r1(-h - 10 + 42 + i * 21)); });
+      g.setAttribute('transform', 'translate(' + r1(cx) + ' ' + r1(ay) + ') scale(' + k.toFixed(3) + ')');
+      pills[id] = g; return g;
+    }
+    var topOf = function (id) { var n = nodes[id], p = Q(n.f, n.l, n.top); return [p[0], p[1] - 6]; };
+
+    /* 1. the problem: four teams, each messaging Asha on its own */
     async function iterProblem(tok) {
       var alive = function () { return tok === runTok; };
-      for (var k = 0; k < 4; k++) {
-        (function (k) {
-          var n = nodes['c' + k]; n.g.classList.add('on');
-          var p = Q(n.f, n.l, n.top);
-          pill('t' + k, TEAMS[k], p[0], p[1] - 8, { sm: true });
-        })(k);
-        await W(260); if (!alive()) return;
-      }
+      for (var k = 0; k < 4; k++) { nodes['c' + k].g.classList.add('on'); ping(nodes['c' + k].f, nodes['c' + k].l, CHC[k]); await W(240); if (!alive()) return; }
       await W(500); if (!alive()) return;
-      await Promise.all([0, 1, 2, 3].map(function (k) { return sendRoute(rE(k), { color: CHC[k], speed: 150 + k * 18 }); })); if (!alive()) return;
+      await Promise.all([0, 1, 2, 3].map(function (k) {
+        return sendRoute(rE(k), { color: CHC[k], speed: 150 + k * 20 }).then(function () { if (alive()) stackMsg(k, CHC[k], CHI[k]); });
+      })); if (!alive()) return;
       nodes.cust.g.classList.add('on', 'warn');
       nodes.cust.g.style.setProperty('--c', RED);
-      pill('cust', 'Four messages in one hour', Q(UF, UL)[0], Q(UF, UL)[1] + 21 + 22, { red: true, below: true });
       ping(UF, UL, RED);
-      await W(2600);
+      var b = Q(UF, UL, 0);
+      pill('cust', 'Four messages in one hour', b[0], b[1] + 21 + 34, { red: true, below: true });
+      await W(3000);
     }
 
-    /* the picture: what VRM knows about one customer */
-    var FACTS = [['Payments', 1, [73, -69]], ['Policy', 1, [95, -40]], ['Past calls', 1, [84, -6]], ['Language', -1, [-86, -16]], ['Consent', -1, [-52, 24]]];
+    /* 2. the picture: what VRM knows about Asha, tile by tile */
     async function iterPicture(tok) {
       var alive = function () { return tok === runTok; };
-      await W(500); if (!alive()) return;
+      await W(900); if (!alive()) return;
       for (var i = 0; i < FACTS.length; i++) {
-        var f = FACTS[i];
-        tag('f' + i, f[0], f[2][0], f[2][1] + RC[1] + 34, f[1]);
+        var p = factPos(i);
+        factG[i].classList.add('on');
+        ping(p[0], p[1], BLUE, 4);
+        await sendRoute([[p[0], p[1]], [p[0] * 0.6, p[1] * 0.6]], { color: BLUE, speed: 130 }); if (!alive()) return;
         ping(0, 0, '#6FA6FF', 16.4);
-        await W(640); if (!alive()) return;
+        await W(220); if (!alive()) return;
       }
       svg.classList.add('wrote');
-      await W(2400);
+      var b = Q(0, 0, 0);
+      pill('upd', 'One picture, updated after every touch', b[0], b[1] + 118, { below: true });
+      await W(3200);
     }
 
-    /* the decision: whom, how, what */
-    var DEC = [['Asha, consented', 0], ['Voice first', 1], ['Auto-debit playbook', 2]];
+    /* 3. the decision: a moment comes in, three questions are answered */
+    var DEC = ['Asha, consented', 'Voice call', 'Auto-debit playbook'];
     async function iterDecision(tok) {
       var alive = function () { return tok === runTok; };
-      await W(500); if (!alive()) return;
-      nodes.m1.g.classList.add('on');
+      await W(700); if (!alive()) return;
+      nodes.m1.g.classList.add('on'); ping(nodes.m1.f, nodes.m1.l, BLUE);
       await W(400); if (!alive()) return;
+      await sendRoute(rM(1), { speed: 170 }); if (!alive()) return;
+      ping(0, 0, '#6FA6FF', 16.4);
       for (var i = 0; i < 3; i++) {
         layers[i].classList.add('on');
         var ap = Q(0, TW, TZ + i * (SLH + SLG) + SLH / 2);
-        tag('d' + i, DEC[i][0], ap[0], ap[1], 1);
-        await W(1000); if (!alive()) return;
+        tag('d' + i, DEC[i], ap[0], ap[1], 1);
+        await W(950); if (!alive()) return;
       }
-      await W(2200);
-    }
-
-    /* the specialists */
-    async function iterAgents(tok) {
-      var alive = function () { return tok === runTok; };
-      await W(400); if (!alive()) return;
-      for (var j = 0; j < 3; j++) {
-        clearPills();
-        nodeOn('a' + j, aLab[j]);
-        ping(nodes['a' + j].f, nodes['a' + j].l, BLUE);
-        await sendRoute(rA(j), { speed: 260 }); if (!alive()) return;
-        await W(380); if (!alive()) return;
-      }
-      clearPills();
-      nodeOn('a3', 'Today\'s voice bot joins here');
-      await W(1200); if (!alive()) return;
-      clearPills();
-      nodeOn('ful', 'Finishes the paperwork', { below: true });
-      ping(XF, UL, VIOLET);
-      await W(2300);
-    }
-
-    /* the loop: outcomes flow back, a control group keeps the proof honest */
-    async function iterLoop(tok) {
-      var alive = function () { return tok === runTok; };
-      await W(300); if (!alive()) return;
-      nodeOn('cust', 'Outcome', { below: true });
-      ping(UF, UL, BLUE);
-      await W(700); if (!alive()) return;
-      clearPills();
-      await sendRoute(rW(UF), { speed: 240 }); if (!alive()) return;
-      svg.classList.add('wrote');
-      ping(0, 0, BLUE, 16.4);
-      pill('mem', 'Written back to Customer 360', 0, 66, { below: true });
-      await W(1200); if (!alive()) return;
-      var ap = Q(0, TW, TZ + (SLH + SLG) + SLH / 2);
-      tag('ctl', 'Control group keeps the proof honest', ap[0], ap[1], 1);
+      await W(500); if (!alive()) return;
+      nodes.a1.g.classList.add('on'); ping(nodes.a1.f, nodes.a1.l, BLUE);
+      await sendRoute(rA(1), { speed: 190 }); if (!alive()) return;
       await W(2600);
     }
 
-    /* the pieces, in the order the chapters add them */
-    var BUILD = {
-      today:  ['c0', 'c1', 'c2', 'c3', 'cust', 'p_ch', 'pad_h', 'pad_u'],
-      brain:  ['tower', 'found', 'deco'],
-      moms:   ['m0', 'm1', 'm2', 'm3', 'p_in', 'pad_m'],
-      agents: ['a0', 'a1', 'a2', 'a3', 'ful', 'p_ag', 'p_out', 'p_fu', 'pad_a'],
-      people: ['c4', 'p_hd'],
-      loop:   ['p_ret']
-    };
-    function upto(n) { return [].concat.apply([], ['today', 'brain', 'moms', 'agents', 'people', 'loop'].slice(0, n).map(function (k) { return BUILD[k]; })); }
-    /* camera per chapter: where to look (f, l, height) and how close */
+    /* 4. the specialists: each has a trigger and a playbook; a fulfilment bot finishes the paperwork */
+    var PLAY = [['Welcome agent', 'Trigger: a new policy is issued', 'Plays: WhatsApp first, then a call'],
+                ['Auto-debit agent', 'Trigger: auto-debit switched off', 'Plays: call, ask why, offer to restore'],
+                ['Birthday agent', 'Trigger: the customer\'s birthday', 'Plays: one personal WhatsApp line']];
+    async function iterAgents(tok) {
+      var alive = function () { return tok === runTok; };
+      conceal(['pad_u', 'ful']);
+      setCam(MODES.agents.cam.x, MODES.agents.cam.y, MODES.agents.cam.s);
+      await W(900); if (!alive()) return;
+      for (var j = 0; j < 3; j++) {
+        clearPills();
+        nodes['a' + j].g.classList.add('on'); ping(nodes['a' + j].f, nodes['a' + j].l, BLUE);
+        await sendRoute(rA(j), { speed: 260 }); if (!alive()) return;
+        var tp = topOf('a' + j);
+        card('pb', PLAY[j][0], [PLAY[j][1], PLAY[j][2]], tp[0], tp[1]);
+        await W(2100); if (!alive()) return;
+        nodes['a' + j].g.classList.remove('on');
+      }
+      clearPills();
+      nodes.a3.g.classList.add('on'); ping(nodes.a3.f, nodes.a3.l, BLUE);
+      await sendRoute(rA(3), { speed: 260 }); if (!alive()) return;
+      var t3 = topOf('a3');
+      card('pb', 'Today\'s voice bot', ['Already live in persistency', 'Becomes one more specialist'], t3[0], t3[1]);
+      await W(2300); if (!alive()) return;
+      clearPills();
+      /* hand-off: the camera moves down to the fulfilment bot */
+      var vc = look(XF, UL, 24, 1.5);
+      reveal(['pad_u', 'ful']);
+      setCam(vc.x, vc.y, vc.s);
+      cap('ful', 'Fulfilment bot');
+      await W(1400); if (!alive()) return;
+      nodes.ful.g.classList.add('on'); ping(XF, UL, VIOLET);
+      var tv = topOf('ful');
+      card('pb', 'Fulfilment bot', ['Opens the service request', 'Fills in Asha\'s details'], tv[0], tv[1]);
+      await W(2800);
+    }
+
+    /* 6. the loop: Asha was contacted, a twin was not; the difference is written back */
+    async function iterLoop(tok) {
+      var alive = function () { return tok === runTok; };
+      await W(800); if (!alive()) return;
+      nodes.cust.g.classList.add('on'); nodes.ctl.g.classList.add('on');
+      ping(UF, UL, BLUE); ping(XF, UL, '#9AA9C4');
+      var tc = topOf('cust'), tt = topOf('ctl');
+      pill('o1', 'Auto-debit restored', tc[0], tc[1]);
+      pill('o2', 'Still switched off', tt[0], tt[1]);
+      await W(1700); if (!alive()) return;
+      clearPills();
+      await Promise.all([sendRoute(rW(UF), { speed: 240 }), sendRoute(rW(XF), { speed: 240, color: '#9AA9C4' })]); if (!alive()) return;
+      svg.classList.add('wrote');
+      ping(0, 0, BLUE, 16.4);
+      pill('cmp', 'The difference is the proof. What works is repeated.', 0, 66, { below: true });
+      await W(3200);
+    }
+
+    /* the world, one slide at a time. show = in full view; faded = a hint of what comes later; everything else is taken away.
+       routes = the grooves drawn for the slide; caps = which objects carry a name; cam = where the camera looks. */
+    var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust', 'ful'];
+    var FULL = ['found', 'tower', 'deco', 'pad_m', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'ful', 'net'];
+    function capsOf(list, more) { var o = {}; list.forEach(function (k) { o[k] = true; }); for (var k in more) o[k] = more[k]; return o; }
     function look(f, l, z, s) { var p = Q(f, l, z || 0); return { x: p[0], y: p[1], s: s }; }
+    var WHOLE = { x: CX, y: CY, s: 1 };
     var MODES = {
-      intro:    { lit: null, built: null, run: iterIntro, pan: null, cam: { x: CX, y: CY, s: 1 } },
-      problem:  { lit: BUILD.today, built: upto(1), run: iterProblem, pan: 0.68, cam: look(0, 300, 24, 1.32) },
-      picture:  { lit: ['tower', 'found', 'deco'], built: upto(2), run: iterPicture, pan: 0.46, cam: look(0, 0, 30, 1.28) },
-      decision: { lit: ['tower', 'found'].concat(BUILD.moms), built: upto(3), run: iterDecision, pan: 0.58, cam: look(-70, 20, 34, 1.14) },
-      agents:   { lit: ['tower'].concat(BUILD.agents), built: upto(4), run: iterAgents, pan: 0.67, cam: look(0, 110, 40, 1.08) },
-      people:   { lit: ['tower', 'found', 'm3', 'cust', 'p_in', 'p_out', 'p_ch', 'p_ret', 'c4', 'p_hd'], built: upto(5), run: iterPeople, pan: 0.64, cam: look(-40, 100, 20, 1.0) },
-      loop:     { lit: ['tower', 'found', 'cust', 'p_ret'], built: upto(6), run: iterLoop, pan: 0.6, cam: look(-40, 120, 24, 1.04) },
-      year:     { lit: null, built: null, run: iterYear, pan: 0.6, cam: { x: CX, y: CY, s: 1 } },
-      start:    { lit: ['tower', 'found', 'm1', 'a1', 'c0', 'cust', 'ful', 'p_in', 'p_ag', 'p_out', 'p_ch', 'p_ret', 'p_fu'], built: null, run: iterStart, pan: 0.52, cam: { x: CX, y: CY, s: 1 } }
+      intro:    { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
+      problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: 'Service', cust: 'Asha' },
+                  routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: true, cam: look(-8, 310, 24, 1.45), run: iterProblem },
+      picture:  { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 46, 30, 1.3), run: iterPicture },
+      decision: { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1'], faded: [], caps: { m1: 'Auto-debit switched off', a1: 'Auto-debit agent' },
+                  routes: [rM(1), rA(1)], title: false, legend: false, cam: look(-105, 55, 30, 1.15), run: iterDecision },
+      agents:   { show: ['found', 'tower', 'pad_a', 'a0', 'a1', 'a2', 'a3'], faded: [], caps: { a0: 'Welcome', a1: 'Auto-debit', a2: 'Birthday', a3: 'Voice bot' },
+                  routes: [rA(0), rA(1), rA(2), rA(3)], title: false, legend: false, cam: look(14, 95, 30, 1.3), run: iterAgents },
+      people:   { show: ['found', 'tower', 'pad_m', 'm3', 'pad_h', 'c4', 'pad_u', 'cust'], faded: [], caps: { m3: 'Severe complaint', c4: 'Human desk', cust: 'Asha' },
+                  routes: [rM(3), rH(4), rE(4), rW(UF)], title: false, legend: false, cam: look(-60, 140, 20, 1.02), run: iterPeople },
+      loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: 'Control group' },
+                  routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: iterLoop },
+      year:     { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
+      start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust', 'ful'],
+                  faded: ['deco', 'm0', 'm2', 'm3', 'a0', 'a2', 'a3', 'c1', 'c2', 'c3', 'c4'],
+                  caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: -34, dy: -22 }, c0: 'Voice', cust: 'Asha', ful: 'Fulfilment bot' },
+                  routes: [rM(1), rA(1), rC(1, 0), rE(0), rF, rW(XF)], title: true, legend: true, cam: WHOLE, run: iterStart }
     };
+    Object.keys(MODES).forEach(function (k) { var m = MODES[k]; m.pan = k === 'intro' ? null : (m.cam.x - VB.x) / VB.w; });
 
     async function repeat(tok, iter, gap) {
       while (tok === runTok) {
         reset();
         await iter(tok);
-        if (tok !== runTok || reduce) return;
+        if (tok !== runTok) return;
         await tween(gap == null ? 700 : gap);
       }
     }
@@ -881,31 +1005,34 @@
       var wasKey = cur;
       cur = key;
       var tok = ++runTok;
+      svg.classList.toggle('calm', calm());
       camOn = !(wrap && wrap.scrollWidth > wrap.clientWidth + 4);
       svg.setAttribute('data-mode', key);
-      gHud.style.opacity = (key === 'picture' || key === 'decision' || key === 'loop') ? 0 : 1;
+      gHud.style.opacity = m.legend ? 1 : 0;
+      gTitle.classList.toggle('off', !m.title);
       reset(); clearKeep();
       curText = '';
-      fast = !!reduce;
+      setCam(m.cam.x, m.cam.y, m.cam.s);
+      curCaps = m.caps; setCaps(curCaps);
+      setPipes(m.routes);
+      gNet.style.display = '';
       if (!started) {
         /* first time: the whole vision builds itself, piece by piece, from a slightly closer view */
         started = true;
         Object.keys(dim).forEach(function (k) { dim[k].forEach(function (e) { e.style.transition = 'none'; e.style.transitionDelay = '0s'; e.classList.add('off'); }); shown[k] = false; });
         svg.getBoundingClientRect();
         Object.keys(dim).forEach(function (k) { dim[k].forEach(function (e) { e.style.transition = ''; }); });
-        if (camOn && !reduce) { cam = { x: CX + 40, y: CY - 10, s: 1.22 }; applyCam(); }
-        applyLit(null, null, { order: ORDER_FIRST, base: 0.15, gap: 0.045 });
+        if (camOn && !calm()) { cam = { x: CX + 40, y: CY - 10, s: 1.22 }; applyCam(); }
+        applyLit(m.show, m.faded, { base: 0.15, gap: 0.05 });
       } else {
-        applyLit(m.lit, m.built, { base: 0.42, gap: 0.075 });
+        applyLit(m.show, m.faded, { base: 0.45, gap: 0.08 });
       }
-      setCam(m.cam.x, m.cam.y, m.cam.s);
       if (key === 'intro') { introIdx = introFrom; introFrom = 0; }
       else { setChip(null); steps.forEach(function (li) { li.classList.remove('on', 'done'); }); }
       panTo(m.pan);
-      /* decorations that stay for the whole slide */
-      if (key === 'start') { var tp = Q(nodes.m1.f, nodes.m1.l, nodes.m1.top + 4); var tg = el('g', { 'class': 'pill soft' }, gKeep); keeps.push(tg); pillTag(tg, 'Pilot', tp[0], tp[1] - 30); }
-      var lead = (key === 'intro' && wasKey === 'intro' && !fast) ? 500 : 0;
-      var go = function () { if (tok === runTok && !dead) tween(fast ? 0 : 650 + lead).then(function () { if (tok === runTok && !dead) repeat(tok, m.run, key === 'intro' ? 500 : 700); }); };
+      if (key === 'start') { var tp = Q(nodes.m1.f, nodes.m1.l, nodes.m1.top + 4); var tg = el('g', { 'class': 'pill soft' }, gKeep); keeps.push(tg); pillTag(tg, 'Pilot', tp[0], tp[1] - 34); }
+      var lead = (key === 'intro' && wasKey === 'intro' && !calm()) ? 500 : 0;
+      var go = function () { if (tok === runTok && !dead) tween((calm() ? 300 : 700) + lead).then(function () { if (tok === runTok && !dead) repeat(tok, m.run, key === 'intro' ? 500 : 700); }); };
       if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) document.fonts.ready.then(go); else go();
     }
     /* a small outlined badge (used for "Pilot") */
@@ -924,7 +1051,8 @@
 
     function syncPause() {
       svg.classList.toggle('still', paused);
-      try { if (paused) svg.pauseAnimations(); else svg.unpauseAnimations(); } catch (e) { /* older browsers */ }
+      svg.classList.toggle('calm', calm());
+      try { if (paused || calm()) svg.pauseAnimations(); else svg.unpauseAnimations(); } catch (e) { /* older browsers */ }
     }
     function pause(p) { paused = !!p; syncPause(); }
 
@@ -934,6 +1062,7 @@
 
     window.__vrm = { choose: choose, count: SC.length, mode: mode };
     return {
+      refresh: function () { syncPause(); mode(cur); },
       mode: mode,
       pause: pause,
       stop: function () { dead = true; runTok++; cancelAnimationFrame(raf); }

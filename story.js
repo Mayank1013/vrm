@@ -6,18 +6,18 @@
 
   var SL = [
     { mode: 'intro', b: 6, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.' },
-    { mode: 'problem', b: 1, f: 0, e: 'The problem', h: 'Today, customers hear from us in pieces.', p: 'Welcome, renewals, collections and service each reach out on their own. Nobody sees the whole picture, least of all the customer.' },
-    { mode: 'picture', b: 2, f: 1, e: 'The picture', h: 'VRM keeps one live picture of every customer.', p: 'Payments, policy, past calls, language and consent come together in one view that updates with every touch.' },
-    { mode: 'decision', b: 3, f: 2, e: 'The decision', h: 'Then it makes one decision, for one person.', p: 'Whom to reach, how, about what, and when. Always inside the customer\'s consent and our contact limits.' },
-    { mode: 'agents', b: 4, f: 3, e: 'The specialists', h: 'The right specialist takes it from there.', p: 'Welcome, auto-debit, birthday and more: each is a small agent with its own playbook. Fulfilment bots finish the paperwork.' },
-    { mode: 'people', b: 5, f: 4, e: 'The people', h: 'And when it matters, a person steps in.', p: 'Severe or high-value cases go straight to a senior desk or to leadership, with the full history already on screen.' },
-    { mode: 'loop', b: 6, f: 5, e: 'The loop', h: 'Every conversation makes the next one smarter.', p: 'Outcomes flow back into the picture. What works is repeated, and a control group keeps the proof honest.' },
+    { mode: 'problem', b: 1, f: 0, e: 'The problem', h: 'Today, Asha hears from us four times in one hour.', p: 'Collections, welcome, renewals and service each message her on their own. None of them can see what the others sent.' },
+    { mode: 'picture', b: 2, f: 1, e: 'The picture', h: 'VRM keeps one live picture of Asha.', p: 'Payments, policy, past calls, language and consent come together in one place, and update after every touch.' },
+    { mode: 'decision', b: 3, f: 2, e: 'The decision', h: 'Then it makes one decision, for her.', p: 'Her auto-debit switches off. VRM works out whom to reach, how, and about what, always inside her consent and our contact limits.' },
+    { mode: 'agents', b: 4, f: 3, e: 'The specialists', h: 'A specialist takes it from there.', p: 'Welcome, auto-debit, birthday: each is a small agent with one trigger and one playbook. A fulfilment bot finishes the paperwork.' },
+    { mode: 'people', b: 5, f: 4, e: 'The people', h: 'And when it matters, a person steps in.', p: 'A severe complaint skips the bot. It goes straight to a senior desk and to leadership, with the full history already on screen.' },
+    { mode: 'loop', b: 6, f: 5, e: 'The loop', h: 'Every conversation makes the next one smarter.', p: 'We keep a control group we do not contact. The difference between the two is the proof, and what works is repeated.' },
     { mode: 'year', b: 6, f: -1, e: 'The year', h: 'One customer. One year. One relationship.', p: 'From her welcome to her renewal, Asha hears from one voice that remembers. Nothing collides, nothing repeats, nothing falls through.' },
     { mode: 'start', b: 6, f: -1, e: 'The start', h: 'Start small. Prove it. Then let it grow.', p: 'Begin with one pilot: customers whose auto-debit has switched off. Prove the save rate against a control group, then give the brain more moments.', cta: true }
   ];
   var N = SL.length;
   /* the pieces the picture is built from, in the order the chapters add them */
-  var LAYERS = ['Channels', 'Customer 360', 'Signals', 'Specialists', 'People', 'Learning loop'];
+  var LAYERS = ['Channels', 'Customer 360', 'Moments', 'Specialists', 'People', 'Learning loop'];
 
   VRM.pages.vision = {
     nav: 'Vision', icon: 'story', title: 'Vision', noHead: true,
@@ -54,6 +54,7 @@
             '<button class="icon-btn" id="snext" type="button" aria-label="Next">' + ic('next', 18) + '</button>' +
             '<div class="sty-prog" id="sprog" role="group" aria-label="Slides"></div>' +
             '<span class="sty-cnt" id="scnt"></span>' +
+            '<button class="mot" id="smot" type="button" hidden></button>' +
           '</div>' +
         '</div>';
       var root = $('#sty', el), copy = $('#scopy', el), layers = $('#layers', el), prog = $('#sprog', el), play = $('#splay', el), cnt = $('#scnt', el);
@@ -101,6 +102,15 @@
       }
       function next() { if (i < last) show(i + 1); }
       function prev() { show(i - 1); }
+      var mot = $('#smot', el);
+      function setMot() {
+        var m = VRM.motion;
+        if (!m || !m.os) { mot.hidden = true; return; }
+        mot.hidden = false;
+        mot.textContent = m.full ? 'Full motion on · use calm' : 'Calm motion · play full motion';
+        mot.setAttribute('aria-label', m.full ? 'Full motion is on. Switch to calm motion.' : 'Your system asks for less motion, so movement is calm. Play full motion.');
+      }
+      mot.addEventListener('click', function () { VRM.motion.set(!VRM.motion.full); setMot(); });
       function sync() { $('#sprev', el).disabled = (i === 0); $('#snext', el).disabled = (i === last); }
       prog.addEventListener('animationend', function (e) {
         if (e.animationName !== 'sfill') return;
@@ -122,7 +132,7 @@
         else if (e.key === ' ' && t !== 'BUTTON' && t !== 'A') { userPlay(!playing); e.preventDefault(); }
       }
       document.addEventListener('keydown', key);
-      setPlay();
+      setPlay(); setMot();
       VRM.iso.mount();
       show(0);
       window.__vrmStory = { show: show, count: N, state: function () { return { i: i, playing: playing, mode: SL[i].mode }; } };
