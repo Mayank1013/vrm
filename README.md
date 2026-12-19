@@ -4,7 +4,7 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 
 ## Pages
 Left navigation, no page scroll on desktop:
-1. **Story**: opens on a live isometric diagram of VRM (pick a moment and watch signal, decide, act, remember). The Next button then walks through nine short chapters: one brain behind every customer conversation, the problem, the live picture, the decision, the specialists, the people, the learning loop, one customer's year, and how to start. Autoplays after the intro, with controls. `#/vision` still works and lands here.
+1. **Vision**: one page, one live isometric diagram of VRM. It opens on the diagram (pick a moment and watch signal, decide, act, remember). The Next button then re-focuses that same diagram through eight short chapters: the problem, the live picture, the decision, the specialists, the people, the learning loop, one customer's year, and how to start. Autoplays after the intro, with controls. `#/story` still works and lands here.
 2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
 3. **Features**: the complete feature list (72 features, tagged by phase), searchable.
 4. **Impact**: a guesstimate model with sliders. Every input is an assumption.
@@ -31,4 +31,4 @@ This is an internal concept draft that uses an HDFC Life name and illustrative f
 - Rules shown (consent, do-not-disturb, quiet hours, approved templates) are generic real-world constraints, not claims about HDFC Life's actual systems.
 
 ## Accessibility
-Keyboard navigable. Respects `prefers-reduced-motion`. Story: Left and Right arrow keys and the Space bar move between slides. On a phone the intro picture pans by itself and can be swiped.
+Keyboard navigable. Respects `prefers-reduced-motion`. Vision: Left and Right arrow keys and the Space bar move between slides. On a phone the diagram pans to each chapter by itself and can be swiped.

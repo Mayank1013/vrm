@@ -1,7 +1,7 @@
 /* App shell: left navigation, hash routing, page lifecycle. */
 (function () {
   'use strict';
-  var order = ['story', 'flows', 'features', 'impact', 'roadmap'];
+  var order = ['vision', 'flows', 'features', 'impact', 'roadmap'];
   var current = null, cleanup = null;
 
   var nav = VRM.$('#nav'), page = VRM.$('#page'), side = VRM.$('#side');
@@ -23,8 +23,8 @@
 
   function route() {
     var id = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
-    if (id === 'vision') { id = 'story'; history.replaceState(null, '', '#/story'); }   /* the old Vision page now opens the Story */
-    if (order.indexOf(id) === -1) id = 'story';
+    if (id === 'story') { id = 'vision'; history.replaceState(null, '', '#/vision'); }   /* Story and Vision are one page now */
+    if (order.indexOf(id) === -1) id = 'vision';
     if (id === current) return;
     if (cleanup) { try { cleanup(); } catch (e) { /* page was already gone */ } cleanup = null; }
     current = id;

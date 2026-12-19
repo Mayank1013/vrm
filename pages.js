@@ -1,4 +1,4 @@
-/* Pages: Features, Impact, Roadmap. (Vision and Story live together in story.js.) */
+/* Pages: Features, Impact, Roadmap. (The Vision page lives in story.js.) */
 (function () {
   'use strict';
   var $ = VRM.$, $$ = VRM.$$, ic = VRM.ic, esc = VRM.esc;
