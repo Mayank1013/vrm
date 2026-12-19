@@ -7,12 +7,12 @@ Left navigation, no page scroll on desktop:
 1. **Vision**: the idea and an animated isometric diagram of how VRM works.
 2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
 3. **Playground**: change a customer and the rules and see what VRM decides and why. A second mode runs the same rules over 1,000 synthetic customers.
-4. **Story**: one customer across thirteen months, eight illustrated and animated moments.
+4. **Story**: nine short chapters that sell the idea. It opens with one brain behind every customer conversation, then follows the problem, the live picture, the decision, the specialists, the people, the learning loop, one customer's year, and how to start. Autoplays, with controls.
 5. **Features**: the complete feature list (72 features, tagged by phase), searchable.
 6. **Impact**: a guesstimate model with sliders. Every input is an assumption.
 7. **Roadmap**: three phases, building blocks and the decisions needed to start.
 
-One fixed colour per channel (voice, WhatsApp, SMS, email, push, human, alert) is used on every page. The key is in the left navigation.
+Clean light theme with HDFC Life navy and blue. One fixed colour per channel (voice, WhatsApp, SMS, email, push, human, alert) is used on every page.
 
 ## Files
 `index.html`, `styles.css`, `data.js`, `iso.js`, `flows.js`, `playground.js`, `story.js`, `pages.js`, `app.js`.

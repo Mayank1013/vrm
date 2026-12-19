@@ -12,22 +12,10 @@
       el.innerHTML =
         '<div class="vision">' +
         '<div class="v-copy">' +
-          '<p class="eyebrow">Vision concept · HDFC Life servicing</p>' +
-          '<h2 class="v-h1">One relationship.<br>Every moment that matters.</h2>' +
-          '<p class="v-lede">VRM is the intelligence layer that decides whom to reach, how, and about what. It then hands each moment to the right agent, channel or person.</p>' +
-          '<div class="pillars">' +
-            pillar('cube', 'Decide', 'Whom, how, what and when, inside consent and contact limits.') +
-            pillar('bot', 'Act', 'Sub-agents run playbooks over WhatsApp, voice, SMS, email and people.') +
-            pillar('db', 'Remember', 'Every touch and outcome is written back to Customer 360.') +
-          '</div>' +
-          '<div class="why">' +
-            stat('83%', '13th-month persistency, H1 FY27 (86% a year earlier)') +
-            stat('22.3%', 'Total expense ratio, H1 FY27 (21.6% a year earlier)') +
-            stat('70%+', 'New customers in FY26 who were first-time buyers') +
-            stat('46M', 'Lives insured in FY26') +
-          '</div>' +
-          '<p class="src">Public figures: <a href="https://cafemutual.com/news/insurance/39102-hdfc-life-jul-sep-profit-rises-15-to-rs-540-crore" target="_blank" rel="noopener">Cafemutual, Q2 FY27 results</a> · <a href="https://nsearchives.nseindia.com/corporate/PRASAD_23042026224833_EarningsCallTranscript.pdf" target="_blank" rel="noopener">Q4 FY26 earnings call</a></p>' +
-          '<div class="v-cta"><a class="btn primary" href="#/flows">Watch the data flows ' + ic('next', 16) + '</a><a class="btn" href="#/playground">Try the playground</a></div>' +
+          '<p class="eyebrow">HDFC Life · Servicing vision</p>' +
+          '<h2 class="v-h1">One relationship.<br><em>Every moment that matters.</em></h2>' +
+          '<p class="v-lede">VRM is one brain behind every conversation we have with a customer. It decides whom to reach, how, and about what, then hands each moment to the right agent, channel or person.</p>' +
+          '<div class="v-cta"><a class="btn primary" href="#/story">Start the story ' + ic('next', 16) + '</a><a class="link" href="#/flows">See how it works ' + ic('next', 14) + '</a></div>' +
         '</div>' +
         '<div class="v-demo"><div class="stage" id="stage">' +
           '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric diagram. A customer moment enters VRM, which decides whom, how and what. A sub-agent runs the playbook, a channel reaches the customer, a fulfilment bot can finish the job, and the outcome is written back to Customer 360.</desc></svg>' +
@@ -43,8 +31,6 @@
             '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
           '</div></div></div>' +
         '</div>';
-      function pillar(i, t, d) { return '<div class="pl"><span class="pl-i">' + ic(i, 20) + '</span><div><b>' + t + '</b><span>' + d + '</span></div></div>'; }
-      function stat(n, l) { return '<div class="st"><b>' + n + '</b><span>' + l + '</span></div>'; }
       VRM.iso.mount();
       return function () { VRM.iso.unmount(); };
     }
@@ -141,51 +127,50 @@
   var PH = { 1: 'Phase 1 · VSM', 2: 'Phase 2 · VEM', 3: 'Phase 3 · VRM' };
 
   VRM.pages.features = {
-    nav: 'Features', icon: 'features', title: 'Complete feature list',
-    sub: 'Everything VRM needs, grouped by what it does and tagged by the phase it arrives in.',
+    nav: 'Features', icon: 'features', title: 'Everything VRM needs',
+    sub: 'Every capability, grouped by what it does and tagged with the phase it arrives in.',
     mount: function (el, act) {
       var all = [];
       F.forEach(function (p) { p.items.forEach(function (it) { all.push({ p: p, n: it[0], d: it[1], ph: it[2] }); }); });
-      var cnt = { 1: 0, 2: 0, 3: 0 }; all.forEach(function (x) { cnt[x.ph]++; });
-      var st = { pillar: F[0].id, phase: 0, q: '' };
+      var st = { pillar: 'all', phase: 0, q: '' };
 
       act.innerHTML = '<label class="search">' + ic('search', 16) + '<input id="fq" type="search" placeholder="Search features" aria-label="Search features"></label>';
       el.innerHTML =
-        '<div class="f-top">' +
-          '<div class="f-count"><b>' + all.length + '</b> features<span>' + cnt[1] + ' in Phase 1 · ' + cnt[2] + ' in Phase 2 · ' + cnt[3] + ' in Phase 3</span></div>' +
-          '<div class="seg" id="fph" role="group" aria-label="Filter by phase">' +
-            '<button data-ph="0" class="on" type="button">All phases</button>' +
-            '<button data-ph="1" type="button"><span class="ph p1">P1</span> Prove</button>' +
-            '<button data-ph="2" type="button"><span class="ph p2">P2</span> Scale</button>' +
-            '<button data-ph="3" type="button"><span class="ph p3">P3</span> Orchestrate</button>' +
+        '<div class="feat">' +
+          '<nav class="fcats" id="ftabs" aria-label="Feature areas"></nav>' +
+          '<div class="fmain">' +
+            '<div class="fmain-h"><h2 id="fh"></h2>' +
+              '<div class="seg" id="fph" role="group" aria-label="Filter by phase">' +
+                '<button data-ph="0" class="on" type="button">All phases</button>' +
+                '<button data-ph="1" type="button">Prove</button>' +
+                '<button data-ph="2" type="button">Scale</button>' +
+                '<button data-ph="3" type="button">Orchestrate</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="f-grid" id="fgrid"></div>' +
           '</div>' +
-        '</div>' +
-        '<div class="f-tabs" id="ftabs" role="tablist"></div>' +
-        '<div class="f-grid" id="fgrid"></div>';
+        '</div>';
 
-      var tabs = $('#ftabs', el), grid = $('#fgrid', el);
-      function visible() {
-        return all.filter(function (x) {
-          if (st.pillar !== 'all' && x.p.id !== st.pillar) return false;
-          if (st.phase && x.ph !== st.phase) return false;
-          if (st.q && (x.n + ' ' + x.d + ' ' + x.p.name).toLowerCase().indexOf(st.q) === -1) return false;
-          return true;
-        });
+      var tabs = $('#ftabs', el), grid = $('#fgrid', el), fh = $('#fh', el);
+      function match(x) {
+        return (!st.phase || x.ph === st.phase) && (!st.q || (x.n + ' ' + x.d + ' ' + x.p.name).toLowerCase().indexOf(st.q) !== -1);
       }
       function draw() {
-        var vis = visible();
-        var base = all.filter(function (x) { return (!st.phase || x.ph === st.phase) && (!st.q || (x.n + ' ' + x.d + ' ' + x.p.name).toLowerCase().indexOf(st.q) !== -1); });
-        tabs.innerHTML = '<button role="tab" class="ft' + (st.pillar === 'all' ? ' on' : '') + '" data-p="all" type="button">All<i>' + base.length + '</i></button>' +
+        var base = all.filter(match);
+        var vis = base.filter(function (x) { return st.pillar === 'all' || x.p.id === st.pillar; });
+        tabs.innerHTML = '<button class="fcat' + (st.pillar === 'all' ? ' on' : '') + '" data-p="all" type="button">' + ic('features', 18) + 'All features<i>' + base.length + '</i></button>' +
           F.map(function (p) {
             var n = base.filter(function (x) { return x.p === p; }).length;
-            return '<button role="tab" class="ft' + (st.pillar === p.id ? ' on' : '') + (n ? '' : ' zero') + '" data-p="' + p.id + '" type="button">' + ic(p.icon, 15) + p.name + '<i>' + n + '</i></button>';
+            return '<button class="fcat' + (st.pillar === p.id ? ' on' : '') + (n ? '' : ' zero') + '" data-p="' + p.id + '" type="button">' + ic(p.icon, 18) + p.name + '<i>' + n + '</i></button>';
           }).join('');
+        var cur = F.filter(function (p) { return p.id === st.pillar; })[0];
+        fh.innerHTML = (cur ? esc(cur.name) : 'All features') + '<span>' + vis.length + (vis.length === 1 ? ' feature' : ' features') + '</span>';
         grid.innerHTML = vis.length ? vis.map(function (x, i) {
           return '<article class="fc" style="--i:' + i + '"><div class="fc-h"><b>' + esc(x.n) + '</b><span class="ph p' + x.ph + '" title="' + PH[x.ph] + '">P' + x.ph + '</span></div><p>' + esc(x.d) + '</p>' +
             (st.pillar === 'all' ? '<em>' + esc(x.p.name) + '</em>' : '') + '</article>';
         }).join('') : '<p class="f-none">No feature matches. Clear the search or the phase filter.</p>';
       }
-      tabs.addEventListener('click', function (e) { var b = e.target.closest('.ft'); if (!b) return; st.pillar = b.getAttribute('data-p'); draw(); });
+      tabs.addEventListener('click', function (e) { var b = e.target.closest('.fcat'); if (!b) return; st.pillar = b.getAttribute('data-p'); draw(); });
       $('#fph', el).addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         st.phase = +b.getAttribute('data-ph');
@@ -209,50 +194,40 @@
       var st = { lapse: 17, a: 30, s: 20, m: 1.0, h: 60, ai: 12, preset: 'base' };
 
       el.innerHTML =
-        '<div class="im">' +
-        '<div class="im-main card">' +
-          '<div class="im-top"><div class="seg" id="ipre" role="group" aria-label="Scenario">' +
-            '<button data-k="cautious" type="button">Cautious</button><button data-k="base" class="on" type="button">Base</button><button data-k="stretch" type="button">Stretch</button><button data-k="custom" type="button" hidden>Custom</button>' +
-          '</div><span class="dim im-hint">Drag a slider to make your own scenario</span></div>' +
-          '<div class="im-body">' +
-            '<div class="im-ctrl">' +
-              slider('lapse', 'Not renewed at month 13', '%', 10, 25, 1) +
-              slider('a', 'Addressable by VRM', '%', 5, 50, 1) +
-              slider('s', 'Saved when addressed', '%', 5, 40, 1) +
-              slider('m', 'Contacts moved from people to AI', 'M', 0, 3, 0.1) +
+        '<div class="imp">' +
+          '<div class="imp-top">' +
+            '<div class="imp-l">' +
+              '<div class="seg" id="ipre" role="group" aria-label="Scenario">' +
+                '<button data-k="cautious" type="button">Cautious</button><button data-k="base" class="on" type="button">Base</button><button data-k="stretch" type="button">Stretch</button><button data-k="custom" type="button" hidden>Custom</button>' +
+              '</div>' +
+              slider('lapse', 'Not renewed at month 13', 10, 25, 1) +
+              slider('a', 'Addressable by VRM', 5, 50, 1) +
+              slider('s', 'Saved when addressed', 5, 40, 1) +
+              slider('m', 'Contacts moved from people to AI', 0, 3, 0.1) +
               '<div class="im-cost"><label>Cost per human contact<input id="i-h" type="number" min="1" value="60"><u>₹</u></label><label>Cost per AI contact<input id="i-ai" type="number" min="1" value="12"><u>₹</u></label></div>' +
             '</div>' +
-            '<div class="im-viz">' +
+            '<div class="imp-r">' +
+              '<div><p class="hero-l">Premium retained in the first year</p><p class="hero-n" id="o1"></p><p class="hero-r" id="orange"></p></div>' +
               '<div class="fun" id="fun"></div>' +
-              '<div class="im-out">' +
-                '<div class="big"><span>Retained premium a year</span><b id="o1"></b><i>first-year effect only</i></div>' +
+              '<div class="imp-sub">' +
                 '<div class="big"><span>13th-month persistency</span><b id="o2"></b><i>points gained</i></div>' +
                 '<div class="big"><span>Cost to serve</span><b id="o3"></b><i>saved a year</i></div>' +
               '</div>' +
+              '<p class="im-note" id="inote"></p>' +
             '</div>' +
           '</div>' +
-          '<div class="im-cmp"><h3>Same inputs, three ambition levels</h3><div id="cmp"></div></div>' +
-          '<p class="im-note" id="inote"></p>' +
-        '</div>' +
-        '<div class="im-side">' +
-          '<div class="card lev"><h3>Four value levers</h3>' +
-            lever('wallet', 'Protect renewals', 'Reach at-risk customers before the policy lapses. Detag saves first.', 'Save rate against a control group') +
-            lever('clock', 'Lower cost to serve', 'AI takes routine contacts; people keep the severe and the sensitive.', 'Cost per contact, cost per retained policy') +
-            lever('shield', 'Fewer complaints', 'Act on the signal before the customer has to complain.', 'Complaints per thousand policies') +
-            lever('gift', 'Deepen the relationship', 'The right moment for the right offer, never a pile-on.', 'Second-policy conversion') +
+          '<div class="levers">' +
+            lever('wallet', 'Protect renewals', 'Reach at-risk customers before the policy lapses. Detag saves first.') +
+            lever('clock', 'Lower cost to serve', 'AI takes routine contacts. People keep the severe and the sensitive.') +
+            lever('shield', 'Fewer complaints', 'Act on the signal before the customer has to complain.') +
+            lever('gift', 'Deeper relationships', 'The right moment for the right offer, never a pile-on.') +
           '</div>' +
-          '<div class="card anch"><h3>Public anchors</h3>' +
-            '<p><b>₹13,879 cr</b> FY26 regular-premium new business</p>' +
-            '<p><b>83%</b> 13th-month persistency, H1 FY27 (86% a year earlier)</p>' +
-            '<p><b>22.3%</b> total expense ratio, H1 FY27 (21.6% a year earlier)</p>' +
-            '<p class="src">Sources: <a href="https://cafemutual.com/news/insurance/39102-hdfc-life-jul-sep-profit-rises-15-to-rs-540-crore" target="_blank" rel="noopener">Cafemutual</a>, <a href="https://www.indiainfoline.com/company/hdfc-life-insurance-company-ltd/directors-report/21997" target="_blank" rel="noopener">FY26 directors\' report</a></p>' +
-          '</div>' +
-        '</div></div>';
+        '</div>';
 
-      function slider(k, label, unit, min, max, step) {
+      function slider(k, label, min, max, step) {
         return '<div class="sl"><div class="sl-h"><span>' + label + '</span><b id="v-' + k + '"></b></div><input id="r-' + k + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + st[k] + '" aria-label="' + label + '"></div>';
       }
-      function lever(i, t, d, m) { return '<div class="lv"><span class="lv-i">' + ic(i, 18) + '</span><div><b>' + t + '</b><span>' + d + '</span><em>Measured as: ' + m + '</em></div></div>'; }
+      function lever(i, t, d) { return '<div class="lv"><span class="lv-i">' + ic(i, 18) + '</span><b>' + t + '</b><span>' + d + '</span></div>'; }
 
       function fmt(n) { return n >= 100 ? Math.round(n).toLocaleString('en-IN') : (Math.round(n * 10) / 10).toString(); }
       function calc() {
@@ -261,18 +236,15 @@
         $('#v-lapse', el).textContent = st.lapse + '%'; $('#v-a', el).textContent = st.a + '%'; $('#v-s', el).textContent = st.s + '%'; $('#v-m', el).textContent = st.m.toFixed(1) + ' M';
         ['lapse', 'a', 's', 'm'].forEach(function (k) { var r = $('#r-' + k, el); r.style.setProperty('--p', ((st[k] - r.min) / (r.max - r.min) * 100) + '%'); });
         $('#fun', el).innerHTML =
-          bar('Lapse pool', pool, pool, '#9FB6DD', '₹' + fmt(pool) + ' cr') +
+          bar('Lapse pool', pool, pool, '#BFD0EA', '₹' + fmt(pool) + ' cr') +
           bar('Addressable', addr, pool, '#4F86D9', '₹' + fmt(addr) + ' cr') +
           bar('Saved', saved, pool, '#0A2F6E', '₹' + fmt(saved) + ' cr');
-        var rows = [['cautious', 'Cautious', '#9FB6DD'], ['base', 'Base', '#4F86D9'], ['stretch', 'Stretch', '#0A2F6E']].map(function (r) {
-          var v = pool * PRE[r[0]].a / 100 * PRE[r[0]].s / 100, mx = pool * PRE.stretch.a / 100 * PRE.stretch.s / 100;
-          return '<div class="fb cmp-r"><span>' + r[1] + '<small> ' + PRE[r[0]].a + '% × ' + PRE[r[0]].s + '%</small></span><div class="fb-t"><i style="width:' + Math.max(3, v / mx * 100) + '%;background:' + r[2] + '"></i></div><b>₹' + fmt(v) + ' cr</b></div>';
-        }).join('');
-        $('#cmp', el).innerHTML = rows;
+        var lo = pool * PRE.cautious.a / 100 * PRE.cautious.s / 100, hi = pool * PRE.stretch.a / 100 * PRE.stretch.s / 100;
         $('#o1', el).textContent = '₹' + fmt(saved) + ' cr';
+        $('#orange', el).textContent = 'Range at this lapse rate: ₹' + fmt(lo) + ' cr cautious to ₹' + fmt(hi) + ' cr stretch';
         $('#o2', el).textContent = '+' + pts.toFixed(1);
         $('#o3', el).textContent = '₹' + cost.toFixed(1) + ' cr';
-        $('#inote', el).textContent = 'Lapse pool = ₹13,879 cr × ' + st.lapse + '% not renewed at month 13. Saved = pool × addressable × save rate. Cost saved = contacts moved × (human − AI cost). Saved premium keeps renewing in later years; that is not counted here.';
+        $('#inote', el).innerHTML = 'Saved = ₹13,879 cr FY26 regular-premium new business × ' + st.lapse + '% not renewed × addressable × save rate. Saved premium keeps renewing in later years; that is not counted. Public anchors: 83% 13th-month persistency in H1 FY27, 22.3% total expense ratio. Sources: <a href="https://cafemutual.com/news/insurance/39102-hdfc-life-jul-sep-profit-rises-15-to-rs-540-crore" target="_blank" rel="noopener">Cafemutual</a>, <a href="https://www.indiainfoline.com/company/hdfc-life-insurance-company-ltd/directors-report/21997" target="_blank" rel="noopener">FY26 directors\' report</a>.';
       }
       function bar(l, v, max, c, t) { return '<div class="fb"><span>' + l + '</span><div class="fb-t"><i style="width:' + Math.max(2, v / max * 100) + '%;background:' + c + '"></i></div><b>' + t + '</b></div>'; }
 
@@ -323,24 +295,23 @@
       ];
       el.innerHTML =
         '<div class="rm">' +
-          '<div class="rm-ph">' + phases.map(function (p, i) {
-            return '<article class="card rp ' + p.k + '"><div class="rp-h"><b>' + p.code + '</b><span class="ph ' + p.k + '">' + p.tag + '</span></div>' +
+          '<div class="rm-ph">' + phases.map(function (p) {
+            return '<article class="rp ' + p.k + '"><div class="rp-h"><b>' + p.code + '</b><span>' + p.tag + '</span></div>' +
               '<h3>' + p.t + '</h3><p class="when">' + p.when + '</p><ul>' + p.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-              '<div class="gate">' + ic('tick', 14) + '<span><b>Gate:</b> ' + p.g + '</span></div></article>' + (i < 2 ? '<div class="rp-ar">' + ic('next', 20) + '</div>' : '');
+              '<p class="gate"><b>Gate</b> ' + p.g + '</p></article>';
           }).join('') + '</div>' +
           '<div class="rm-low">' +
-            '<div class="card bb"><div class="bb-h"><h3>Building blocks</h3><span class="dim">How much of each block each phase needs</span></div>' +
-              '<div class="bb-t"><div class="bb-r bb-th"><span></span><span>Phase 1</span><span>Phase 2</span><span>Phase 3</span><span>Exists today?</span></div>' +
+            '<div class="bb"><h3>Building blocks</h3><p class="sub">Dots show how much of each block a phase needs: thin, standard or full. What already exists is to be confirmed with Technology.</p>' +
+              '<div class="bb-r bb-th"><span></span><span>Phase 1</span><span>Phase 2</span><span>Phase 3</span></div>' +
               blocks.map(function (b) {
-                return '<div class="bb-r"><span class="bb-n">' + ic(b[1], 16) + b[0] + '</span>' + [0, 1, 2].map(function (i) { return '<span class="dots d' + b[2][i] + '" title="' + ['Not needed', 'Thin version', 'Standard', 'Full'][b[2][i]] + '">' + '<i></i><i></i><i></i>' + '</span>'; }).join('') + '<span><em class="tc">To confirm</em></span></div>';
-              }).join('') + '</div>' +
-              '<p class="bb-key"><span class="dots d1"><i></i><i></i><i></i></span> thin <span class="dots d2"><i></i><i></i><i></i></span> standard <span class="dots d3"><i></i><i></i><i></i></span> full</p>' +
+                return '<div class="bb-r"><span class="bb-n">' + ic(b[1], 18) + b[0] + '</span>' + [0, 1, 2].map(function (i) { return '<span class="dots d' + b[2][i] + '" title="' + ['Not needed', 'Thin version', 'Standard', 'Full'][b[2][i]] + '"><i></i><i></i><i></i></span>'; }).join('') + '</div>';
+              }).join('') +
             '</div>' +
-            '<div class="card ask"><h3>Decisions needed to start</h3><ol>' +
-              '<li><b>One owner for contact policy.</b> Someone decides who goes first when teams compete for a customer.</li>' +
-              '<li><b>Pilot cohort and a holdout.</b> The already-detagged cohort, with a control group agreed up front.</li>' +
-              '<li><b>Data access.</b> Mandate and payment events in, and a Customer 360 write-back out.</li>' +
-              '<li><b>Compliance read-through.</b> Consent, do-not-disturb and template approval signed off before launch.</li>' +
+            '<div class="ask"><h3>Decisions needed to start</h3><ol>' +
+              '<li><b>One owner for contact policy</b>Someone decides who goes first when teams compete for a customer.</li>' +
+              '<li><b>Pilot cohort and a holdout</b>The already-detagged cohort, with a control group agreed up front.</li>' +
+              '<li><b>Data access</b>Mandate and payment events in, and a Customer 360 write-back out.</li>' +
+              '<li><b>Compliance read-through</b>Consent, do-not-disturb and template approval signed off before launch.</li>' +
             '</ol></div>' +
           '</div>' +
         '</div>';

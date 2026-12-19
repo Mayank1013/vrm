@@ -1,303 +1,279 @@
-/* Story: one customer, thirteen months, eight moments. Each step has its own animated illustration. */
+/* Story: nine chapters, one idea each. Copy on the left, one calm animated picture on the right.
+   Every picture is drawn here as SVG; motion is CSS (draw, pop, fly) plus a few SMIL travellers. */
 (function () {
   'use strict';
-  var $ = VRM.$, $$ = VRM.$$, ic = VRM.ic, esc = VRM.esc, CH = VRM.CH, ICONS = VRM.icons;
-  var NAVY = '#0A2F6E', BLUE = '#0B5CC4', RED = '#E31E24', INK = '#0B1426', MUTED = '#68758E';
+  var $ = VRM.$, ic = VRM.ic, esc = VRM.esc;
+  var K = VRM.CH;
+  var NAVY = '#0A2F6E', BLUE = '#0B5CC4', INK = '#0F1B33', MUTED = '#5B677D', FAINT = '#8B95A7', LINE = '#DCE5F3';
 
-  /* ---------------- svg helpers (640 x 360 scene) ---------------- */
-  function T(x, y, txt, o) {
-    o = o || {};
-    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 10) + '" fill="' + (o.c || INK) + '" font-weight="' + (o.w || 500) + '" text-anchor="' + (o.a || 'start') + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.d !== undefined ? ' style="--d:' + o.d + 's"' : '') + '>' + esc(txt) + '</text>';
+  /* ---------- tiny SVG helpers ---------- */
+  function tx(x, y, size, weight, fill, s, anchor, d, extra) {
+    return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '"' +
+      (d != null ? ' class="fx" style="--d:' + d + 's"' : '') + (extra || '') + '>' + esc(s) + '</text>';
   }
-  function I(name, x, y, size, col, w) {
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (size / 24) + ')" fill="none" stroke="' + col + '" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</g>';
+  function at(x, y, inner, cls, d, style) {
+    return '<g transform="translate(' + x + ',' + y + ')"><g class="' + (cls || 'fx') + '" style="--d:' + d + 's;' + (style || '') + '">' + inner + '</g></g>';
   }
-  function grp(cls, d, inner, extra) { return '<g class="' + cls + '" style="--d:' + d + 's"' + (extra || '') + '>' + inner + '</g>'; }
-  function badge(x, y, r, col, icon, d) {
-    return grp('a-pop', d, '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + col + '"/>' + I(icon, x - r * 0.52, y - r * 0.52, r * 1.04, '#fff', 2));
+  function person(s, c) {
+    return '<circle cx="0" cy="' + (-s * 0.32) + '" r="' + (s * 0.3) + '" fill="' + c + '"/>' +
+      '<path d="M' + (-s * 0.58) + ' ' + (s * 0.6) + 'Q' + (-s * 0.58) + ' ' + (s * 0.06) + ' 0 ' + (s * 0.06) + 'Q' + (s * 0.58) + ' ' + (s * 0.06) + ' ' + (s * 0.58) + ' ' + (s * 0.6) + 'Z" fill="' + c + '"/>';
   }
-  function pill(x, y, txt, col, tint, d, o) {
-    o = o || {}; var w = Math.round(txt.length * (o.cw || 5.6) + 16);
-    return grp('a-in', d, '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="19" rx="9.5" fill="' + tint + '"/>' + T(x + w / 2, y + 12.6, txt, { s: 9.2, c: col, w: 600, a: 'middle' }));
+  function tick(x, y, s, c, d) {
+    return '<path class="dr" pathLength="1" style="--d:' + d + 's;--t:.5s" d="M' + (x - s) + ' ' + y + 'l' + (s * 0.7) + ' ' + (s * 0.75) + 'l' + (s * 1.3) + ' ' + (-s * 1.5) + '" fill="none" stroke="' + c + '" stroke-width="' + Math.max(2, s * 0.32) + '" stroke-linecap="round" stroke-linejoin="round"/>';
   }
-  function hub() {
-    return '<g transform="translate(96 200)"><circle class="a-ring" r="46" fill="none" stroke="' + BLUE + '" stroke-width="2"/><circle class="a-ring" r="46" fill="none" stroke="' + BLUE + '" stroke-width="2" style="--d:.9s"/>' +
-      '<rect x="-44" y="-44" width="88" height="88" rx="22" fill="' + NAVY + '"/><path d="M-44 -22 L-44 -22 Q-44 -44 -22 -44 L-8 -44 L-44 -8 Z" fill="' + RED + '"/>' +
-      '<text y="7" text-anchor="middle" fill="#fff" font-size="21" font-weight="600" letter-spacing="-.4">VRM</text></g>' +
-      T(96, 262, 'decides', { s: 9.5, c: MUTED, a: 'middle', w: 500 });
+  function curve(x1, y1, x2, y2, col, d, w, dash) {
+    var mx = (x1 + x2) / 2;
+    return '<path class="dr" pathLength="1" style="--d:' + d + 's;--t:.9s" d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
   }
-  function avatar(mood) {
-    var mouth = { smile: 'M-9 12 Q0 21 9 12', happy: 'M-11 11 Q0 25 11 11 Z', worry: 'M-8 17 Q0 11 8 17', upset: 'M-9 18 Q0 9 9 18' }[mood] || 'M-9 12 Q0 21 9 12';
-    var brows = (mood === 'upset') ? '<path d="M-17 -11 L-6 -7 M17 -11 L6 -7" stroke="#1B2B4A" stroke-width="2.4" stroke-linecap="round"/>' :
-      (mood === 'worry') ? '<path d="M-17 -8 L-6 -11 M17 -8 L6 -11" stroke="#1B2B4A" stroke-width="2.2" stroke-linecap="round"/>' : '';
-    return '<g transform="translate(572 212)"><path d="M-50 86 C-50 44 -28 30 0 30 C28 30 50 44 50 86 Z" fill="' + BLUE + '"/><path d="M-9 30 L0 46 L9 30 Z" fill="#fff"/>' +
-      '<rect x="-8" y="16" width="16" height="18" rx="6" fill="#C98F66"/><circle cx="0" cy="-6" r="30" fill="#D9A47E"/>' +
-      '<path d="M-31 -4 C-36 -36 -8 -44 8 -40 C28 -36 36 -20 31 -2 C24 -22 6 -26 -31 -4 Z" fill="#1B2B4A"/>' +
-      '<circle cx="-11" cy="-3" r="2.5" fill="#1B2B4A"/><circle cx="11" cy="-3" r="2.5" fill="#1B2B4A"/>' + brows +
-      '<path d="' + mouth + '" fill="' + (mood === 'happy' ? '#fff' : 'none') + '" stroke="#7A3B2B" stroke-width="2.2" stroke-linecap="round"/></g>' +
-      T(572, 330, 'Asha K.', { s: 11, c: INK, w: 600, a: 'middle' }) + T(572, 344, 'policy ••4821', { s: 9, c: MUTED, a: 'middle' });
+  function hub(cx, cy, r, d) {
+    return '<g transform="translate(' + cx + ',' + cy + ')">' +
+      '<circle class="ring" r="' + r + '" style="--d:' + (d || 0) + 's"/><circle class="ring" r="' + r + '" style="--d:' + ((d || 0) + 1.6) + 's"/>' +
+      '<g class="pop" style="--d:' + (d || 0) + 's"><circle r="' + r + '" fill="' + NAVY + '"/>' +
+      '<text y="' + Math.round(r * 0.14) + '" font-size="' + Math.round(r * 0.36) + '" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="1">VRM</text></g></g>';
   }
-  var PX = 352, PY = 62, PW = 140, PH = 226;
-  function phone(headCol, title, sub, hd, hdCls) {
-    return '<g><rect x="' + PX + '" y="' + PY + '" width="' + PW + '" height="' + PH + '" rx="20" fill="#fff" stroke="' + NAVY + '" stroke-width="4"/>' +
-      '<rect x="' + (PX + 52) + '" y="' + (PY + 5) + '" width="36" height="5" rx="2.5" fill="' + NAVY + '" opacity=".25"/></g>' +
-      head(headCol, title, sub, hd || 0, hdCls || '');
+  function svg(inner) {
+    return '<svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">' + inner + '</svg>';
   }
-  function head(col, title, sub, d, cls) {
-    return grp(cls || 'a-in', d, '<path d="M' + (PX + 3) + ' ' + (PY + 34) + ' L' + (PX + 3) + ' ' + (PY + 22) + ' Q' + (PX + 3) + ' ' + (PY + 12) + ' ' + (PX + 13) + ' ' + (PY + 12) + ' L' + (PX + PW - 13) + ' ' + (PY + 12) + ' Q' + (PX + PW - 3) + ' ' + (PY + 12) + ' ' + (PX + PW - 3) + ' ' + (PY + 22) + ' L' + (PX + PW - 3) + ' ' + (PY + 34) + ' Z" fill="' + col + '"/>' +
-      T(PX + 14, PY + 28, title, { s: 10, c: '#fff', w: 600 }) + (sub ? T(PX + PW - 12, PY + 28, sub, { s: 8, c: '#fff', a: 'end', w: 500 }) : ''));
-  }
-  /* chat bubble: lines are pre-split so they fit */
-  function bub(y, lines, d, o) {
-    o = o || {}; var s = o.s || 9.6, h = 12 + lines.length * (s * 1.38), right = o.r, w = o.w || 120;
-    var x = right ? PX + PW - 8 - w : PX + 8;
-    var fill = o.fill || (right ? '#DCF5E4' : '#EEF2F8'), col = o.c || INK;
-    var t = lines.map(function (l, i) { return T(x + 8, y + 13 + i * s * 1.38, l, { s: s, c: col, w: o.w2 || 500 }); }).join('');
-    return grp(o.cls || 'a-in', d, '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9" fill="' + fill + '"/>' + t) + '';
-  }
-  function btn(x, y, w, txt, col, d, filled) {
-    return grp('a-in', d, '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="21" rx="10.5" fill="' + (filled ? col : '#fff') + '" stroke="' + col + '" stroke-width="1.4"/>' + T(x + w / 2, y + 14, txt, { s: 9.4, c: filled ? '#fff' : col, w: 600, a: 'middle' }));
-  }
-  function line(x1, y1, x2, y2, col, d, o) {
-    o = o || {}; var mx = (x1 + x2) / 2, p = o.straight ? 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 : 'M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2;
-    var dot = VRM.reduced ? '' : '<circle r="4.2" fill="' + col + '" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="1.3s" begin="' + (d + 0.5) + 's" fill="freeze"/><animateMotion dur="1.3s" begin="' + (d + 0.5) + 's" path="' + p + '" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/></circle>';
-    return '<path d="' + p + '" pathLength="1" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round" opacity=".85" class="a-draw" style="--d:' + d + 's"/>' + dot;
-  }
-  function card(x, y, w, h, d, inner, o) {
-    o = o || {};
-    return grp('a-in', d, '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="#fff" stroke="' + (o.stroke || '#D3DCEB') + '" stroke-width="1.2" filter="url(#sh)"/>' + inner);
-  }
-  function toggle(x, y, d, from, to, tgl) {
-    /* tgl: second at which the switch flips; from/to: 'on'|'off' */
-    var on = '#1FAF5A', off = RED, a = from === 'on' ? on : off, b = to === 'on' ? on : off;
-    var x0 = from === 'on' ? 21 : 3, x1 = to === 'on' ? 21 : 3;
-    return '<g transform="translate(' + x + ' ' + y + ')"><rect width="42" height="24" rx="12" fill="' + a + '"/><rect class="a-fade" width="42" height="24" rx="12" fill="' + b + '" style="--d:' + tgl + 's"/>' +
-      '<circle class="a-knob" cx="12" cy="12" r="9" fill="#fff" style="--x0:' + (x0 - 3) + 'px;--x1:' + (x1 - 3) + 'px;--d:' + tgl + 's;transform:translateX(' + (x0 - 3) + 'px)"/></g>';
-  }
-  function waves(cx, y, d, col) {
-    var s = ''; for (var i = 0; i < 13; i++) s += '<rect class="a-wv" x="' + (cx - 45 + i * 7.2) + '" y="' + (y - 14) + '" width="3.4" height="28" rx="1.7" fill="' + col + '" style="--d:' + ((i % 5) * 0.13 + d) + 's"/>';
-    return s;
-  }
-  function confetti(d) {
-    var cols = ['#E31E24', '#0B5CC4', '#E39A00', '#1FAF5A', '#7C5CFF', '#D93A8C'], s = '';
-    for (var i = 0; i < 16; i++) s += '<rect class="a-fall" x="' + (330 + i * 19) + '" y="-10" width="6" height="9" rx="1.5" fill="' + cols[i % 6] + '" style="--d:' + (d + (i % 7) * 0.22) + 's;--r:' + (i * 47 % 360) + 'deg"/>';
-    return s;
-  }
-  function defs() {
-    return '<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0A2F6E" flood-opacity=".14"/></filter>' +
-      '</defs>';
-  }
-  function when(txt) {
-    var w = txt.length * 6.6 + 22;
-    return '<g><rect x="16" y="16" width="' + w + '" height="26" rx="13" fill="' + NAVY + '"/>' + T(16 + w / 2, 33, txt, { s: 11.5, c: '#fff', w: 600, a: 'middle' }) + '</g>';
-  }
-  function s360(x, y, w, rows, d0, title) {
-    var h = 34 + rows.length * 24;
-    var inner = I('db', x + 12, y + 10, 16, NAVY, 2) + T(x + 34, y + 22, title || 'Customer 360', { s: 10.5, w: 600, c: NAVY });
-    rows.forEach(function (r, i) {
-      inner += grp('a-in', d0 + i * 0.4, T(x + 12, y + 47 + i * 24, r[0], { s: 9.2, c: MUTED }) + T(x + w - 12, y + 47 + i * 24, r[1], { s: 9.6, c: r[2] || INK, w: 600, a: 'end' }) +
-        '<path d="M' + (x + 12) + ' ' + (y + 53 + i * 24) + ' H' + (x + w - 12) + '" stroke="#E6ECF5" stroke-width="1"/>');
+
+  /* ---------- 1. the idea ---------- */
+  function art0() {
+    var cx = 320, cy = 240, pts = [], i, a, g = '', up = '', pulses = '';
+    [[10, 124, 96, 0.3], [14, 226, 180, 0]].forEach(function (r) {
+      for (i = 0; i < r[0]; i++) { a = r[3] + i / r[0] * 6.2832; pts.push([cx + Math.cos(a) * r[1], cy + Math.sin(a) * r[2]]); }
     });
-    return card(x, y, w, h, d0 - 0.3, inner);
+    pts.forEach(function (p, k) {
+      g += '<path class="dr" pathLength="1" style="--d:' + (0.2 + k * 0.045).toFixed(2) + 's;--t:.8s" d="M' + cx + ' ' + cy + ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + '" fill="none" stroke="#C9D7EC" stroke-width="1.3"/>';
+      up += at(p[0].toFixed(1), p[1].toFixed(1), '<circle r="15" fill="#fff" stroke="#D3DEEF"/><g transform="translate(0,1)">' + person(13, '#86A0CC') + '</g>', 'pop', (0.5 + k * 0.045).toFixed(2));
+    });
+    var cols = [K.wa.color, K.voice.color, K.mail.color, K.wa.color, K.sms.color, K.voice.color, K.push.color, K.wa.color, K.mail.color];
+    [1, 4, 7, 9, 12, 15, 18, 20, 23].forEach(function (idx, k) {
+      var p = pts[idx], b = (2.4 + k * 0.62).toFixed(2);
+      pulses += '<circle r="5" fill="' + cols[k] + '" opacity="0"><animateMotion dur="2.8s" begin="' + b + 's" repeatCount="indefinite" path="M' + cx + ' ' + cy + ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + '"/>' +
+        '<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.88;1" dur="2.8s" begin="' + b + 's" repeatCount="indefinite"/></circle>';
+    });
+    return g + up + pulses + hub(cx, cy, 48, 0);
   }
 
-  /* ---------------- the eight scenes ---------------- */
-  var G = CH.wa.color, V = CH.voice.color, E = CH.mail.color, HM = CH.human.color;
-  var SC = [
-    /* 1 · Day 0 */ function () {
-      return when('Day 0') + hub() + avatar('smile') + phone(G, 'HDFC Life', 'WhatsApp', 1.0) +
-        card(30, 62, 120, 58, 0.1, I('doc', 42, 76, 18, NAVY, 2) + T(66, 84, 'Policy ••4821', { s: 10, w: 600 }) + T(66, 97, 'issued today', { s: 8.8, c: MUTED }) + grp('a-pop', 0.9, '<circle cx="132" cy="106" r="9" fill="#1FAF5A"/>' + I('tick', 126, 100, 12, '#fff', 3))) +
-        line(96, 120, 96, 154, NAVY, 0.5, { straight: 1 }) +
-        line(140, 192, PX, 150, G, 1.0) + bub(PY + 46, ['Welcome to', 'HDFC Life, Asha.'], 1.9) +
-        grp('a-in', 2.5, '<rect x="' + (PX + 8) + '" y="' + (PY + 94) + '" width="124" height="38" rx="9" fill="#fff" stroke="#D3DCEB"/>' + I('doc', PX + 16, PY + 102, 20, NAVY, 1.8) + T(PX + 42, PY + 117, 'Your policy kit', { s: 9.6, w: 600 }) + T(PX + 42, PY + 128, 'PDF · 1.2 MB', { s: 8, c: MUTED })) +
-        line(134, 232, 252, 292, E, 1.4) + badge(266, 296, 17, E, 'mail', 2.1) + T(266, 332, 'Kit by email', { s: 9, c: MUTED, a: 'middle' }) +
-        pill(PX + 10, PY + 150, 'No sales pitch', G, CH.wa.tint, 3.1);
-    },
-    /* 2 · Day 2 */ function () {
-      return when('Day 2') + hub() + avatar('smile') + phone(G, 'HDFC Life', 'WhatsApp', 0.2) +
-        line(140, 190, PX, 140, G, 0.4) + bub(PY + 44, ['How would you like', 'us to reach you?'], 1.1) +
-        btn(PX + 10, PY + 90, 56, 'English', G, 1.8) + btn(PX + 72, PY + 90, 58, 'हिन्दी', G, 1.9) +
-        grp('a-pop', 2.6, '<rect x="' + (PX + 72) + '" y="' + (PY + 90) + '" width="58" height="21" rx="10.5" fill="' + G + '"/>' + T(PX + 101, PY + 104, 'हिन्दी', { s: 9.4, c: '#fff', w: 600, a: 'middle' })) +
-        bub(PY + 124, ['Hindi, evenings', 'on WhatsApp'], 3.2, { r: 1, w: 96 }) +
-        line(PX, 232, 322, 232, BLUE, 3.6) +
-        s360(176, 64, 156, [['Language', 'Hindi'], ['Best time', 'Evenings'], ['WhatsApp', 'on', '#14724B'], ['Voice calls', 'on', '#14724B'], ['Email', 'off', '#B3161C']], 4.0);
-    },
-    /* 3 · Month 5 */ function () {
-      var rows = ['Consent on file', 'Not on the register', 'No open complaint', 'Under the weekly cap'], s = '';
-      rows.forEach(function (r, i) { s += grp('a-in', 0.5 + i * 0.5, '<circle cx="196" cy="' + (104 + i * 28) + '" r="9" fill="#E3F5EC"/>' + I('tick', 191, 99 + i * 28, 10, '#14724B', 3) + T(212, 108 + i * 28, r, { s: 9.6, w: 500 })); });
-      return when('Month 5') + hub() + avatar('happy') +
-        line(140, 196, PX, 160, G, 2.4) + card(176, 64, 164, 158, 0.2, T(190, 86, 'Checked first', { s: 10.5, w: 600, c: NAVY })) + s +
-        phone(G, 'HDFC Life', 'WhatsApp', 2.3) +
-        bub(PY + 46, ['जन्मदिन मुबारक,', 'आशा जी!'], 3.2, { s: 10.4 }) + bub(PY + 94, ['Happy birthday!', 'Stay healthy.'], 3.6, { w: 100 }) +
-        grp('a-pop', 4.0, '<rect x="' + (PX + 40) + '" y="' + (PY + 150) + '" width="60" height="36" rx="5" fill="#F5C26B"/><rect x="' + (PX + 40) + '" y="' + (PY + 150) + '" width="60" height="12" rx="5" fill="#E31E24"/><rect x="' + (PX + 68) + '" y="' + (PY + 136) + '" width="4" height="14" fill="#7C5CFF"/><path d="M' + (PX + 70) + ' ' + (PY + 128) + ' q-4 6 0 9 q4 -3 0 -9z" fill="#E39A00"/>') +
-        confetti(3.6);
-    },
-    /* 4 · Month 8 */ function () {
-      var miss = '';
-      for (var i = 0; i < 3; i++) miss += grp('a-pop', 0.9 + i * 0.8, '<circle cx="' + (PX + 46 + i * 24) + '" cy="' + (PY + 158) + '" r="9" fill="#FDE7E8"/>' + I('cross', PX + 40.5 + i * 24, PY + 152.5, 11, RED, 3));
-      return when('Month 8') + hub() + avatar('worry') + phone(V, 'AI voice call', 'Calling', 0.2) +
-        grp('a-out', 3.2, line(140, 190, PX, 150, V, 0.3) + '<circle class="a-ring" cx="' + (PX + 70) + '" cy="' + (PY + 92) + '" r="30" fill="none" stroke="' + V + '" stroke-width="2"/><circle class="a-ring" cx="' + (PX + 70) + '" cy="' + (PY + 92) + '" r="30" fill="none" stroke="' + V + '" stroke-width="2" style="--d:.7s"/><circle cx="' + (PX + 70) + '" cy="' + (PY + 92) + '" r="22" fill="' + V + '"/>' + I('phone', PX + 59, PY + 81, 22, '#fff', 2) + T(PX + 70, PY + 138, 'Not answered', { s: 9.4, c: RED, a: 'middle', w: 600 }) + miss) +
-        '<g class="a-late" style="--d:3.3s">' + head(G, 'HDFC Life', 'WhatsApp', 3.3, 'a-in') + line(140, 214, PX, 170, G, 3.4) + bub(PY + 46, ['What time suits', 'you best to talk?'], 4.0) + btn(PX + 10, PY + 92, 62, 'Morning', G, 4.5) + btn(PX + 78, PY + 92, 52, 'Evening', G, 4.5) +
-        grp('a-pop', 5.2, '<rect x="' + (PX + 78) + '" y="' + (PY + 92) + '" width="52" height="21" rx="10.5" fill="' + G + '"/>' + T(PX + 104, PY + 106, 'Evening', { s: 9.4, c: '#fff', w: 600, a: 'middle' })) + '</g>' +
-        grp('a-in', 5.6, card(176, 232, 160, 62, 0, I('clock', 190, 244, 16, NAVY, 2) + T(212, 256, 'Learned', { s: 10, w: 600, c: NAVY }) + T(190, 276, 'Best time: evenings', { s: 9.6 }) + T(190, 288, 'Voice paused for now', { s: 8.8, c: MUTED })));
-    },
-    /* 5 · Month 10 */ function () {
-      return when('Month 10') + hub() + avatar('upset') +
-        '<circle class="a-ring" cx="572" cy="206" r="56" fill="none" stroke="' + RED + '" stroke-width="2.5"/><circle class="a-ring" cx="572" cy="206" r="56" fill="none" stroke="' + RED + '" stroke-width="2.5" style="--d:.8s"/>' +
-        grp('a-in', 0.2, '<g transform="translate(96 288)"><circle r="14" fill="#F1F3F8" stroke="#C5CEDD"/>' + I('mic', -8, -8, 16, '#9AA7BD', 2) + '<path d="M-12 12 L12 -12" stroke="' + RED + '" stroke-width="2.4" stroke-linecap="round"/></g>' + T(118, 292, 'AI voice held back', { s: 9, c: MUTED })) +
-        line(140, 186, 226, 100, HM, 0.6) + badge(246, 96, 19, HM, 'person', 1.2) + T(272, 92, 'Senior desk', { s: 10.5, w: 600 }) + T(272, 105, 'calls in 30 min', { s: 9, c: MUTED }) +
-        pill(200, 126, 'Full history attached', HM, CH.human.tint, 1.8) +
-        line(140, 214, 226, 290, RED, 1.0) + badge(246, 294, 19, RED, 'bell', 1.6) + T(272, 290, 'Service head', { s: 10.5, w: 600 }) + T(272, 303, 'alerted now', { s: 9, c: MUTED }) +
-        phone(G, 'HDFC Life', 'WhatsApp', 2.2) + bub(PY + 46, ['We are sorry, Asha.', 'A senior colleague', 'will call within', '30 minutes.'], 2.8) +
-        grp('a-in', 3.5, '<rect x="' + (PX + 8) + '" y="' + (PY + 122) + '" width="124" height="28" rx="9" fill="#FFF2D6"/>' + T(PX + 70, PY + 140, 'Ref SR-4821', { s: 9.8, c: '#8A5A00', w: 600, a: 'middle' })) +
-        line(140, 200, PX, 160, G, 2.2);
-    },
-    /* 6 · Month 12 (a) */ function () {
-      var chipV = '<rect x="260" y="188" width="52" height="19" rx="9.5" fill="' + CH.voice.tint + '"/>' + I('mic', 265, 191, 12, V, 2.2) + T(282, 201, 'Voice', { s: 9, c: V, w: 600 });
-      var chipW = '<rect x="318" y="188" width="76" height="19" rx="9.5" fill="' + CH.wa.tint + '"/>' + I('chat', 323, 191, 12, G, 2.2) + T(340, 201, 'WhatsApp next', { s: 9, c: '#14724B', w: 600 });
-      return when('Month 12') + hub() + avatar('worry') +
-        card(30, 62, 142, 70, 0.1, T(44, 82, 'Auto-debit', { s: 11, w: 600 }) + T(44, 96, 'eNACH · ••4821', { s: 9, c: MUTED }) + toggle(44, 104, 0.1, 'on', 'off', 1.0) + T(94, 120, 'switched off', { s: 9, c: RED, w: 600, cls: 'a-late', d: 1.0 })) +
-        line(100, 132, 100, 154, RED, 1.5, { straight: 1 }) +
-        line(140, 196, 244, 170, BLUE, 2.0) +
-        card(248, 62, 252, 232, 2.2, I('cube', 262, 76, 18, NAVY, 2) + T(286, 90, 'Decision engine', { s: 11, w: 600, c: NAVY }) + '<path d="M262 104 H486" stroke="#E6ECF5"/>') +
-        grp('a-in', 2.9, T(262, 124, 'WHOM', { s: 8.6, c: '#8CA0C4', w: 600 }) + T(262, 140, 'Asha · consented', { s: 10.4, w: 600 }) + T(262, 154, 'Not contacted this week', { s: 9.2, c: MUTED })) +
-        grp('a-in', 3.7, T(262, 184 - 4, 'HOW', { s: 8.6, c: '#8CA0C4', w: 600 }) + chipV + chipW) +
-        grp('a-in', 4.5, T(262, 232, 'WHAT', { s: 8.6, c: '#8CA0C4', w: 600 }) + T(262, 248, 'The auto-debit playbook', { s: 10.4, w: 600 }) + T(262, 262, 'In Hindi, in the evening', { s: 9.2, c: MUTED })) +
-        grp('a-pop', 5.2, '<rect x="394" y="76" width="92" height="20" rx="10" fill="#E3F5EC"/>' + T(440, 90, 'Within minutes', { s: 9, c: '#14724B', w: 600, a: 'middle' }));
-    },
-    /* 7 · Month 12 (b) */ function () {
-      return when('Month 12') + hub() + avatar('smile') + phone(V, 'AI voice call', 'Hindi', 0.2) +
-        grp('a-out', 3.8, line(140, 190, PX, 140, V, 0.3) + waves(PX + 70, PY + 52, 0.4, V) + bub(PY + 74, ['Your auto-debit was', 'switched off. Shall', 'we restore it?'], 1.0) + bub(PY + 138, ['Yes, please.'], 2.2, { r: 1, w: 80 })) +
-        line(140, 214, 226, 110, BLUE, 2.6) + badge(246, 106, 19, NAVY, 'wallet', 3.0) + T(272, 102, 'Mandate bot', { s: 10.5, w: 600 }) + T(272, 115, 'paperwork', { s: 9, c: MUTED }) +
-        '<g>' + head(G, 'HDFC Life', 'WhatsApp', 3.8, 'a-in') + line(246, 125, PX, 150, G, 3.7) + bub(PY + 46, ['Secure link to', 'restore auto-debit'], 4.3) + btn(PX + 26, PY + 92, 88, 'Approve', G, 4.9, true) +
-        grp('a-pop', 5.7, '<circle cx="' + (PX + 70) + '" cy="' + (PY + 154) + '" r="16" fill="#1FAF5A"/>' + I('tick', PX + 60, PY + 144, 20, '#fff', 3) + T(PX + 70, PY + 188, 'Approved', { s: 10, c: '#14724B', w: 600, a: 'middle' })) + '</g>' +
-        card(176, 236, 150, 58, 5.2, T(190, 256, 'Auto-debit', { s: 10.5, w: 600 }) + toggle(190, 264, 0, 'off', 'on', 5.6) + T(240, 281, 'back on', { s: 9, c: '#14724B', w: 600, cls: 'a-late', d: 5.6 }));
-    },
-    /* 8 · Month 13 */ function () {
-      var cols = [G, G, G, G, HM, V, V, G], dots = '<path class="a-draw" pathLength="1" d="M150 326 H520" stroke="#C5D3EA" stroke-width="3" stroke-linecap="round" fill="none" style="--d:2.2s"/>';
-      cols.forEach(function (c, i) { dots += grp('a-pop', 2.6 + i * 0.18, '<circle cx="' + (150 + i * 52.8) + '" cy="326" r="7" fill="' + c + '" stroke="#fff" stroke-width="2"/>'); });
-      return when('Month 13') + hub() + avatar('happy') + phone(G, 'HDFC Life', 'WhatsApp', 0.9) +
-        grp('a-flip', 0.2, '<rect x="30" y="62" width="104" height="92" rx="12" fill="#fff" stroke="#D3DCEB" filter="url(#sh)"/><path d="M30 74 Q30 62 42 62 H122 Q134 62 134 74 V86 H30 Z" fill="' + RED + '"/>' + T(82, 80, 'MONTH', { s: 9.5, c: '#fff', w: 600, a: 'middle' }) + T(82, 132, '13', { s: 36, c: NAVY, w: 600, a: 'middle' })) +
-        grp('a-pop', 1.4, '<rect x="146" y="92" width="108" height="22" rx="11" fill="#E3F5EC"/>' + I('tick', 154, 96, 14, '#14724B', 3) + T(174, 107, 'Premium paid', { s: 9.6, c: '#14724B', w: 600 })) +
-        line(140, 196, PX, 150, G, 1.0) + bub(PY + 46, ['Thank you, Asha.', 'Your policy has', 'renewed on time.'], 1.8) +
-        pill(PX + 12, PY + 112, 'Customer 360 updated', NAVY, '#E3EBFA', 3.0) +
-        dots + T(335, 350, 'One thread, every moment', { s: 9.6, c: MUTED, a: 'middle', w: 500 }) + confetti(3.2);
-    }
-  ];
+  /* ---------- 2. the problem: in pieces ---------- */
+  function art1() {
+    var teams = [['Welcome', 'wa', 'WhatsApp', 'Your welcome kit'], ['Renewals', 'sms', 'SMS', 'Premium due soon'], ['Collections', 'voice', 'Missed call', 'We tried to reach you'], ['Service', 'mail', 'Email', 'About your request'], ['Campaigns', 'push', 'Push', 'An offer for you']];
+    var s = '', i;
+    s += '<g class="fx" style="--d:.1s"><rect x="404" y="34" width="190" height="412" rx="34" fill="#fff" stroke="' + NAVY + '" stroke-width="5"/><rect x="470" y="46" width="58" height="8" rx="4" fill="#E3E9F2"/></g>';
+    s += tx(499, 84, 12, 500, FAINT, 'Tuesday, 4:12 pm', 'middle', 0.2);
+    teams.forEach(function (t, k) {
+      var y = 100 + k * 64, d = 0.5 + k * 0.8, c = K[t[1]].color;
+      s += at(30, y + 4, '<rect width="150" height="46" rx="14" fill="#fff" stroke="#D9E3F3"/><circle cx="22" cy="23" r="5" fill="#B7C3D8"/>' + tx(38, 28, 14, 500, INK, t[0]), 'fx', d - 0.3);
+      s += curve(180, y + 27, 418, y + 27, c, d, 2, '1 0');
+      s += at(418, y, '<rect width="162" height="54" rx="12" fill="#fff" stroke="#E3E9F2"/><rect width="5" height="54" rx="2.5" fill="' + c + '"/>' +
+        tx(18, 22, 12.5, 600, INK, t[2]) + tx(18, 40, 12, 400, MUTED, t[3]), 'pop', d + 0.6);
+    });
+    s += at(579, 34, '<circle r="17" fill="' + K.alert.color + '"/>' + tx(0, 6, 16, 600, '#fff', '5', 'middle'), 'pop', 4.7);
+    s += tx(30, 448, 15, 500, MUTED, 'Five teams. One customer. One afternoon.', 'start', 5.0);
+    return s;
+  }
 
-  /* ---------------- the words ---------------- */
-  var ST = [
-    { when: 'Day 0', title: 'Welcome, not a sales call', ch: 'wa',
-      narr: 'Asha\'s policy is issued. VRM sees the event and starts a welcome in the channel she is most likely to read.',
-      whom: 'Asha, a new customer with consent on file', how: [['wa', 'mail'], 'WhatsApp first, kit by email'], what: 'The welcome playbook: kit, who to call, how to reach us',
-      today: 'A welcome call if the team has capacity, or a bulk email.', vrm: 'A welcome in her channel within minutes, kit attached.', th: 'Policy issued · welcome on WhatsApp' },
-    { when: 'Day 2', title: 'Ask once, remember forever', ch: 'wa',
-      narr: 'A short WhatsApp asks how she likes to be reached. Her answers go straight into Customer 360.',
-      whom: 'Asha, two days in', how: [['wa'], 'Quick-reply buttons, no form'], what: 'Language, best time and channels',
-      today: 'Preferences sit in separate systems, or nowhere.', vrm: 'One answer, used by every future agent.', th: 'Prefers Hindi, evenings, WhatsApp' },
-    { when: 'Month 5', title: 'A greeting, not a pitch', ch: 'wa',
-      narr: 'VRM checks consent, the do-not-disturb register, open complaints and the weekly cap before it sends anything.',
-      whom: 'Asha, on her birthday, all checks passed', how: [['wa'], 'WhatsApp, in Hindi'], what: 'A warm greeting with nothing to sell',
-      today: 'A bulk SMS to everyone, or nothing at all.', vrm: 'One message in her language, sent at a good time.', th: 'Birthday greeting in Hindi' },
-    { when: 'Month 8', title: 'Calls go unanswered. VRM adapts.', ch: 'wa',
-      narr: 'Three calls are missed. VRM stops calling, tries WhatsApp, and learns that evenings work.',
-      whom: 'Asha, three missed calls', how: [['voice', 'wa'], 'Voice, then WhatsApp'], what: 'Ask for a better time, nothing more',
-      today: 'The dialler retries the same number at the same hour.', vrm: 'The channel and the time change, and she is reached.', th: 'Calls missed · reached on WhatsApp' },
-    { when: 'Month 10', title: 'A serious complaint reaches a person fast', ch: 'human',
-      narr: 'Asha raises a serious complaint. VRM keeps the AI out, gets a senior person to call within 30 minutes and alerts the service head.',
-      whom: 'Asha, a long-standing and high-value customer', how: [['human', 'alert', 'wa'], 'Senior desk, leadership alert, WhatsApp note'], what: 'The recovery playbook, with the full history attached',
-      today: 'The complaint waits in a queue. Leaders hear late.', vrm: 'The right person has the full story before the call.', th: 'Severe complaint · senior desk and alert' },
-    { when: 'Month 12', title: 'The moment a policy starts to lapse', ch: 'voice',
-      narr: 'The auto-debit is switched off. That is where lapses begin, and the event reaches VRM within minutes.',
-      whom: 'Asha: consented and not contacted this week', how: [['voice', 'wa'], 'Voice first, WhatsApp next'], what: 'The auto-debit playbook, in Hindi, in the evening',
-      today: 'Found when the premium fails, a month later.', vrm: 'Caught the same day, while a save is still easy.', th: 'Auto-debit off · playbook starts' },
-    { when: 'Month 12', title: 'A two-minute fix', ch: 'voice',
-      narr: 'The voice agent calls in the evening, in Hindi. She says yes. VRM hands off to the mandate bot, which sends a secure link. She approves it.',
-      whom: 'Asha, on the call', how: [['voice', 'wa'], 'Voice call, then a WhatsApp link'], what: 'Restore the mandate. A fulfilment bot does the paperwork',
-      today: 'A person calls, fills a form and sends a link by hand.', vrm: 'Two minutes, no form, and the mandate is back.', th: 'Mandate restored · call and link' },
-    { when: 'Month 13', title: 'Renewed, and she feels known', ch: 'wa',
-      narr: 'The premium debits on time. Every moment so far sits in one thread that the next agent can read.',
-      whom: 'Asha, at the 13th month', how: [['wa'], 'A WhatsApp thank-you'], what: 'Close the loop and write the outcome back',
-      today: 'Success depends on which team happened to call.', vrm: 'A customer who feels known, and a policy that stays.', th: 'Renewed · policy kept' }
+  /* ---------- 3. one live picture ---------- */
+  function art2() {
+    var rows = [['Payment', 'eNACH active', -150, 0, K.voice.color], ['Policy', 'Month 5 of 13', 150, 0, null], ['Last call', 'Missed on Tuesday', -150, 0, K.voice.color], ['Language', 'Hindi, evenings', 150, 0, null], ['Consent', 'WhatsApp, Voice', -150, 0, K.wa.color]];
+    var s = '<g class="fx" style="--d:.1s"><rect x="150" y="40" width="340" height="396" rx="26" fill="#fff" stroke="#E0E8F4"/></g>';
+    s += at(206, 108, '<circle r="30" fill="#EAF1FC"/><g transform="translate(0,2)">' + person(30, '#86A0CC') + '</g>', 'pop', 0.3);
+    s += tx(250, 104, 20, 600, INK, 'Asha K.', 'start', 0.5);
+    s += tx(250, 126, 12.5, 400, MUTED, 'Policy ••4821 · Term plan', 'start', 0.6);
+    s += '<circle cx="438" cy="98" r="4.5" fill="' + K.wa.color + '" class="blink"/>' + tx(428, 102, 11.5, 500, K.wa.color, 'Live', 'end', 0.7);
+    s += '<line x1="180" y1="158" x2="460" y2="158" stroke="#EDF1F7"/>';
+    rows.forEach(function (r, k) {
+      var y = 178 + k * 50, d = 1.0 + k * 0.55;
+      s += at(176, y, '<rect width="288" height="38" rx="12" fill="#F3F6FB"/>' + tx(16, 24.5, 12.5, 400, MUTED, r[0]) +
+        (r[4] ? '<circle cx="272" cy="19" r="4.5" fill="' + r[4] + '"/>' : '') + tx(256, 24.5, 13, 500, INK, r[1], 'end'), 'fly', d, '--fx:' + r[2] + 'px;--fy:0px');
+    });
+    s += tx(320, 462, 14, 500, MUTED, 'One picture, updated with every touch.', 'middle', 4.4);
+    return s;
+  }
+
+  /* ---------- 4. one decision ---------- */
+  function art3() {
+    var q = [['WHOM', 'Asha, consent on file', null], ['HOW', 'WhatsApp, in Hindi', K.wa.color], ['WHAT', 'Renewal reminder', null], ['WHEN', 'Today, 5 pm', null]];
+    var s = '';
+    q.forEach(function (r, k) {
+      var y = 62 + k * 94, d = 0.2 + k * 0.7;
+      s += at(36, y, tx(0, 12, 12, 600, BLUE, r[0], 'start', null, ' letter-spacing="1.5"'), 'fx', d);
+      s += at(36, y + 22, '<rect width="252" height="42" rx="21" fill="#fff" stroke="#D9E3F3"/>' + (r[2] ? '<circle cx="24" cy="21" r="5.5" fill="' + r[2] + '"/>' : '') + tx(r[2] ? 40 : 22, 26.5, 14, 500, INK, r[1]), 'fx', d + 0.1);
+      s += curve(288, y + 43, 392, 240, '#B9CBE8', d + 0.5, 1.8);
+    });
+    s += at(392, 100, '<rect width="212" height="280" rx="24" fill="#fff" stroke="' + NAVY + '" stroke-width="2"/>' +
+      '<circle cx="106" cy="52" r="24" fill="#E4F5EC"/>' + tick(106, 54, 9, K.wa.color, 3.7) +
+      tx(106, 106, 18, 600, INK, 'Cleared to send', 'middle') +
+      '<line x1="24" y1="126" x2="188" y2="126" stroke="#EDF1F7"/>' +
+      ['Consent on file', 'Inside quiet hours', 'Under the weekly cap'].map(function (c, k) {
+        return '<g class="fx" style="--d:' + (4.1 + k * 0.35) + 's"><circle cx="34" cy="' + (158 + k * 38) + '" r="9" fill="#E4F5EC"/>' + tick(34, 159 + k * 38, 3.6, K.wa.color, 4.2 + k * 0.35) + tx(54, 163 + k * 38, 13, 400, MUTED, c) + '</g>';
+      }).join(''), 'pop', 3.3);
+    return s;
+  }
+
+  /* ---------- 5. the specialist ---------- */
+  function art4() {
+    var ag = [['Welcome', 'first 30 days', 'wa'], ['Auto-debit', 'saves the mandate', 'voice'], ['Renewal', 'due-date nudges', 'mail'], ['Birthday', 'a short greeting', 'push']];
+    var s = '', hx = 82, hy = 216;
+    ag.forEach(function (a, k) {
+      var y = 52 + k * 82, d = 0.4 + k * 0.25;
+      s += curve(hx + 44, hy, 214, y + 30, '#C5D3EA', d, 1.8);
+      s += at(214, y, '<rect width="196" height="62" rx="16" fill="#fff" stroke="#D9E3F3"/><circle cx="26" cy="31" r="6" fill="' + K[a[2]].color + '"/>' + tx(44, 28, 14.5, 600, INK, a[0]) + tx(44, 46, 12, 400, MUTED, a[1]), 'pop', d + 0.3);
+    });
+    s += hub(hx, hy, 42, 0);
+    s += at(214, 134, '<rect width="196" height="62" rx="16" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>', 'pop', 2.5);
+    s += curve(410, 165, 448, 165, BLUE, 3.0, 2.5);
+    s += at(448, 112, '<rect width="162" height="106" rx="18" fill="#fff" stroke="#D9E3F3"/>' + tx(16, 28, 10.5, 600, FAINT, 'FULFILMENT BOT', 'start', null, ' letter-spacing="1"') +
+      tx(16, 56, 14.5, 600, INK, 'Mandate link') + tx(16, 76, 14.5, 600, INK, 'sent and tracked') +
+      '<circle cx="136" cy="24" r="11" fill="#E4F5EC"/>' + tick(136, 25, 4, K.wa.color, 4.0), 'pop', 3.4);
+    s += tx(214, 408, 14, 500, MUTED, 'Each specialist is a trigger and a playbook.', 'start', 4.6);
+    return s;
+  }
+
+  /* ---------- 6. a person steps in ---------- */
+  function art5() {
+    var s = '';
+    var tiers = [[40, 330, 180, 90, '#E8EDF5', 'AI agent', MUTED], [230, 250, 180, 170, '#D2E0F5', 'Service desk', NAVY], [420, 170, 180, 250, NAVY, 'Senior team', '#fff']];
+    tiers.forEach(function (t, k) {
+      s += '<g class="grow" style="--d:' + (0.2 + k * 0.35) + 's"><rect x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="' + t[3] + '" rx="16" fill="' + t[4] + '"/></g>';
+      s += tx(t[0] + 90, t[1] + 34, 15, 600, t[6], t[5], 'middle', 0.9 + k * 0.35);
+    });
+    s += tx(510, 228, 13, 400, '#C8D6F0', 'and leadership', 'middle', 1.9);
+    s += '<g><g opacity="0"><animateMotion dur="3.2s" begin="2.2s" fill="freeze" path="M130 300 L320 220 L510 140"/>' +
+      '<set attributeName="opacity" to="1" begin="2.2s" fill="freeze"/>' +
+      '<rect x="-74" y="-17" width="148" height="34" rx="10" fill="#fff" stroke="#F3B9BC"/><rect x="-74" y="-17" width="5" height="34" rx="2.5" fill="' + K.alert.color + '"/>' +
+      tx(-58, 5, 12.5, 600, INK, 'Severe complaint') + '</g></g>';
+    s += at(510, 82, '<circle r="32" fill="#EAF1FC"/><circle class="ring" r="32" style="--d:0s"/><g transform="translate(0,3)">' + person(32, NAVY) + '</g>', 'pop', 5.5);
+    s += at(510, 8, '<rect x="-92" width="184" height="30" rx="15" fill="#fff" stroke="#D9E3F3"/>' + tx(0, 20, 12.5, 500, INK, 'Full history on screen', 'middle'), 'fx', 5.9);
+    return s;
+  }
+
+  /* ---------- 7. the loop ---------- */
+  function art6() {
+    var cx = 320, cy = 232, r = 124, s = '';
+    s += '<circle class="dr" pathLength="1" style="--d:.2s;--t:1.6s" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#CFDBEE" stroke-width="2.5" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+    var path = 'M' + cx + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + cy + ' A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy + r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx - r) + ' ' + cy + ' A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy - r);
+    s += '<g opacity="0"><circle r="14" fill="' + BLUE + '" opacity=".18"/><circle r="7" fill="' + BLUE + '"/>' +
+      '<animateMotion dur="7s" begin="2.6s" repeatCount="indefinite" path="' + path + '"/>' +
+      '<set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/></g>';
+    var nodes = [['Decide', 0, -r], ['Act', r, 0], ['Outcome', 0, r], ['Learn', -r, 0]];
+    nodes.forEach(function (n, k) {
+      s += at(cx + n[1], cy + n[2], '<circle r="42" fill="#fff" stroke="#D3DEEF" stroke-width="1.5"/>' + tx(0, 5, 14, 600, NAVY, n[0], 'middle'), 'pop', 0.8 + k * 0.4);
+    });
+    s += tx(cx, cy - 6, 15, 600, INK, 'Every touch', 'middle', 2.2) + tx(cx, cy + 16, 15, 600, INK, 'teaches the next', 'middle', 2.3);
+    s += at(cx, 440, '<rect x="-130" width="260" height="32" rx="16" fill="#fff" stroke="#D9E3F3"/>' + tx(0, 21, 12.5, 500, MUTED, 'Proven against a control group', 'middle'), 'fx', 3.4);
+    return s;
+  }
+
+  /* ---------- 8. one year with Asha ---------- */
+  function art7() {
+    var N = [[100, 'wa', 'Day 0', 'Welcome on WhatsApp,', 'kit attached'], [190, 'wa', 'Month 5', 'Birthday wish,', 'in Hindi'], [280, 'wa', 'Month 8', 'Missed call, reached', 'on WhatsApp instead'],
+      [370, 'human', 'Month 10', 'Complaint to a senior', 'desk the same day'], [460, 'voice', 'Month 12', 'Auto-debit off: call,', 'link, restored'], [550, 'navy', 'Month 13', 'Policy renewed', '']];
+    var s = '<path class="dr" pathLength="1" style="--d:.2s;--t:3.4s" d="M48 250 L592 250" stroke="#CBD8EC" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    N.forEach(function (n, k) {
+      var d = 0.5 + k * 0.6, c = n[1] === 'navy' ? NAVY : K[n[1]].color, up = k % 2 === 0, y0 = up ? 196 : 292;
+      var last = k === N.length - 1;
+      s += at(n[0], 250, '<circle r="' + (last ? 17 : 12) + '" fill="' + c + '"/><circle r="' + (last ? 17 : 12) + '" fill="none" stroke="#fff" stroke-width="3"/>' + (last ? tick(0, 1, 5, '#fff', d + 0.4) : ''), 'pop', d);
+      s += tx(n[0], y0, 12.5, 600, c, n[2], 'middle', d + 0.15);
+      s += tx(n[0], y0 + 18, 12, 400, INK, n[3], 'middle', d + 0.2);
+      if (n[4]) s += tx(n[0], y0 + 34, 12, 400, INK, n[4], 'middle', d + 0.2);
+    });
+    s += at(550, 250, '<circle class="ring" r="17" style="--d:4s;stroke:' + NAVY + '"/>', 'fx', 4);
+    var lg = [['WhatsApp', K.wa.color], ['Voice', K.voice.color], ['A person', K.human.color]];
+    var lgx = [205, 306, 374];
+    lg.forEach(function (l, k) { s += at(lgx[k], 410, '<circle r="5" fill="' + l[1] + '"/>' + tx(11, 4.5, 12, 400, MUTED, l[0]), 'fx', 4.6 + k * 0.1); });
+    return s;
+  }
+
+  /* ---------- 9. start small ---------- */
+  function art8() {
+    var B = [[44, 292, 170, 118, NAVY, '#fff', 'VSM', 'Prove', 'Auto-debit saves', 0.2], [236, 212, 170, 198, '#D2E0F5', NAVY, 'VEM', 'Scale', 'More moments', 0.55], [428, 132, 170, 278, '#E8EEF8', NAVY, 'VRM', 'Orchestrate', 'Every moment', 0.9]];
+    var s = '';
+    B.forEach(function (b, k) {
+      s += '<g class="grow" style="--d:' + b[9] + 's"><rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="18" fill="' + b[4] + '"' + (k === 2 ? ' stroke="#B7C8E6" stroke-dasharray="6 5" stroke-width="1.6"' : '') + '/></g>';
+      s += tx(b[0] + 22, b[1] + 46, 28, 600, b[5], b[6], 'start', b[9] + 0.5);
+      s += tx(b[0] + 22, b[1] + 70, 13.5, 500, b[5], b[7], 'start', b[9] + 0.6, ' opacity=".8"');
+      s += tx(b[0] + 85, 440, 13, 400, MUTED, b[8], 'middle', b[9] + 0.8);
+    });
+    s += at(129, 232, '<rect x="-52" width="104" height="30" rx="15" fill="' + BLUE + '"/>' + tx(0, 20, 12.5, 600, '#fff', 'Start here', 'middle') + '<path d="M-6 30 L0 38 L6 30 Z" fill="' + BLUE + '"/>', 'pop', 1.8, '');
+    return s;
+  }
+
+  var CH = [
+    { e: 'The idea', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.', art: art0 },
+    { e: 'The problem', h: 'Today, customers hear from us in pieces.', p: 'Welcome, renewals, collections and service each reach out on their own. Nobody sees the whole picture, least of all the customer.', art: art1 },
+    { e: 'The picture', h: 'VRM keeps one live picture of every customer.', p: 'Payments, policy, past calls, language and consent come together in one view that updates with every touch.', art: art2 },
+    { e: 'The decision', h: 'Then it makes one decision, for one person.', p: 'Whom to reach, how, about what, and when. Always inside the customer\'s consent and our contact limits.', art: art3 },
+    { e: 'The specialists', h: 'The right specialist takes it from there.', p: 'Auto-debit, welcome, renewal, birthday: each is a small agent with its own playbook. Fulfilment bots finish the paperwork.', art: art4 },
+    { e: 'The people', h: 'And when it matters, a person steps in.', p: 'Severe or high-value cases go straight to a senior desk or to leadership, with the full history already on screen.', art: art5 },
+    { e: 'The loop', h: 'Every conversation makes the next one smarter.', p: 'Outcomes flow back into the picture. What works is repeated, and a control group keeps the proof honest.', art: art6 },
+    { e: 'The year', h: 'One customer. One year. One relationship.', p: 'From her welcome to her renewal, Asha hears from one voice that remembers. Nothing collides, nothing repeats, nothing falls through.', art: art7 },
+    { e: 'The start', h: 'Start small. Prove it. Then let it grow.', p: 'Begin with one pilot: customers whose auto-debit has switched off. Prove the save rate against a control group, then give the brain more moments.', art: art8, cta: true }
   ];
-  var DUR = 8000;
 
   VRM.pages.story = {
-    nav: 'Story', icon: 'story', title: 'One customer, thirteen months',
-    sub: 'Follow Asha through eight moments. Each shows who VRM picks, how it reaches her and what it says.',
-    mount: function (el, act) {
-      var cur = 0, playing = !VRM.reduced, timer = null, alive = true, started = false;
-
-      act.innerHTML = '<div class="fl-ctl"><button class="icon-btn" id="s-prev" type="button" aria-label="Previous moment">' + ic('prev', 18) + '</button>' +
-        '<button class="icon-btn pri" id="s-play" type="button" aria-label="Pause autoplay"></button>' +
-        '<button class="icon-btn" id="s-next" type="button" aria-label="Next moment">' + ic('next', 18) + '</button></div>';
-
+    nav: 'Story', icon: 'story', title: 'Story', noHead: true,
+    mount: function (el) {
+      var DUR = 9, last = CH.length - 1, i = 0, playing = true;
       el.innerHTML =
-        '<div class="sty">' +
-          '<div class="st-tl card" id="s-tl" role="tablist" aria-label="Moments"><div class="st-prog"><i id="s-bar"></i></div><i class="st-line"></i><i class="st-fill" id="s-fill"></i>' +
-            ST.map(function (s, i) { return '<button class="stp" role="tab" data-i="' + i + '" type="button"><span class="dot">' + (i + 1) + '</span><b>' + s.when + '</b></button>'; }).join('') + '</div>' +
-          '<div class="st-main">' +
-            '<div class="st-left"><div class="st-scene card"><svg id="s-svg" class="sc" viewBox="0 0 640 360" role="img" aria-label="Illustration of this moment"></svg></div><p class="st-hint dim">Swipe the picture to see all of it</p>' +
-              '<div class="st-vs" id="s-vs"></div></div>' +
-            '<div class="st-r" id="s-r"></div>' +
+        '<div class="sty" id="sty">' +
+          '<div class="sty-copy" id="scopy" aria-live="polite"></div>' +
+          '<div class="sty-art" id="sart"></div>' +
+          '<div class="sty-nav">' +
+            '<button class="icon-btn" id="sprev" type="button" aria-label="Previous chapter">' + ic('prev', 18) + '</button>' +
+            '<button class="icon-btn pri" id="splay" type="button" aria-label="Pause"></button>' +
+            '<button class="icon-btn" id="snext" type="button" aria-label="Next chapter">' + ic('next', 18) + '</button>' +
+            '<div class="sty-prog" id="sprog" role="group" aria-label="Chapters"></div>' +
+            '<span class="sty-cnt" id="scnt"></span>' +
           '</div>' +
-          '<div class="st-thread card"><div class="th-h"><b>Customer 360 thread</b><span class="dim">What VRM learns at each moment is written here, and the next agent reads it.</span></div><div class="th-row" id="s-th"></div></div>' +
         '</div>';
-
-      var vs = $('#s-vs', el), svg = $('#s-svg', el), right = $('#s-r', el), thread = $('#s-th', el), fill = $('#s-fill', el), bar = $('#s-bar', el), play = $('#s-play', act);
+      var root = $('#sty', el), copy = $('#scopy', el), art = $('#sart', el), prog = $('#sprog', el), play = $('#splay', el), cnt = $('#scnt', el);
+      prog.innerHTML = CH.map(function (c, k) { return '<button type="button" data-i="' + k + '" aria-label="Chapter ' + (k + 1) + ': ' + esc(c.e) + '"><i></i></button>'; }).join('');
+      prog.style.setProperty('--dur', DUR + 's');
 
       function setPlay() {
         play.innerHTML = ic(playing ? 'pause' : 'play', 18);
-        play.setAttribute('aria-label', playing ? 'Pause autoplay' : 'Play automatically');
+        play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        root.classList.toggle('paused', !playing);
       }
-      function chipsFor(list) { return list.map(function (c) { return VRM.chip(c); }).join(''); }
-      function show(i, fromAuto) {
-        cur = Math.max(0, Math.min(ST.length - 1, i));
-        var s = ST[cur];
-        svg.innerHTML = defs() + SC[cur]();
-        svg.setAttribute('aria-label', s.when + ': ' + s.title);
-        if (window.innerWidth <= 900) { var box = svg.parentNode; box.scrollLeft = Math.max(0, svg.getBoundingClientRect().width * 0.62 - box.clientWidth / 2); }
-        right.innerHTML =
-          '<div class="st-when"><span class="tag">' + s.when + '</span><span class="dim">Moment ' + (cur + 1) + ' of ' + ST.length + '</span></div>' +
-          '<h2>' + esc(s.title) + '</h2><p class="st-narr">' + esc(s.narr) + '</p>' +
-          '<div class="st-wh">' +
-            '<div class="wh"><span class="wh-i">' + ic('users', 17) + '</span><div><small>Whom</small><b>' + esc(s.whom) + '</b></div></div>' +
-            '<div class="wh"><span class="wh-i">' + ic('flow', 17) + '</span><div><small>How</small><div class="wh-ch">' + chipsFor(s.how[0]) + '</div><b>' + esc(s.how[1]) + '</b></div></div>' +
-            '<div class="wh"><span class="wh-i">' + ic('doc', 17) + '</span><div><small>What</small><b>' + esc(s.what) + '</b></div></div>' +
-          '</div>';
-        vs.innerHTML = '<div class="vs t"><small>Today</small><p>' + esc(s.today) + '</p></div><div class="vs v"><small>With VRM</small><p>' + esc(s.vrm) + '</p></div>';
-        right.classList.remove('swap'); void right.offsetWidth; right.classList.add('swap');
-        thread.innerHTML = ST.map(function (x, k) {
-          var c = CH[x.ch];
-          return '<div class="th-c' + (k < cur ? ' on' : k === cur ? ' on now' : '') + '" style="--c:' + c.color + ';--t:' + c.tint + '"><small>' + x.when + '</small><b>' + esc(x.th) + '</b></div>';
-        }).join('');
-        $$('.stp', el).forEach(function (b, k) { b.classList.toggle('on', k === cur); b.classList.toggle('done', k < cur); b.setAttribute('aria-selected', k === cur); });
-        fill.style.width = (cur / (ST.length - 1) * 87.5) + '%';
-        restartBar();
+      function show(n) {
+        i = Math.max(0, Math.min(last, n));
+        var c = CH[i];
+        copy.innerHTML = '<p class="sty-e">' + String(i + 1).padStart(2, '0') + ' · ' + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
+          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+        art.innerHTML = svg(c.art()) + '<span class="tag-ill">Illustration</span>';
+        Array.prototype.forEach.call(prog.children, function (b, k) {
+          b.classList.remove('on'); b.classList.toggle('done', k < i);
+          if (k === i) { void b.offsetWidth; b.classList.add('on'); }
+        });
+        cnt.textContent = (i + 1) + ' / ' + CH.length;
+        if (i === last && !playing) setPlay();
       }
-      function restartBar() {
-        bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth;
-        if (playing) { bar.style.transition = 'width ' + DUR + 'ms linear'; bar.style.width = '100%'; }
-        clearTimeout(timer);
-        if (playing) timer = setTimeout(function () { if (!alive) return; if (cur < ST.length - 1) show(cur + 1, true); else { playing = false; setPlay(); restartBar(); } }, DUR);
-      }
-      function go(i) { show(i); }
-      $('#s-prev', act).addEventListener('click', function () { playing = false; setPlay(); go(cur - 1); });
-      $('#s-next', act).addEventListener('click', function () { playing = false; setPlay(); go(cur + 1); });
-      play.addEventListener('click', function () {
-        if (!playing && cur === ST.length - 1) { playing = true; setPlay(); show(0); return; }
-        playing = !playing; setPlay(); restartBar();
+      function next() { if (i < last) show(i + 1); }
+      function prev() { show(i - 1); }
+      prog.addEventListener('animationend', function (e) {
+        if (e.animationName !== 'sfill') return;
+        if (i < last) show(i + 1); else { playing = false; setPlay(); }
       });
-      $('#s-tl', el).addEventListener('click', function (e) { var b = e.target.closest('.stp'); if (!b) return; playing = false; setPlay(); go(+b.getAttribute('data-i')); });
+      prog.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(+b.getAttribute('data-i')); });
+      $('#snext', el).addEventListener('click', next);
+      $('#sprev', el).addEventListener('click', prev);
+      play.addEventListener('click', function () {
+        if (!playing && i === last && prog.children[last].classList.contains('done')) show(0);
+        playing = !playing; setPlay();
+        if (playing && i === last) show(last);
+      });
       function key(e) {
-        if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.key === 'ArrowRight') { playing = false; setPlay(); go(cur + 1); }
-        if (e.key === 'ArrowLeft') { playing = false; setPlay(); go(cur - 1); }
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        var t = e.target && e.target.tagName;
+        if (/INPUT|SELECT|TEXTAREA/.test(t)) return;
+        if (e.key === 'ArrowRight') { next(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft') { prev(); e.preventDefault(); }
+        else if (e.key === ' ' && t !== 'BUTTON' && t !== 'A') { playing = !playing; setPlay(); e.preventDefault(); }
       }
       document.addEventListener('keydown', key);
       setPlay(); show(0);
-      window.__vrmStory = { go: go, steps: ST.length, pause: function () { playing = false; setPlay(); restartBar(); } };
-      return function () { alive = false; clearTimeout(timer); document.removeEventListener('keydown', key); };
+      window.__vrmStory = { show: show, count: CH.length, state: function () { return { i: i, playing: playing }; } };
+      return function () { document.removeEventListener('keydown', key); delete window.__vrmStory; };
     }
   };
 })();

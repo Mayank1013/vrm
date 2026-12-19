@@ -372,6 +372,7 @@
       : '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/></svg>';
   }
   pp.addEventListener('click', function () { paused = !paused; syncPause(); });
+  syncPause();
   if (reduce) pp.style.display = 'none';
 
   if ('IntersectionObserver' in window) {

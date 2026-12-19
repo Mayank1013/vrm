@@ -15,12 +15,6 @@
     return '<a href="#/' + id + '" data-id="' + id + '">' + VRM.ic(p.icon, 20) + '<span>' + p.nav + '</span></a>';
   }).join('');
 
-  /* channel colour key (same colours as everywhere else) */
-  VRM.$('#key').innerHTML = VRM.CH_ORDER.map(function (k) {
-    var c = VRM.CH[k];
-    return '<span class="k" style="--c:' + c.color + '"><i></i>' + c.short + '</span>';
-  }).join('');
-
   function closeMenu() { side.classList.remove('open'); document.body.classList.remove('menu-open'); }
   VRM.$('#burger').addEventListener('click', function () {
     var o = side.classList.toggle('open'); document.body.classList.toggle('menu-open', o);
