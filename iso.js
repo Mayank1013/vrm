@@ -51,7 +51,7 @@
     var MF = -255, ML = [-84, -28, 28, 84];               /* moments */
     var AL = 150, AF = [-78, -26, 26, 78];                /* sub-agents */
     var HL = 262, HF = [-88, -44, 0, 44, 88];             /* channels */
-    var UL = 360, UF = -40, XF = 48;                      /* customer, fulfilment bot */
+    var UL = 360, UF = -40, XF = 48;                      /* customer, control-group twin */
     var B1 = -162, B2 = 106, B3 = 206, B4 = 316, RF = -118;
     var PR = 64;                                          /* podium radius */
     var SZ = 5, PZ = 12, Z0 = SZ + PZ;                    /* slab top, pedestal height, object base */
@@ -202,11 +202,12 @@
     var padM = slab('m', zMom, MF - 31, MF + 31, -110, 110);
     var padA = slab('a', zAgt, -110, 110, AL - 31, AL + 31);
     var padH = slab('h', zChn, -112, 112, HL - 31, HL + 31);
-    var padU = slab('u', zCus, UF - 46, XF + 40, UL - 36, UL + 36);
+    var padU = slab('u', zCus, UF - 40, UF + 36, UL - 36, UL + 36);
+    var padX = slab('x', zCus, XF - 36, XF + 40, UL - 36, UL + 36);
     floorText(padM, 'MOMENTS', MF - 52, 0, 'l');
     floorText(padA, 'SUB-AGENTS', 124, AL + 40, 'f');
     floorText(padH, 'CHANNELS', 126, HL + 40, 'f');
-    floorText(padU, 'CUSTOMER', -4, UL + 58, 'f');
+    floorText(padU, 'CUSTOMER', UF - 2, UL + 58, 'f');
 
     /* ---------- the podium: Customer 360, with the ribbon and the glass tower above it ---------- */
     var gFoundA = el('g', { 'class': 'dz found' }, zPod);
@@ -298,7 +299,7 @@
     var PZ0 = 0.5;
     var gNet = el('g', { 'class': 'net dz' }, gPipes), gDynCur = null;
     var gP = {};
-    ['in', 'ag', 'out', 'ch', 'ret', 'hd', 'fu'].forEach(function (k) { gP[k] = gNet; });
+    ['in', 'ag', 'out', 'ch', 'ret', 'hd'].forEach(function (k) { gP[k] = gNet; });
     function path(route, z) { return 'M' + route.map(function (p) { var s = Q(p[0], p[1], z); return r1(s[0]) + ' ' + r1(s[1]); }).join(' L'); }
     function pipe(zone, route) {
       var d = path(route, PZ0);
@@ -322,7 +323,6 @@
     pipe('hd', [[HF[4], B3], [HF[4], HL - 24]]);
     pipe('hd', [[HF[4], HL + 24], [HF[4], B4]]);
     pipe('hd', [[HF[3], B4], [HF[4], B4]]);
-    pipe('fu', [[UF, UL], [XF, UL]]);
     pipe('ret', [[UF, UL + 8], [RF, UL + 8], [RF, 70], [-70, 70], [-70, 28]]);
 
     /* the routes a slide needs, drawn fresh for it (the full network only shows on the overview slides) */
@@ -388,31 +388,23 @@
       var ig = el('g', { transform: 'translate(0 -32)' }, p);
       icon(ig, glyph, 0.62);
     }
-    function dHouse(g, f, l, z, ghost) {
-      var hf = 15, hl = 15, wh = 20, rt = z + wh, rk = rt + 14, o = 3.5;
-      box(g, f - hf, f + hf, l - hl, l + hl, z, rt, ghost ? 'ghostbox' : 'clay');
-      face(g, ghost ? 'rfg' : 'rfb', [Q(f - hf - o, l - hl - o, rt), Q(f + hf + o, l - hl - o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
-      if (!ghost) face(g, 'gab', [Q(f - hf, l - hl, rt), Q(f - hf, l + hl, rt), Q(f - hf, l, rk)]);
-      face(g, ghost ? 'rfg' : 'rfa', [Q(f - hf - o, l + hl + o, rt), Q(f + hf + o, l + hl + o, rt), Q(f + hf + o, l, rk), Q(f - hf - o, l, rk)]);
+    /* the customer: a simple person avatar (shoulders and head). The shirt takes the colour of the last channel that reached her. */
+    var avH = el('radialGradient', { id: 'avH', cx: 0.36, cy: 0.3, r: 0.85 }, defs);
+    [[0, '#FFFFFF'], [0.6, '#F1F5FB'], [1, '#D3DEEF']].forEach(function (st) { el('stop', { offset: st[0], 'stop-color': st[1] }, avH); });
+    lg('avS', 0, 0, 0, 1, [[0, '#FFFFFF', 0.30], [1, '#0A2A5E', 0.18]]);
+    function dAvatar(g, f, l, z, ghost) {
+      var b = billboard(g, f, l, z + 1), a = el('g', { 'class': ghost ? 'av avg' : 'av' }, b);
+      var body = 'M-20 0 C-20 -16 -11 -25 0 -25 C11 -25 20 -16 20 0 Z';
+      a.setAttribute('transform', 'scale(1.18)');
+      el('path', { 'class': 'avb', d: body }, a);
+      if (!ghost) el('path', { d: body, style: 'fill:url(#avS)' }, a);
+      el('rect', { 'class': 'avn', x: -4.5, y: -30, width: 9, height: 8, rx: 3 }, a);
+      el('circle', { 'class': 'avh', cx: 0, cy: -38, r: 12.5 }, a);
+      el('path', { 'class': 'avr', d: 'M-12.4 -37 A12.5 12.5 0 0 1 12.4 -37 Q8 -43.5 0 -43 Q-8 -43.5 -12.4 -37 Z' }, a);
       if (ghost) return;
-      var d = wallR(g, f - 4, l + hl, z);
-      rect(d, 0, -13, 8, 13, 1.5, 'var(--c)');
-      var w1 = wallL(g, f - hf, l - 10, z + 8); rect(w1, 0, -7, 7, 7, 1.5, '#CFDDF6'); rect(w1, 13, -7, 7, 7, 1.5, '#CFDDF6');
-      var w2 = wallR(g, f + 5, l + hl, z + 8); rect(w2, 0, -7, 7, 7, 1.5, '#CFDDF6');
-      var ok = billboard(g, f, l, rk + 14);
-      var og = el('g', { 'class': 'ok' }, ok);
+      var og = el('g', { 'class': 'ok', transform: 'translate(26 -64)' }, b);
       circ(og, 0, 0, 9, '#1FAF5A');
       el('path', { d: 'M-4 .5L-1.2 3.3L4.2 -2.6', fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, og);
-    }
-    function dVan(g, f, l, z) {
-      box(g, f - 4, f + 22, l - 10, l + 10, z + 3, z + 21, 'clay');
-      box(g, f - 20, f - 4, l - 10, l + 10, z + 3, z + 14, 'clay');
-      var ws = wallL(g, f - 20, l - 8, z + 13); rect(ws, 0, 0, 16, 6, 1.4, '#9DB4E0');
-      var st = wallR(g, f - 4, l + 10, z + 14); rect(st, 0, 0, 26, 4, 1, 'var(--c)');
-      [[f - 12, 4.4], [f + 13, 4.4]].forEach(function (w) {
-        var p = Q(w[0], l + 10, z + 3.4);
-        circ(g, p[0], p[1], w[1], '#46536F'); circ(g, p[0], p[1], 1.7, '#C9D3E6');
-      });
     }
 
     /* ---------- nodes: a pedestal plus an object, with a lift on "on" ---------- */
@@ -424,9 +416,8 @@
     });
     AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3); } }); });
     HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
-    spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 52, hw: 21, draw: dHouse, cap: 'Customer' });
-    spec(zCus, 'ful', XF, UL, { k: 'ful', c: VIOLET, h: 32, hw: 22, draw: dVan, cap: 'Fulfilment bot' });
-    spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 52, hw: 21, ghost: true, draw: function (g, f, l, z) { dHouse(g, f, l, z, true); }, cap: 'Control group' });
+    spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 54, hw: 21, draw: dAvatar, cap: 'Customer' });
+    spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 54, hw: 21, ghost: true, draw: function (g, f, l, z) { dAvatar(g, f, l, z, true); }, cap: 'Control group' });
     var DEFCAP = { m0: 'New policy', m1: 'Auto-debit off', m2: 'Birthday', m3: 'Complaint', a0: 'Welcome', a1: 'Auto-debit', a2: 'Birthday', a3: 'Voice bot', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
     specs.sort(function (a, b) { return (a.l - a.f) - (b.l - b.f); });
     specs.forEach(function (s) {
@@ -464,7 +455,7 @@
     /* ---------- what each slide keeps in view: everything else is taken away, not just faded ---------- */
     var dim = {
       tower: [gTowerW], found: [gFoundA, gFoundB], deco: [gDeco], net: [gNet],
-      pad_m: [padM], pad_a: [padA], pad_h: [padH], pad_u: [padU]
+      pad_m: [padM], pad_a: [padA], pad_h: [padH], pad_u: [padU], pad_x: [padX]
     };
     Object.keys(nodes).forEach(function (k) { dim[k] = [nodes[k].g]; });
     factG.forEach(function (g, i) { dim['f' + i] = [g]; });
@@ -488,7 +479,7 @@
       fresh.forEach(function (k, i) {
         var d = calm() ? 0 : (o.base || 0.35) + i * (o.gap || 0.07);
         setRise(k, d);
-        if (!calm() && /^[mac]\d$|^cust$|^ful$/.test(k)) { var tk = runTok; tween((d + 0.4) * 1000).then(function () { if (!dead && tk === runTok && nodes[k]) ping(nodes[k].f, nodes[k].l, nodes[k].g.style.getPropertyValue('--c') || BLUE, SZ); }); }
+        if (!calm() && /^[mac]\d$|^cust$/.test(k)) { var tk = runTok; tween((d + 0.4) * 1000).then(function () { if (!dead && tk === runTok && nodes[k]) ping(nodes[k].f, nodes[k].l, nodes[k].g.style.getPropertyValue('--c') || BLUE, SZ); }); }
       });
     }
     /* bring pieces in, or take them away, in the middle of a slide */
@@ -512,10 +503,10 @@
 
     /* ---------- scenarios ---------- */
     var SC = [
-      { key: 'debit', m: 1, a: 1, ch: [0], ful: true, out: 'Mandate restored', fulText: 'Request opened', dec: 'Voice · detag playbook',
+      { key: 'debit', m: 1, a: 1, ch: [0], out: 'Mandate restored', dec: 'Voice · detag playbook',
         t: ['A customer switches off auto-debit at month 13.',
             'Whom: consented, not called this week. How: voice first. What: the detag playbook.',
-            'The auto-debit agent calls, hears the reason and offers to restore. A fulfilment bot re-registers the mandate.',
+            'The auto-debit agent calls, hears the reason and offers to restore the mandate.',
             'Outcome and reason are written back to Customer 360, so the next decision starts smarter.'] },
       { key: 'policy', m: 0, a: 0, ch: [1, 0], out: 'Welcome done', dec: 'WhatsApp, then voice',
         t: ['A new policy is issued.',
@@ -539,7 +530,6 @@
     var rC = function (j, k) { return [[AF[j], AL + 24], [AF[j], B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rH = function (k) { return [[0, ED], [0, B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rE = function (k) { return [[HF[k], HL + 24], [HF[k], B4], [UF, B4], [UF, UL - 24]]; };
-    var rF = [[UF, UL], [XF, UL]];
     var rW = function (f) { return [[f, UL + 8], [RF, UL + 8], [RF, 70], [-70, 70], [-70, 28]]; };
 
     /* ---------- clock and tweens (pausable) ---------- */
@@ -704,7 +694,7 @@
       el('circle', { r: 13, fill: 'url(#dotg)' }, dot);
       el('circle', { r: 9, style: 'fill:' + color, opacity: 0.22 }, dot);
       el('circle', { r: 4.6, style: 'fill:' + color }, dot).setAttribute('stroke', '#fff');
-      var dur = Math.max(500, L / (o.speed || 200) * 1000);
+      var dur = Math.max(1200, L / ((o.speed || 200) * 0.42) * 1000);   /* unhurried: the eye should be able to follow the dot */
       return tween(dur, function (p) {
         var dd = L * p, acc = 0, j = 0;
         while (j < segs.length - 1 && dd > acc + segs[j]) { acc += segs[j]; j++; }
@@ -794,19 +784,12 @@
       nodes.cust.g.style.setProperty('--c', red ? RED : CHC[lastC]);
       nodeOn('cust', s.out, { red: red, below: true });
       ping(UF, UL, red ? RED : CHC[lastC]);
-      if (s.ful) {
-        await W(400); if (!alive()) return;
-        clearPills();
-        nodeOn('ful', s.fulText, { below: true });
-        ping(XF, UL, VIOLET);
-        await sendRoute(rF, { speed: 150 }); if (!alive()) return;
-      }
       await W(400); if (!alive()) return;
 
       /* 4 remember */
       setStage(3, s);
       clearPills();
-      await sendRoute(rW(s.ful ? XF : UF), { red: red, speed: 340 }); if (!alive()) return;
+      await sendRoute(rW(UF), { red: red, speed: 340 }); if (!alive()) return;
       svg.classList.add('wrote');
       ping(0, 0, red ? RED : BLUE, 16.4);
       pill('mem', 'Saved to Customer 360', 0, 66, { below: true });
@@ -825,7 +808,7 @@
 
     /* a small chat bubble that stacks above a customer's house, one per message received */
     function stackMsg(n, color, glyph) {
-      var p = Q(UF, UL, Z0 + 14 + n * 19); p[0] += 78;
+      var p = Q(UF, UL, Z0 + 14 + n * 19); p[0] += 96;
       var g = el('g', { 'class': 'msg', transform: 'translate(' + r1(p[0]) + ' ' + r1(p[1]) + ')' }, gTop);
       var inner = el('g', { 'class': 'pill-in' }, g);
       el('rect', { x: -15, y: -9.5, width: 30, height: 19, rx: 8, style: 'fill:' + color }, inner);
@@ -908,14 +891,12 @@
       await W(2600);
     }
 
-    /* 4. the specialists: each has a trigger and a playbook; a fulfilment bot finishes the paperwork */
+    /* 4. the specialists: each has a trigger and a playbook */
     var PLAY = [['Welcome agent', 'Trigger: a new policy is issued', 'Plays: WhatsApp first, then a call'],
                 ['Auto-debit agent', 'Trigger: auto-debit switched off', 'Plays: call, ask why, offer to restore'],
                 ['Birthday agent', 'Trigger: the customer\'s birthday', 'Plays: one personal WhatsApp line']];
     async function iterAgents(tok) {
       var alive = function () { return tok === runTok; };
-      conceal(['pad_u', 'ful']);
-      setCam(MODES.agents.cam.x, MODES.agents.cam.y, MODES.agents.cam.s);
       await W(900); if (!alive()) return;
       for (var j = 0; j < 3; j++) {
         clearPills();
@@ -932,17 +913,7 @@
       var t3 = topOf('a3');
       card('pb', 'Today\'s voice bot', ['Already live in persistency', 'Becomes one more specialist'], t3[0], t3[1]);
       await W(2300); if (!alive()) return;
-      clearPills();
-      /* hand-off: the camera moves down to the fulfilment bot */
-      var vc = look(XF, UL, 24, 1.5);
-      reveal(['pad_u', 'ful']);
-      setCam(vc.x, vc.y, vc.s);
-      cap('ful', 'Fulfilment bot');
-      await W(1400); if (!alive()) return;
-      nodes.ful.g.classList.add('on'); ping(XF, UL, VIOLET);
-      var tv = topOf('ful');
-      card('pb', 'Fulfilment bot', ['Opens the service request', 'Fills in Asha\'s details'], tv[0], tv[1]);
-      await W(2800);
+      await W(600);
     }
 
     /* 6. the loop: Asha was contacted, a twin was not; the difference is written back */
@@ -965,14 +936,14 @@
 
     /* the world, one slide at a time. show = in full view; faded = a hint of what comes later; everything else is taken away.
        routes = the grooves drawn for the slide; caps = which objects carry a name; cam = where the camera looks. */
-    var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust', 'ful'];
-    var FULL = ['found', 'tower', 'deco', 'pad_m', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'ful', 'net'];
+    var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust'];
+    var FULL = ['found', 'tower', 'deco', 'pad_m', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
     function capsOf(list, more) { var o = {}; list.forEach(function (k) { o[k] = true; }); for (var k in more) o[k] = more[k]; return o; }
     function look(f, l, z, s) { var p = Q(f, l, z || 0); return { x: p[0], y: p[1], s: s }; }
     var WHOLE = { x: CX, y: CY, s: 1 };
     var MODES = {
       intro:    { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
-      problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: 'Service', cust: 'Asha' },
+      problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Asha' },
                   routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: true, cam: look(-8, 310, 24, 1.45), run: iterProblem },
       picture:  { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 46, 30, 1.3), run: iterPicture },
       decision: { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1'], faded: [], caps: { m1: 'Auto-debit switched off', a1: 'Auto-debit agent' },
@@ -981,13 +952,13 @@
                   routes: [rA(0), rA(1), rA(2), rA(3)], title: false, legend: false, cam: look(14, 95, 30, 1.3), run: iterAgents },
       people:   { show: ['found', 'tower', 'pad_m', 'm3', 'pad_h', 'c4', 'pad_u', 'cust'], faded: [], caps: { m3: 'Severe complaint', c4: 'Human desk', cust: 'Asha' },
                   routes: [rM(3), rH(4), rE(4), rW(UF)], title: false, legend: false, cam: look(-60, 140, 20, 1.02), run: iterPeople },
-      loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: 'Control group' },
+      loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: { t: 'Control group', dx: 34, dy: 8 } },
                   routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: iterLoop },
       year:     { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
-      start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust', 'ful'],
+      start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust'],
                   faded: ['deco', 'm0', 'm2', 'm3', 'a0', 'a2', 'a3', 'c1', 'c2', 'c3', 'c4'],
-                  caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: -34, dy: -22 }, c0: 'Voice', cust: 'Asha', ful: 'Fulfilment bot' },
-                  routes: [rM(1), rA(1), rC(1, 0), rE(0), rF, rW(XF)], title: true, legend: true, cam: WHOLE, run: iterStart }
+                  caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Asha' },
+                  routes: [rM(1), rA(1), rC(1, 0), rE(0), rW(UF)], title: true, legend: true, cam: WHOLE, run: iterStart }
     };
     Object.keys(MODES).forEach(function (k) { var m = MODES[k]; m.pan = k === 'intro' ? null : (m.cam.x - VB.x) / VB.w; });
 

@@ -259,6 +259,15 @@ select{font:inherit;font-size:13.5px;padding:9px 12px;border-radius:12px;border:
 #vrm.calm .node.on .lift{transform:none}
 #vrm.calm .pill-in{animation:fadein .4s both}
 #vrm.calm .glow{opacity:.8}
+
+/* the customer avatar */
+#vrm .av .avb{fill:var(--c);transition:fill .4s}
+#vrm .av .avn{fill:#E3EAF5;stroke:#C6D3E8;stroke-width:1}
+#vrm .av .avh{fill:url(#avH);stroke:#C6D3E8;stroke-width:1.2}
+#vrm .av.avg .avb,#vrm .av.avg .avn,#vrm .av.avg .avh{fill:#F3F6FB;fill-opacity:.85;stroke:#B9C7E0;stroke-width:1;stroke-dasharray:3 3}
+#vrm .av .avr{fill:#2C3E66}
+#vrm .av.avg .avr{fill:none;stroke-dasharray:none;stroke:#B9C7E0}
+#vrm .node.cust.on .lift{transform:translateY(-3px)}
 /* =====================================================================
    HOW IT WORKS (data flows): quiet panels, borderless rows, one lit path
    ===================================================================== */
