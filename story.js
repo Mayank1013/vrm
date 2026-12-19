@@ -50,8 +50,8 @@
           '</div>' +
           '<div class="sty-nav">' +
             '<button class="icon-btn" id="sprev" type="button" aria-label="Previous">' + ic('prev', 18) + '</button>' +
-            '<button class="icon-btn pri" id="splay" type="button" aria-label="Pause"></button>' +
-            '<button class="icon-btn" id="snext" type="button" aria-label="Next">' + ic('next', 18) + '<span class="lbl">Start the story</span></button>' +
+            '<button class="icon-btn" id="splay" type="button" aria-label="Pause"></button>' +
+            '<button class="icon-btn" id="snext" type="button" aria-label="Next">' + ic('next', 18) + '</button>' +
             '<div class="sty-prog" id="sprog" role="group" aria-label="Slides"></div>' +
             '<span class="sty-cnt" id="scnt"></span>' +
           '</div>' +
@@ -67,12 +67,27 @@
         root.classList.toggle('paused', !playing);
       }
       function userPlay(v) { playing = v; setPlay(); VRM.iso.pause(!v); }
+      var swapT = 0, shown = -1, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function copyHtml(c) {
+        return '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
+          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+      }
+      /* the old text slides out, the new text slides in; the picture on the right keeps going the whole time */
+      function swapCopy(c, dir) {
+        var html = copyHtml(c);
+        clearTimeout(swapT);
+        copy.style.setProperty('--dir', dir);
+        shown = i;
+        if (reduce || !copy.firstChild) { copy.classList.remove('out'); copy.innerHTML = html; return; }
+        copy.classList.add('out');
+        swapT = setTimeout(function () { copy.classList.remove('out'); copy.innerHTML = html; }, 250);
+      }
       function show(n) {
+        var from = i;
         i = Math.max(0, Math.min(last, n));
         var c = SL[i];
         root.classList.toggle('is-intro', i === 0);
-        copy.innerHTML = '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
-          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+        swapCopy(c, i >= from ? 1 : -1);
         Array.prototype.forEach.call(layers.children, function (li, k) { li.classList.toggle('built', k < c.b); li.classList.toggle('now', k === c.f); });
         VRM.iso.pause(false);
         VRM.iso.mode(c.mode);
@@ -81,10 +96,12 @@
           if (k === i) { void b.offsetWidth; b.classList.add('on'); if (i === 0) b.classList.add('hold'); }
         });
         cnt.textContent = i === 0 ? 'Intro' : i + ' / ' + (N - 1);
+        sync();
         if (i === last && !playing) { playing = true; setPlay(); }
       }
       function next() { if (i < last) show(i + 1); }
       function prev() { show(i - 1); }
+      function sync() { $('#sprev', el).disabled = (i === 0); $('#snext', el).disabled = (i === last); }
       prog.addEventListener('animationend', function (e) {
         if (e.animationName !== 'sfill') return;
         if (i < last) show(i + 1); else { playing = false; setPlay(); }
@@ -109,7 +126,7 @@
       VRM.iso.mount();
       show(0);
       window.__vrmStory = { show: show, count: N, state: function () { return { i: i, playing: playing, mode: SL[i].mode }; } };
-      return function () { document.removeEventListener('keydown', key); VRM.iso.unmount(); delete window.__vrmStory; };
+      return function () { clearTimeout(swapT); document.removeEventListener('keydown', key); VRM.iso.unmount(); delete window.__vrmStory; };
     }
   };
 })();
