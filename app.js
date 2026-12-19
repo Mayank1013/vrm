@@ -1,7 +1,7 @@
 /* App shell: left navigation, hash routing, page lifecycle. */
 (function () {
   'use strict';
-  var order = ['vision', 'flows', 'playground', 'story', 'features', 'impact', 'roadmap'];
+  var order = ['vision', 'flows', 'story', 'features', 'impact', 'roadmap'];
   var current = null, cleanup = null;
 
   var nav = VRM.$('#nav'), page = VRM.$('#page'), side = VRM.$('#side');

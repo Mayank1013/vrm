@@ -276,12 +276,12 @@
     sub: 'Build a thin spine first. Each gate decides whether to go on.',
     mount: function (el) {
       var phases = [
-        { k: 'p1', code: 'VSM', tag: 'Prove', t: 'Save customers who detag auto-debit', when: 'Indicative: first quarter',
-          b: ['One trigger, one agent, voice and WhatsApp', 'About 1,000 cases with a control group', 'Outcomes written back to Customer 360'], g: 'Save-rate uplift against control, and cost per contact' },
-        { k: 'p2', code: 'VEM', tag: 'Scale', t: 'Engage across more moments', when: 'Indicative: next two quarters',
-          b: ['Welcome, renewal, birthday and the persistency bot join', 'One shared contact policy decides who goes first', 'Standard playbook and hand-off format'], g: 'Fewer contacts per customer while saves hold' },
-        { k: 'p3', code: 'VRM', tag: 'Orchestrate', t: 'One relationship across the lifecycle', when: 'Indicative: year two',
-          b: ['Live signals and a decision engine that learns', 'Tiered escalation to people and leadership', 'Many fulfilment hand-offs; later, a channel for customers\' own AI agents'], g: 'Cost per retained policy and complaint rate' }
+        { k: 'p1', code: 'VSM', tag: 'Prove', when: 'First quarter', t: 'Save customers who detag auto-debit',
+          s: 'One trigger, voice and WhatsApp. About 1,000 cases with a control group.', g: 'Save-rate uplift against control, and cost per contact' },
+        { k: 'p2', code: 'VEM', tag: 'Scale', when: 'Next two quarters', t: 'Engage across more moments',
+          s: 'Welcome, renewal and birthday join. One shared contact policy.', g: 'Fewer contacts per customer while saves hold' },
+        { k: 'p3', code: 'VRM', tag: 'Orchestrate', when: 'Year two', t: 'One relationship across the lifecycle',
+          s: 'Live signals, a learning decision engine, and escalation to people.', g: 'Cost per retained policy, and complaint rate' }
       ];
       var blocks = [
         ['Event bus and signals', 'bolt', [1, 2, 3]],
@@ -293,27 +293,35 @@
         ['Fulfilment hand-off API', 'link', [0, 1, 3]],
         ['Audit and observability', 'doc', [1, 2, 3]]
       ];
+      var LV = ['Not yet', 'Thin', 'Standard', 'Full'];
+      var asks = [
+        ['One owner for contact policy', 'Someone decides who goes first when teams compete for a customer.'],
+        ['A pilot cohort and a holdout', 'The already-detagged cohort, with a control group agreed up front.'],
+        ['Data access', 'Mandate and payment events in, and a Customer 360 write-back out.'],
+        ['Compliance read-through', 'Consent, do-not-disturb and template approval signed off before launch.']
+      ];
       el.innerHTML =
         '<div class="rm">' +
-          '<div class="rm-ph">' + phases.map(function (p) {
-            return '<article class="rp ' + p.k + '"><div class="rp-h"><b>' + p.code + '</b><span>' + p.tag + '</span></div>' +
-              '<h3>' + p.t + '</h3><p class="when">' + p.when + '</p><ul>' + p.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-              '<p class="gate"><b>Gate</b> ' + p.g + '</p></article>';
-          }).join('') + '</div>' +
-          '<div class="rm-low">' +
-            '<div class="bb"><h3>Building blocks</h3><p class="sub">Dots show how much of each block a phase needs: thin, standard or full. What already exists is to be confirmed with Technology.</p>' +
-              '<div class="bb-r bb-th"><span></span><span>Phase 1</span><span>Phase 2</span><span>Phase 3</span></div>' +
-              blocks.map(function (b) {
-                return '<div class="bb-r"><span class="bb-n">' + ic(b[1], 18) + b[0] + '</span>' + [0, 1, 2].map(function (i) { return '<span class="dots d' + b[2][i] + '" title="' + ['Not needed', 'Thin version', 'Standard', 'Full'][b[2][i]] + '"><i></i><i></i><i></i></span>'; }).join('') + '</div>';
-              }).join('') +
-            '</div>' +
-            '<div class="ask"><h3>Decisions needed to start</h3><ol>' +
-              '<li><b>One owner for contact policy</b>Someone decides who goes first when teams compete for a customer.</li>' +
-              '<li><b>Pilot cohort and a holdout</b>The already-detagged cohort, with a control group agreed up front.</li>' +
-              '<li><b>Data access</b>Mandate and payment events in, and a Customer 360 write-back out.</li>' +
-              '<li><b>Compliance read-through</b>Consent, do-not-disturb and template approval signed off before launch.</li>' +
-            '</ol></div>' +
-          '</div>' +
+          '<section class="rm-g rm-top">' +
+            '<div class="rm-side"><h3>Three phases</h3><p>Each one ends at a gate. The next starts only if the gate is passed.</p></div>' +
+            phases.map(function (p, n) {
+              return '<article class="rp ' + p.k + '"><div class="rp-top"><span class="rp-n">' + (n + 1) + '</span><span class="rp-tag">' + p.tag + '</span><span class="rp-when">' + p.when + '</span></div>' +
+                '<b class="rp-code">' + p.code + '</b><h4>' + p.t + '</h4><p class="rp-s">' + p.s + '</p>' +
+                '<p class="gate">' + ic('roadmap', 14) + '<span><em>Gate</em> ' + p.g + '</span></p></article>';
+            }).join('') +
+          '</section>' +
+          '<section class="rm-ramp">' +
+            '<div class="rm-g rr rr-h"><div class="rm-side"><h3>What it takes</h3></div>' +
+              phases.map(function (p) { return '<span class="rr-c">' + p.code + '</span>'; }).join('') + '</div>' +
+            blocks.map(function (b) {
+              return '<div class="rm-g rr"><span class="rr-n">' + ic(b[1], 18) + b[0] + '</span>' +
+                [0, 1, 2].map(function (i) { var l = b[2][i]; return '<span class="lv l' + l + '"><i></i><em>' + LV[l] + '</em></span>'; }).join('') + '</div>';
+            }).join('') +
+          '</section>' +
+          '<section class="rm-g rm-ask">' +
+            '<div class="rm-side"><h3>Decisions to start</h3><p>Four calls to make before build begins.</p></div>' +
+            '<ol class="ask">' + asks.map(function (a, i) { return '<li><span>' + (i + 1) + '</span><b>' + a[0] + '</b><em>' + a[1] + '</em></li>'; }).join('') + '</ol>' +
+          '</section>' +
         '</div>';
     }
   };

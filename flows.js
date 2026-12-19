@@ -4,54 +4,54 @@
   'use strict';
   var $ = VRM.$, $$ = VRM.$$, ic = VRM.ic, esc = VRM.esc, el = VRM.svgEl;
 
-  var VW = 1200, VH = 534;
+  var VW = 1200, VH = 578;
   var BANDC = { sense: '#2E7BEA', decide: '#0A2F6E', act: '#E31E24', learn: '#168A5B', cust: '#2E7BEA' };
   var BANDN = { sense: 'Sense', decide: 'Decide', act: 'Act', learn: 'Learn', cust: 'Act' };
 
   /* ---------------- geometry (one 8-point-ish grid; 24px outer margin) ---------------- */
-  var RY = function (i) { return 50 + 46 * i; }, RH = 38;
+  var RY = function (i) { return 58 + 49 * i; }, RH = 40;
   var N = {};
   function node(id, x, y, w, h, t, s, i, k, o) { N[id] = Object.assign({ id: id, x: x, y: y, w: w, h: h, t: t, s: s, i: i, k: k, band: 'act' }, o || {}); }
 
   /* SENSE */
   var SRC = [['pol', 'Policy admin', 'issue · dates', 'doc'], ['pay', 'Payments', 'eNACH · UPI', 'wallet'], ['col', 'Collections', 'dues · grace', 'clock'],
-    ['grv', 'Grievance', 'complaints', 'alert'], ['tel', 'Telephony', 'call outcomes', 'phone'], ['crm', 'CRM', 'contacts', 'users'], ['app', 'Digital app', 'journeys', 'app']];
-  SRC.forEach(function (s, i) { node(s[0], 24, RY(i), 140, RH, s[1], s[2], s[3], 'src', { band: 'sense' }); });
-  node('bus', 186, 50, 32, 314, 'Event bus', '', 'bolt', 'bus', { tall: true, band: 'sense' });
+    ['grv', 'Grievance', 'complaints', 'alert'], ['tel', 'Telephony', 'call outcomes', 'phone']];
+  SRC.forEach(function (s, i) { node(s[0], 32, 73 + 66 * i, 136, RH, s[1], s[2], s[3], 'src', { band: 'sense' }); });
+  node('bus', 202, 58, 28, 334, 'Event bus', '', 'bolt', 'bus', { tall: true, band: 'sense' });
 
   /* DECIDE */
-  node('brain', 244, 36, 392, 336, 'VRM · intelligence layer', '', 'cube', 'brain', { band: 'decide' });
-  node('gov', 256, 68, 368, 24, 'Governance · audit log · consent ledger · human override', '', 'doc', 'gov', { band: 'decide' });
-  node('c36', 256, 102, 110, 60, 'Customer 360', 'read model', 'db', 'mod', { band: 'decide' });
-  node('risk', 385, 102, 110, 60, 'Risk & intent', 'models', 'filter', 'mod', { band: 'decide' });
-  node('play', 514, 102, 110, 60, 'Playbooks', 'per moment', 'doc', 'mod', { band: 'decide' });
-  node('dec', 256, 174, 368, 72, 'Decision engine', 'picks the action with the best expected save', 'cube', 'dec', { band: 'decide' });
-  node('rec', 256, 258, 368, 30, 'Decision record', 'one record per decision', 'doc', 'rec', { band: 'decide' });
-  node('elig', 256, 300, 110, 60, 'Eligibility', 'consent · caps', 'shield', 'mod', { band: 'decide' });
-  node('arb', 385, 300, 110, 60, 'Arbiter', 'one voice each', 'scale', 'mod', { band: 'decide' });
-  node('orc', 514, 300, 110, 60, 'Orchestrator', 're-check · retry', 'flow', 'mod', { band: 'decide' });
+  node('brain', 258, 40, 372, 370, 'VRM · intelligence layer', '', 'cube', 'brain', { band: 'decide' });
+  node('gov', 272, 80, 344, 26, 'Governance · audit log · consent ledger · human override', '', 'doc', 'gov', { band: 'decide' });
+  node('c36', 272, 120, 108, 62, 'Customer 360', 'read model', 'db', 'mod', { band: 'decide' });
+  node('risk', 390, 120, 108, 62, 'Risk & intent', 'models', 'filter', 'mod', { band: 'decide' });
+  node('play', 508, 120, 108, 62, 'Playbooks', 'per moment', 'doc', 'mod', { band: 'decide' });
+  node('dec', 272, 196, 344, 76, 'Decision engine', 'picks the action with the best expected save', 'cube', 'dec', { band: 'decide' });
+  node('rec', 272, 286, 344, 32, 'Decision record', 'one record per decision', 'doc', 'rec', { band: 'decide' });
+  node('elig', 272, 332, 108, 62, 'Eligibility', 'consent · caps', 'shield', 'mod', { band: 'decide' });
+  node('arb', 390, 332, 108, 62, 'Arbiter', 'one voice each', 'scale', 'mod', { band: 'decide' });
+  node('orc', 508, 332, 108, 62, 'Orchestrator', 're-check · retry', 'flow', 'mod', { band: 'decide' });
 
   /* ACT */
   var AG = [['a_vsm', 'VSM detag', 'saves auto-debit'], ['a_wel', 'Welcome', 'first 30 days'], ['a_ren', 'Renewal', 'due-date nudges'], ['a_bday', 'Birthday', 'greetings'],
     ['a_con', 'Contactability', 'finds a channel'], ['a_cmp', 'Recovery', 'severe cases'], ['a_per', 'Persistency', 'via adapter']];
-  AG.forEach(function (a, i) { node(a[0], 664, RY(i), 152, RH, a[1], a[2], 'bot', 'agent', { ghost: a[0] === 'a_per' }); });
-  node('gw', 836, 50, 32, 314, 'Policy gateway', '', 'lock', 'gw', { tall: true });
+  AG.forEach(function (a, i) { node(a[0], 664, RY(i), 148, RH, a[1], a[2], 'bot', 'agent', { ghost: a[0] === 'a_per' }); });
+  node('gw', 840, 58, 28, 334, 'Policy gateway', '', 'lock', 'gw', { tall: true });
   var CHN = [['ch_voice', 'voice', 'then a person'], ['ch_wa', 'wa', 'templates'], ['ch_sms', 'sms', 'registered'], ['ch_mail', 'mail', 'policy kits'],
     ['ch_push', 'push', 'in-app inbox'], ['ch_human', 'human', 'senior desk'], ['ch_alert', 'alert', 'severe cases']];
-  CHN.forEach(function (c, i) { node(c[0], 888, RY(i), 132, RH, VRM.CH[c[1]].short, c[2], VRM.CH[c[1]].icon, 'ch', { ch: c[1] }); });
-  node('cust', 1044, 137, 140, 140, 'Customer', 'Asha K. · ••4821', 'person', 'cust', { tall: true, band: 'cust' });
+  CHN.forEach(function (c, i) { node(c[0], 896, RY(i), 128, RH, VRM.CH[c[1]].short, c[2], VRM.CH[c[1]].icon, 'ch', { ch: c[1] }); });
+  node('cust', 1064, 155, 112, 140, 'Customer', 'Asha K. · ••4821', 'person', 'cust', { tall: true, band: 'cust' });
 
   /* bottom band: LEARN (left) and fulfilment bots (right) */
-  node('rsp', 30, 448, 168, 38, 'Outcome ledger', 'replies · results', 'tick', 'learn', { band: 'learn' });
-  node('exp', 220, 448, 168, 38, 'Experiments', 'holdout groups', 'flask', 'learn', { band: 'learn' });
-  node('shd', 410, 448, 168, 38, 'Shadow compare', 'VRM vs the team', 'vision', 'learn', { band: 'learn' });
-  node('f_sr', 638, 448, 164, 38, 'Service request', 'contact updates', 'doc', 'ful');
-  node('f_mdt', 818, 448, 164, 38, 'Mandate', 'eNACH · UPI AutoPay', 'wallet', 'ful');
-  node('f_pay', 998, 448, 164, 38, 'Payment link', 'secure · expiring', 'link', 'ful');
+  node('rsp', 40, 488, 170, 40, 'Outcome ledger', 'replies · results', 'tick', 'learn', { band: 'learn' });
+  node('exp', 226, 488, 170, 40, 'Experiments', 'holdout groups', 'flask', 'learn', { band: 'learn' });
+  node('shd', 412, 488, 170, 40, 'Shadow compare', 'VRM vs the team', 'vision', 'learn', { band: 'learn' });
+  node('f_sr', 638, 488, 164, 40, 'Service request', 'contact updates', 'doc', 'ful');
+  node('f_mdt', 818, 488, 164, 40, 'Mandate', 'eNACH · UPI AutoPay', 'wallet', 'ful');
+  node('f_pay', 998, 488, 164, 40, 'Payment link', 'secure · expiring', 'link', 'ful');
 
   var cx = function (id) { return N[id].x + N[id].w / 2; }, cy = function (id) { return N[id].y + N[id].h / 2; };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-  var LANE_OF = 396, LANE_FG = 404, LANE_RET = 412;
+  var LANE_OF = 428, LANE_FG = 438, LANE_RET = 448;
 
   /* special routes */
   function ptsRet() { var c = N.cust, x = c.x + c.w / 2; return [[x, c.y + c.h], [x, LANE_RET], [N.rsp.x + 44, LANE_RET], [N.rsp.x + 44, N.rsp.y]]; }
@@ -373,16 +373,17 @@
         var t = el('text', { x: x + 38, y: y + h - 14.5, 'class': 'col-t' }, gBand); t.textContent = label;
       }
       function drawBands() {
-        el('rect', { x: 14, y: 36, width: 216, height: 348, rx: 18, 'class': 'panel' }, gBand);
-        el('rect', { x: 652, y: 36, width: 376, height: 348, rx: 18, 'class': 'panel' }, gBand);
+        el('rect', { x: 24, y: 40, width: 152, height: 370, rx: 20, 'class': 'panel' }, gBand);
+        el('rect', { x: 652, y: 40, width: 172, height: 370, rx: 20, 'class': 'panel' }, gBand);
+        el('rect', { x: 884, y: 40, width: 152, height: 370, rx: 20, 'class': 'panel' }, gBand);
         bandHead(24, 'sense', '1', 'SENSE');
-        bandHead(244, 'decide', '2', 'DECIDE');
+        bandHead(258, 'decide', '2', 'DECIDE');
         bandHead(664, 'act', '3', 'ACT');
-        var ct = el('text', { x: 1044, y: 26, 'class': 'col-t' }, gBand); ct.textContent = 'CUSTOMER';
-        var ft = el('text', { x: 1184, y: 530, 'text-anchor': 'end', 'class': 'foot-t' }, gBand);
+        var ct = el('text', { x: 1064, y: 26, 'class': 'col-t' }, gBand); ct.textContent = 'CUSTOMER';
+        zone(24, 466, 582, 100, 'learn', '4', 'LEARN · close the loop');
+        zone(622, 466, 554, 100, 'act', '3', 'ACT · fulfilment bots');
+        var ft = el('text', { x: 1160, y: 551.5, 'text-anchor': 'end', 'class': 'foot-t' }, gBand);
         ft.textContent = 'Illustrative boxes, not HDFC Life\'s actual systems';
-        zone(14, 422, 592, 96, 'learn', '4', 'LEARN · close the loop');
-        zone(622, 422, 562, 96, 'act', '3', 'ACT · fulfilment bots');
       }
       function chipIco(g, x, y, name) {
         el('rect', { x: x, y: y, width: 24, height: 24, rx: 7, 'class': 'chip' }, g);
@@ -434,9 +435,9 @@
             var t1 = el('text', { x: n.x + 46, y: n.y + 26, 'class': 'n-t big' }, g); t1.textContent = n.t;
             var t2 = el('text', { x: n.x + 46, y: n.y + 39, 'class': 'n-s' }, g); t2.textContent = n.s;
             ['Whom', 'How', 'What', 'When', 'Why'].forEach(function (w, i) {
-              var px = n.x + 12 + i * 70;
-              el('rect', { x: px, y: n.y + 47, width: 62, height: 20, rx: 10, 'class': 'dpill' }, g);
-              var pt = el('text', { x: px + 31, y: n.y + 60.6, 'text-anchor': 'middle', 'class': 'dpill-t' }, g); pt.textContent = w;
+              var px = n.x + 15 + i * 64;
+              el('rect', { x: px, y: n.y + 49, width: 58, height: 20, rx: 10, 'class': 'dpill' }, g);
+              var pt = el('text', { x: px + 29, y: n.y + 62.6, 'text-anchor': 'middle', 'class': 'dpill-t' }, g); pt.textContent = w;
             });
           } else if (n.k === 'mod') {
             box(g, n, 11);
@@ -465,12 +466,18 @@
       drawNodes();
 
       /* base wiring: union of every hop path in every flow and mode */
-      var seen = {};
+      var seen = {}, wires = {};
+      var wkey = function (h) { return h.a + '>' + h.b + (h.pts || ''); };
       FL.reduce(function (acc, f) { return acc.concat(f.hops); }, [SUGGEST].concat(shadowTail(FL[0]))).forEach(function (h) {
-        var key = h.a + '>' + h.b + (h.pts || ''); if (seen[key]) return; seen[key] = 1;
+        var key = wkey(h); if (seen[key]) return; seen[key] = 1;
         var wp = el('path', { d: rounded(hopPts(h), 9), 'class': 'wire' }, gWire);
-        tip(wp, '#C3CEE3', 'wtip', gWire);
+        wires[key] = [wp, tip(wp, '#CBD5E6', 'wtip', gWire)];
       });
+      /* only the wires this flow uses stay visible, so the picture is never a tangle */
+      function syncWires() {
+        var on = {}; hops.forEach(function (h) { on[wkey(h)] = 1; });
+        Object.keys(wires).forEach(function (k) { wires[k].forEach(function (p) { p.classList.toggle('off', !on[k]); }); });
+      }
 
       /* ---------- clock ---------- */
       var vt = 0, last = performance.now(), playing = !VRM.reduced, auto = true, speed = 1, tok = 0, waiters = [], inflight = 0;
@@ -480,7 +487,7 @@
         for (var i = waiters.length - 1; i >= 0; i--) {
           var w = waiters[i], cancelled = w.tok !== tok;
           var p = cancelled ? 1 : Math.min(1, w.dur <= 0 ? 1 : (vt - w.start) / w.dur);
-          if (!cancelled && w.fn) w.fn(p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+          if (!cancelled && w.fn) w.fn(p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
           if (p >= 1) { waiters.splice(i, 1); w.res(); }
         }
         if (!dead) raf = requestAnimationFrame(frame);
@@ -494,7 +501,7 @@
           (function tick(now) {
             if (dead || my !== tok) { res(); return; }
             var p = Math.min(1, (now - s) / (dur / speed));
-            fn && fn(p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+            fn && fn(p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
             if (p >= 1) res(); else requestAnimationFrame(tick);
           })(s);
         });
@@ -504,11 +511,13 @@
       var fi = 0, hi = -1, mode = 'act', flow = FL[0], hops = build(flow, mode), packet = null;
 
       function members() { var s = { brain: 1 }; hops.forEach(function (h) { s[h.a] = 1; s[h.b] = 1; (h.also || []).forEach(function (x) { s[x] = 1; }); (h.held || []).forEach(function (x) { s[x] = 1; }); }); return s; }
-      function setNodes(upTo) {
-        var mem = members(), used = {}, actv = {}, held = {};
+      var wasAct = {};
+      /* phase 'go': the sender is lit while the packet travels; 'end': the receiver lights as it arrives */
+      function setNodes(upTo, phase, pulseIt) {
+        var mem = members(), used = {}, actv = {}, held = {}, now = {};
         hops.forEach(function (h, i) {
           if (i < upTo) { used[h.a] = 1; used[h.b] = 1; (h.also || []).forEach(function (x) { used[x] = 1; }); }
-          if (i === upTo) { actv[h.a] = 1; actv[h.b] = 1; (h.also || []).forEach(function (x) { actv[x] = 1; }); }
+          if (i === upTo) { actv[h.a] = 1; if (phase !== 'go') actv[h.b] = 1; (h.also || []).forEach(function (x) { actv[x] = 1; }); }
           if (i <= upTo) (h.held || []).forEach(function (x) { held[x] = 1; });
         });
         Object.keys(nEl).forEach(function (id) {
@@ -517,14 +526,29 @@
           g.classList.toggle('held', !!held[id]);
           g.classList.toggle('used', !!used[id] && !actv[id] && !held[id]);
           g.classList.toggle('act', !!actv[id] && id !== 'brain');
+          if (actv[id] && id !== 'brain') now[id] = 1;
         });
+        if (pulseIt) Object.keys(now).forEach(function (id) { if (!wasAct[id]) pulse(id); });
+        wasAct = now;
         nEl.brain.classList.toggle('act', !!(actv.c36 || actv.risk || actv.dec || actv.rec || actv.elig || actv.arb || actv.pcy || actv.orc || actv.gov || actv.play || (hops[upTo] && hops[upTo].b === 'brain')));
         nEl.gw.classList.toggle('ok', !!(hops[upTo] && hops[upTo].gwok));
       }
-      function clearHot() { gHot.innerHTML = ''; gTop.innerHTML = ''; packet = null; }
+      function clearHot() { gHot.innerHTML = ''; gTop.innerHTML = ''; packet = null; wasAct = {}; }
+      function pulse(id) {
+        var n = N[id]; if (!n || n.tall || id === 'brain') return;
+        var r = el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.k === 'cust' ? 18 : 12, 'class': 'pulse', stroke: n.ch ? VRM.CH[n.ch].color : '#2E7BEA' }, gTop);
+        r.addEventListener('animationend', function () { if (r.parentNode) r.parentNode.removeChild(r); });
+      }
+      /* older trails fade, so the picture shows where the data is now, not everywhere it has been */
+      function ageTrails(cur) {
+        gHot.querySelectorAll('.trail').forEach(function (g) {
+          var d = cur - (+g.getAttribute('data-i'));
+          g.classList.toggle('done', d >= 1); g.classList.toggle('old', d >= 4);
+        });
+      }
       function drawTrail(i, full, animated) {
         var h = hops[i], c = hopColor(h);
-        var g = el('g', { 'class': 'trail' + (full ? ' done' : '') }, gHot);
+        var g = el('g', { 'class': 'trail' + (full ? ' done' : ''), 'data-i': i }, gHot);
         var d = rounded(hopPts(h), 9);
         var halo = el('path', { d: d, 'class': 'halo', stroke: c }, g);
         var path = el('path', { d: d, 'class': 'hot', stroke: c }, g);
@@ -538,7 +562,7 @@
         clearHot();
         for (var k = 0; k < i; k++) drawTrail(k, true, false);
         var cur = drawTrail(i, false, false);
-        setNodes(i); setInfo(i); followScroll(i);
+        ageTrails(i); setNodes(i, 'end'); setInfo(i); followScroll(i);
         var pt = cur.getPointAtLength(cur._len); placePacket(hops[i], pt.x, pt.y);
       }
       function placePacket(h, x, y) {
@@ -548,14 +572,14 @@
         packet.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
       }
 
-      var DWELL = 1500;
+      var DWELL = 1700;
       async function playHop(i, forced) {
         hi = i; var h = hops[i], my = tok, run = forced ? tweenForced : tween;
-        gHot.querySelectorAll('.trail:not(.done)').forEach(function (p) { p.classList.add('done'); });
+        ageTrails(i);
         gTop.innerHTML = ''; packet = null;
-        setNodes(i); setInfo(i); followScroll(i);
+        setNodes(i, 'go', true); setInfo(i); followScroll(i);
         var p = drawTrail(i, false, true), L = p._len;
-        var dur = Math.max(760, L / 170 * 1000);
+        var dur = Math.max(900, L / 160 * 1000);
         await run(dur, function (e) {
           var pt = p.getPointAtLength(L * e);
           p.style.strokeDashoffset = L * (1 - e); p._halo.style.strokeDashoffset = L * (1 - e);
@@ -563,6 +587,7 @@
         });
         if (my !== tok) return;
         tip(p, p._c, 'tip', p._g);
+        setNodes(i, 'end', true);
         if (!forced) await tween(DWELL);
       }
       async function runFrom(from) {
@@ -617,7 +642,7 @@
       function select(i) {
         tok++; fi = i; flow = FL[i]; hops = build(flow, mode); hi = -1; lastTxt = -1; inflight = 0;
         $$('#fsel button', page).forEach(function (b, k) { b.classList.toggle('on', k === i); });
-        buildSteps(); clearHot(); waiters.length = 0;
+        buildSteps(); clearHot(); waiters.length = 0; syncWires();
         if (VRM.reduced || !auto) { playing = false; hi = 0; renderStatic(0); syncPlay(); return; }
         playing = true; syncPlay(); runFrom(0);
       }
