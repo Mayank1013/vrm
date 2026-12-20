@@ -381,12 +381,43 @@
       var ig = el('g', { transform: 'translate(0 ' + (-rr) + ')' }, p);
       icon(ig, glyph, rr * 0.048, ghost ? '#9AA9C4' : 'var(--c)');
     }
+    /* the moment library: a small card cabinet with three drawers, one per stage (VSM, VEM, VRM). It opens the Moments and path page. */
+    function dLib(g, f, l, z) {
+      box(g, f - 17, f + 17, l - 17, l + 17, z, z + 28, 'clay');
+      var tiers = ['#0A2F6E', '#2E7BEA', '#8FB8F3'];
+      function drawers(w, x0, w0) {
+        [0, 1, 2].forEach(function (i) {
+          var y = 3 + i * 8.6;
+          rect(w, x0, y, w0, 7, 2.2, '#F7F9FD'); rect(w, x0, y, w0, 7, 2.2, 'none').setAttribute('stroke', '#C9D5E8');
+          rect(w, x0 + w0 / 2 - 5, y + 2.6, 10, 1.8, 0.9, tiers[i]);
+          rect(w, x0 + 2.4, y + 2.2, 2.6, 2.6, 1.3, tiers[i]);
+        });
+      }
+      drawers(wallR(g, f - 17, l + 17, z), 3, 28);
+      drawers(wallL(g, f - 17, l - 17, z), 3, 28);
+      /* three cards standing up out of the top */
+      [[-9, 0], [-1, 1], [7, 2]].forEach(function (c) {
+        var t = flat(g, f + c[0], l, z + 28.2);
+        rect(t, -3, -11 - (c[1] === 1 ? 2 : 0), 6, 22 + (c[1] === 1 ? 4 : 0), 1.4, tiers[c[1]]);
+      });
+      chip(g, f, l, z + 36, 'features', false, 13);
+    }
     function dBot(g, f, l, z, ghost) {
-      box(g, f - 7, f + 7, l - 7, l + 7, z, z + 3, ghost ? 'ghostbox' : 'clay');
-      box(g, f - 12, f + 12, l - 12, l + 12, z + 3, z + 19, ghost ? 'ghostbox' : 'clay');
+      var kind = ghost ? 'ghostbox' : 'clay';
+      box(g, f - 7, f + 7, l - 7, l + 7, z, z + 3, kind);
+      box(g, f - 12, f + 12, l - 12, l + 12, z + 3, z + 19, kind);
+      /* two small ear panels, so it reads as a helper and not as a box */
+      box(g, f - 15, f - 12, l - 4, l + 4, z + 8, z + 14, kind);
+      box(g, f + 12, f + 15, l - 4, l + 4, z + 8, z + 14, kind);
       var e = wallR(g, f - 9.5, l + 12, z + 15);
       rect(e, 0, 0, 19, 9.5, 4.2, ghost ? '#CBD5E8' : '#223F7C');
-      if (!ghost) { rect(e, 4.2, 2.4, 3.8, 4.6, 1.8, '#9CC8FF'); rect(e, 11, 2.4, 3.8, 4.6, 1.8, '#9CC8FF'); }
+      if (!ghost) {
+        rect(e, 4.2, 2, 3.8, 4.2, 1.9, '#9CC8FF'); rect(e, 11, 2, 3.8, 4.2, 1.9, '#9CC8FF');
+        el('path', { d: 'M7.600 6.900 q1.900 1.400 3.800 0', fill: 'none', stroke: '#9CC8FF', 'stroke-width': 1, 'stroke-linecap': 'round' }, e);
+        /* a tiny status light on the chest */
+        var ch = wallR(g, f - 9.5, l + 12, z + 3);
+        circ(ch, 15.500, 1.700, 1.100, '#7FE0A6');
+      }
       chip(g, f, l, z + 21, 'bot', ghost);
     }
     function dBubble(g, f, l, z, col, glyph, delay) {
@@ -406,16 +437,28 @@
     lg('avS', 0, 0, 0, 1, [[0, '#FFFFFF', 0.30], [1, '#0A2A5E', 0.18]]);
     function dAvatar(g, f, l, z, ghost) {
       var b = billboard(g, f, l, z + 1), a = el('g', { 'class': ghost ? 'av avg' : 'av' }, b);
-      var body = 'M-20 0 C-20 -16 -11 -25 0 -25 C11 -25 20 -16 20 0 Z';
+      var body = 'M-22 0 C-22 -15 -12 -24.500 0 -24.500 C12 -24.500 22 -15 22 0 Z';
       a.setAttribute('transform', 'scale(1.18)');
-      el('path', { 'class': 'avr', d: 'M-14.500 -38 C-16 -54 -7 -56 0 -56 C7 -56 16 -54 14.500 -38 C16 -30 17 -22 16 -12 L-16 -12 C-17 -22 -16 -30 -14.500 -38 Z' }, a);
+      /* long hair falls behind the shoulders */
+      el('path', { 'class': 'avr', d: 'M-14.500 -40 C-16.500 -57 -7 -60.500 0 -60.500 C7 -60.500 16.500 -57 14.500 -40 C17 -31 19 -20 17.500 -9 C10 -6.500 -10 -6.500 -17.500 -9 C-19 -20 -17 -31 -14.500 -40 Z' }, a);
       el('path', { 'class': 'avb', d: body }, a);
-      if (!ghost) el('path', { d: body, style: 'fill:url(#avS)' }, a);
-      el('rect', { 'class': 'avn', x: -4.5, y: -30, width: 9, height: 8, rx: 3 }, a);
-      el('circle', { 'class': 'avh', cx: 0, cy: -38, r: 12.5 }, a);
-      el('path', { 'class': 'avr', d: 'M-12.500 -38 A12.500 12.500 0 0 1 12.500 -38 C8 -40.500 4.500 -44.500 1 -47.500 C-3 -43 -8 -40.500 -12.500 -38 Z' }, a);
+      if (!ghost) {
+        el('path', { d: body, style: 'fill:url(#avS)' }, a);
+        /* a soft neckline and a small pendant */
+        el('path', { d: 'M-8 -24 Q0 -14 8 -24', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, a);
+        el('circle', { cx: 0, cy: -15.500, r: 1.6, fill: '#fff', 'fill-opacity': 0.9 }, a);
+      }
+      el('rect', { 'class': 'avn', x: -4.5, y: -31, width: 9, height: 9, rx: 3 }, a);
+      el('ellipse', { 'class': 'avh', cx: 0, cy: -39.500, rx: 11.500, ry: 13 }, a);
+      /* a fringe swept to one side */
+      el('path', { 'class': 'avr', d: 'M-12 -41 C-12.500 -53 12.500 -53 12 -41 C8.500 -46.500 2.500 -50 -2 -49 C-5.500 -46.500 -9 -43.500 -12 -41 Z' }, a);
       if (ghost) return;
-      var og = el('g', { 'class': 'ok', transform: 'translate(26 -64)' }, b);
+      /* calm closed eyes, a small smile, a hint of colour in the cheeks */
+      el('path', { d: 'M-6.200 -38 q2.200 2 4.400 0 M1.800 -38 q2.200 2 4.400 0', fill: 'none', stroke: '#4B5A7C', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, a);
+      el('path', { d: 'M-2.600 -32.200 q2.600 2.200 5.200 0', fill: 'none', stroke: '#C27A84', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, a);
+      el('circle', { cx: -7.800, cy: -34.500, r: 2.600, fill: '#FF9DAA', 'fill-opacity': 0.28 }, a);
+      el('circle', { cx: 7.800, cy: -34.500, r: 2.600, fill: '#FF9DAA', 'fill-opacity': 0.28 }, a);
+      var og = el('g', { 'class': 'ok', transform: 'translate(28 -68)' }, b);
       circ(og, 0, 0, 9, '#1FAF5A');
       el('path', { d: 'M-4 .5L-1.2 3.3L4.2 -2.6', fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, og);
     }
@@ -428,6 +471,7 @@
         draw: [function (g, f2, l2, z) { dDoc(g, f2, l2, z); chip(g, f2, l2, z + 9, 'vision'); }, function (g, f2, l2, z) { dCard(g, f2, l2, z); chip(g, f2, l2, z + 7, 'card'); }, function (g, f2, l2, z) { dStack(g, f2, l2, z); chip(g, f2, l2, z + 10, 'repeat'); }, function (g, f2, l2, z) { pin(g, f2, l2, z, RED, 'alert'); }][i] });
     });
     AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3); } }); });
+    spec(zMom, 'lib', -140, -240, { k: 'lib', c: BLUE, h: 46, hw: 24, draw: dLib, href: '#/moments', cap: 'Moment library ›' });
     HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
     spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 54, hw: 21, draw: dAvatar, cap: 'Customer' });
     spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 54, hw: 21, ghost: true, draw: function (g, f, l, z) { dAvatar(g, f, l, z, true); }, cap: 'Control group' });
@@ -444,10 +488,17 @@
       o.draw(lift, s.f, s.l, Z0);
       /* a name under (or, for the moments, beside) every object, shown where the slide needs it */
       var capEl = txt(gCaps, '', { 'class': 'cap' }), cx0, cy0, anc;
-      if (s.id === 'm0') { var tp0 = Q(s.f, s.l, SZ); cx0 = tp0[0]; cy0 = tp0[1] - 66; anc = 'middle'; }
+      if (s.id === 'lib') { var lp0 = Q(s.f, s.l, Z0 + o.h + 24); cx0 = lp0[0]; cy0 = lp0[1]; anc = 'middle'; }
+      else if (s.id === 'm0') { var tp0 = Q(s.f, s.l, SZ); cx0 = tp0[0]; cy0 = tp0[1] - 66; anc = 'middle'; }
       else if (o.k === 'mom') { var lp = Q(s.f - hw, s.l - hw, SZ); cx0 = lp[0] - 8; cy0 = lp[1] + 14; anc = 'end'; }
       else { var bp = Q(s.f, s.l, SZ); cx0 = bp[0]; cy0 = bp[1] + hw + 15; anc = 'middle'; }
       nodes[s.id] = { g: g, f: s.f, l: s.l, top: Z0 + o.h, hw: hw, capEl: capEl, cx: cx0, cy: cy0, anchor: anc, defCap: o.cap || DEFCAP[s.id] || '' };
+      if (o.href) {
+        g.style.cursor = 'pointer';
+        g.setAttribute('role', 'link'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', 'Open the moment library and the path');
+        g.addEventListener('click', function (e) { e.stopPropagation(); location.hash = o.href; });
+        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = o.href; } });
+      }
       if (o.click != null) {
         g.style.cursor = 'pointer';
         g.addEventListener('click', function () { if (cur === 'intro') choose(o.click); });
@@ -704,20 +755,11 @@
       var len = trail.getTotalLength();
       [glow, trail].forEach(function (p) { p.style.strokeDasharray = len; });
       glow.style.strokeDashoffset = len; trail.style.strokeDashoffset = len;
-      var dot = el('g', { 'class': 'pkt' }, gTop);
-      el('circle', { r: 13, fill: 'url(#dotg)' }, dot);
-      el('circle', { r: 9, style: 'fill:' + color, opacity: 0.22 }, dot);
-      el('circle', { r: 4.6, style: 'fill:' + color }, dot).setAttribute('stroke', '#fff');
-      var dur = Math.max(1200, L / ((o.speed || 200) * 0.42) * 1000);   /* unhurried: the eye should be able to follow the dot */
+      /* only the line moves: it draws itself, slowly. No dot travels along it, which tires the eye. */
+      var dur = Math.max(2400, L / ((o.speed || 200) * 0.24) * 1000);
       return tween(dur, function (p) {
-        var dd = L * p, acc = 0, j = 0;
-        while (j < segs.length - 1 && dd > acc + segs[j]) { acc += segs[j]; j++; }
-        var t = segs[j] === 0 ? 0 : (dd - acc) / segs[j];
-        var gf = a[j][0] + (a[j + 1][0] - a[j][0]) * t, gl = a[j][1] + (a[j + 1][1] - a[j][1]) * t;
-        var s = Q(gf, gl, 3.5);
-        dot.setAttribute('transform', 'translate(' + r1(s[0]) + ' ' + r1(s[1]) + ')');
         glow.style.strokeDashoffset = len * (1 - p); trail.style.strokeDashoffset = len * (1 - p);
-      }, inOut).then(function () { dot.classList.add('out'); setTimeout(function () { dot.remove(); }, 300); });
+      }, inOut);
     }
 
     /* ---------- HUD on the first slide (the HTML beside the picture) ---------- */
@@ -951,12 +993,12 @@
     /* the world, one slide at a time. show = in full view; faded = a hint of what comes later; everything else is taken away.
        routes = the grooves drawn for the slide; caps = which objects carry a name; cam = where the camera looks. */
     var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust'];
-    var FULL = ['found', 'tower', 'pad_m', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
+    var FULL = ['found', 'tower', 'pad_m', 'lib', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
     function capsOf(list, more) { var o = {}; list.forEach(function (k) { o[k] = true; }); for (var k in more) o[k] = more[k]; return o; }
     function look(f, l, z, s) { var p = Q(f, l, z || 0); return { x: p[0], y: p[1], s: s }; }
     var WHOLE = { x: CX, y: CY, s: 1 };
     var MODES = {
-      intro:    { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
+      intro:    { show: FULL, faded: [], caps: { lib: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
       problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Madhuri' },
                   routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: true, cam: look(-8, 310, 24, 1.45), run: iterProblem },
       picture:  { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 46, 30, 1.3), run: iterPicture },
@@ -968,7 +1010,7 @@
                   routes: [rM(3), rH(4), rE(4), rW(UF)], title: false, legend: false, cam: look(-60, 140, 20, 1.02), run: iterPeople },
       loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: { t: 'Control group', dx: 34, dy: 8 } },
                   routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: iterLoop },
-      year:     { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
+      year:     { show: FULL, faded: [], caps: { lib: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
       start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust'],
                   faded: ['m0', 'm2', 'm3', 'a0', 'a2', 'a3', 'c1', 'c2', 'c3', 'c4'],
                   caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Madhuri' },

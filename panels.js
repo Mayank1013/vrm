@@ -20,10 +20,10 @@
     ai:       { n: 'Customer\'s own AI',       r: 'Scoped, consented, audited. Not live today',     i: 'link' }
   };
 
-  /* tier: 1 = VSM (the pilot), 2 = VEM (date-driven outreach and call-log rules), 3 = VRM (behaviour, world, growth, inbound).
+  /* tier: 1 = VSM (the pilot: auto-debit off and welcome calling), 2 = VEM (date-driven outreach and call-log rules), 3 = VRM (behaviour, world, growth, inbound).
      n = the full name, s = a short name for chips. bot = a bot already does this today. st = stage index, or -1 for "any time". */
   var M = [
-    { id: 'welcome',  f: 'policy',   st: 0, n: 'Policy issued',                  s: 'Welcome',            ch: ['voice', 'wa'],        t: 2, bot: 1 },
+    { id: 'welcome',  f: 'policy',   st: 0, n: 'Welcome call after the policy is issued', s: 'Welcome calling', ch: ['voice', 'wa'],        t: 1, bot: 1 },
     { id: 'goal',     f: 'personal', st: 0, n: 'Goal stated at sale',            s: 'Goal at sale',       ch: [],                     t: 3 },
     { id: 'freelook', f: 'policy',   st: 1, n: 'Free-look closing',              s: 'Free-look closing',  ch: ['voice'],              t: 2 },
     { id: 'docs',     f: 'service',  st: 1, n: 'Document still pending',         s: 'Pending document',   ch: ['wa'],                 t: 2 },
@@ -39,7 +39,7 @@
     { id: 'grieve',   f: 'signal',   st: 3, n: 'Reads the grievance page',       s: 'Grievance page',     ch: ['voice', 'human'],     t: 3 },
     { id: 'due',      f: 'policy',   st: 4, n: 'Premium due, D-7 and D-3',       s: 'Premium due',        ch: ['wa', 'voice'],        t: 2, bot: 1 },
     { id: 'lapse',    f: 'policy',   st: 4, n: 'Grace period, then revival',     s: 'Grace and revival',  ch: ['voice', 'wa', 'sms'], t: 2, bot: 1 },
-    { id: 'surr',     f: 'signal',   st: 4, n: 'Checks surrender value on MyAccount', s: 'Surrender value check', ch: ['voice', 'wa'], t: 3, hero: 1 },
+    { id: 'surr',     f: 'signal',   st: 4, n: 'Checks surrender value on MyAccount', s: 'Surrender value', ch: ['voice', 'wa'], t: 3, hero: 1 },
     { id: 'paidup',   f: 'signal',   st: 4, n: 'Explores paid-up or stopping',   s: 'Thinks of stopping', ch: ['voice', 'human'],     t: 3 },
     { id: 'cyclone',  f: 'world',    st: 4, n: 'Cyclone in their region',          s: 'Cyclone',            ch: ['sms', 'wa'],          t: 3 },
     { id: 'bday',     f: 'personal', st: 5, n: 'Birthday, anniversary, 5 years', s: 'Birthday',           ch: ['wa', 'mail'],         t: 2 },

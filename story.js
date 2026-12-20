@@ -4,21 +4,26 @@
   'use strict';
   var $ = VRM.$, ic = VRM.ic, esc = VRM.esc;
 
+  /* each slide: a heading, then either bullets (ul) or a timeline (tl: label, text). No paragraphs. */
   var SL = [
-    { mode: 'intro', b: 6, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.', more: true },
-    { mode: 'signal', panel: 'signal', b: 1, f: 0, e: 'The moment', h: 'It starts with something Madhuri does.', p: 'She opens her surrender value page three times in five days. Nobody phones her, and today nobody would even know. VRM reads it as a worry about her policy, before it becomes a mis-selling complaint.' },
-    { mode: 'memory', panel: 'c360', b: 2, f: 1, e: 'The memory', h: 'First, one live picture of Madhuri.', p: 'Her MyAccount visit lands in Customer 360 beside her policy, payments and every past touch. Fresh within hours, so the next step starts from the whole picture.' },
-    { mode: 'brain', panel: 'brain', b: 3, f: 2, e: 'Inside the brain', h: 'Then four questions, asked in order, every time.', p: 'Can we call? Should we? How? Then what? The first is a hard rule owned by Compliance. The rest are scored, and every answer is written down.' },
-    { mode: 'after', panel: 'after', b: 4, f: 3, e: 'After the call', h: 'The result becomes the next move.', p: 'The call ends with a result and a promise. VRM turns it into a task for the senior service desk, with the context attached, so nobody asks Madhuri to repeat herself. Results also teach the next decision, and people can pause any moment.' },
-    { mode: 'inbound', panel: 'inbound', b: 5, f: 4, e: 'When customers ask', h: 'A customer can ask anything. VRM answers first.', p: 'Madhuri asks on WhatsApp when her next premium is due, or whether she can add cover for her daughter. She gets her answer first. Only after, and only with her consent, VRM may suggest something useful.' },
-    { mode: 'moments', panel: 'board', b: 6, f: 5, e: 'The moment library', h: 'She is one of thirty-four moments.', p: 'Each is a trigger and a playbook. Pick any one to see its stage and what it needs to go live. The quiet behaviour signals matter most.' },
-    { mode: 'path', panel: 'bento', b: 6, f: -1, e: 'The path', h: 'Moments go live in three stages.', p: 'VSM proves one. VEM adds the date-driven ones. VRM adds behaviour, and the moments the customer starts.' },
-    { mode: 'year', b: 6, f: -1, e: 'The whole picture', h: 'One brain behind every conversation.', p: 'Signals come in, the brain decides, the right channel or person acts, and the result teaches the next decision. Everything we zoomed into, working as one.', cta: true }
+    { mode: 'intro', b: 5, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.',
+      ul: ['Decides whom to reach, and how', 'Knows the whole customer', 'Hands off to the right bot or person'] },
+    { mode: 'signal', panel: 'signal', b: 1, f: 0, e: 'The moment', h: 'It starts with something Madhuri does.',
+      tl: [['Day 1', 'Opens her surrender value page'], ['Day 3', 'Opens it again'], ['Day 5', 'A third time. VRM reads a worry about her policy'], ['Next', 'A trained advisor calls. Listen first, no selling']] },
+    { mode: 'memory', panel: 'c360', b: 2, f: 1, e: 'The memory', h: 'First, one live picture of Madhuri.',
+      ul: ['Her MyAccount visit lands in Customer 360', 'Beside her policy, payments and every past touch', 'Fresh within hours'] },
+    { mode: 'brain', panel: 'brain', b: 3, f: 2, e: 'Inside the brain', h: 'Then four questions, asked in order.',
+      tl: [['Can we?', 'A hard rule, owned by Compliance'], ['Should we?', 'Scored against her history'], ['How?', 'Voice, WhatsApp or a person'], ['Then what?', 'The playbook sets the words']] },
+    { mode: 'after', panel: 'after', b: 4, f: 3, e: 'After the call', h: 'The result becomes the next move.',
+      tl: [['Result', 'The call ends with a result and a promise'], ['Task', 'The senior service desk gets it, with context'], ['Learn', 'Results teach the next decision'], ['Control', 'People can pause any moment']] },
+    { mode: 'inbound', panel: 'inbound', b: 5, f: 4, e: 'When customers ask', h: 'A customer can ask anything. VRM answers first.',
+      ul: ['Madhuri asks on WhatsApp: when is my next premium due?', 'She gets her answer first', 'Only then, with her consent, a useful suggestion'] },
+    { mode: 'year', b: 5, f: -1, e: 'The whole picture', h: 'One brain behind every conversation.',
+      ul: ['Signals come in', 'The brain decides', 'The right channel or person acts', 'The result teaches the next decision'], cta: true }
   ];
   var N = SL.length;
   /* the pieces the picture is built from, in the order the chapters add them */
-  var LAYERS = ['The moment', 'Customer 360', 'The brain', 'After the call', 'When customers ask', 'Moment library'];
-  var BROWSE = [['#/flows', 'How it works'], ['#/features', 'Features'], ['#/impact', 'Impact'], ['#/roadmap', 'Roadmap']];
+  var LAYERS = ['The moment', 'Customer 360', 'The brain', 'After the call', 'When customers ask'];
 
   VRM.pages.vision = {
     nav: 'Vision', icon: 'story', title: 'Vision', noHead: true,
@@ -48,7 +53,6 @@
               '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="-410 -224 900 534" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric picture. A customer moment enters the VRM tower, which decides whom to reach, how and about what. A sub-agent takes the moment, one or more channels reach the customer, and the outcome is saved to Customer 360.</desc></svg>' +
             '</div>' +
             '<ol class="layers" id="layers" aria-label="What the picture is built from">' + LAYERS.map(function (n, k) { return '<li data-k="' + k + '" title="' + n + '"><i></i>' + n + '</li>'; }).join('') + '</ol>' +
-            '<div class="browse" id="sbrowse"></div>' +
             '<div class="vpanel" id="vpanel" aria-live="polite"></div>' +
           '</div>' +
           '<div class="sty-nav">' +
@@ -71,13 +75,12 @@
       }
       function userPlay(v) { playing = v; setPlay(); VRM.iso.pause(!v); }
       var swapT = 0, modeT = 0, shown = -1, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function browse(skipFlows) {
-        return '<span>Browse</span><button type="button" class="lnk" data-open="board">' + ic('features', 13) + 'Moment library</button>' +
-          BROWSE.filter(function (l) { return !(skipFlows && l[0] === '#/flows'); }).map(function (l) { return '<a class="lnk" href="' + l[0] + '">' + l[1] + '</a>'; }).join('');
-      }
       function copyHtml(c) {
-        return '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
-          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a></div>' : '');
+        var body = '';
+        if (c.tl) body = '<ol class="sty-tl" style="--lw:' + Math.round(Math.max.apply(null, c.tl.map(function (r) { return r[0].length; })) * 7.6 + 6) + 'px">' + c.tl.map(function (r) { return '<li><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></li>'; }).join('') + '</ol>';
+        else if (c.ul) body = '<ul class="sty-ul">' + c.ul.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+        return '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2>' + body +
+          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/moments">See the 34 moments and the path ' + ic('next', 16) + '</a></div>' : '');
       }
       /* the old text slides out, the new text slides in; the picture on the right keeps going the whole time */
       function swapCopy(c, dir) {
@@ -91,7 +94,7 @@
       }
       /* The picture on the right is one canvas. A slide either looks at part of the world (the camera moves), or zooms right into it:
          the world scales up and fades, and the inside view scales up out of the same spot. Leaving does it in reverse. Slides never advance on their own. */
-      var art = $('#stage', el), browseEl = $('#sbrowse', el), host = $('#vpanel', el), isoWrap = $('#isoWrap', el), navEl = $('.sty-nav', el), panelT = 0, fitT = [];
+      var art = $('#stage', el), host = $('#vpanel', el), isoWrap = $('#isoWrap', el), navEl = $('.sty-nav', el), panelT = 0, fitT = [];
       var base = { paused: function () { return !playing; }, hold: function () {}, calm: function () { return !!(VRM.motion && VRM.motion.calm()); } };
       var phone = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
       var rowMax = function () { return root.clientHeight - navEl.offsetHeight - 6; };
@@ -185,8 +188,6 @@
         var c = SL[i];
         if (zoomed) zoomOut(); else if (phone.matches && art.classList.contains('has-panel')) { art.classList.remove('has-panel'); VRM.panels.close(host); zoomed = false; }
         root.classList.toggle('is-intro', i === 0);
-        art.classList.toggle('has-browse', !!(c.more || c.cta));
-        browseEl.innerHTML = (c.more || c.cta) ? browse(!!c.cta) : '';
         swapCopy(c, i >= from ? 1 : -1);
         Array.prototype.forEach.call(layers.children, function (li, k) { li.classList.toggle('built', k < c.b); li.classList.toggle('now', k === c.f); });
         playing = true; setPlay();
@@ -228,9 +229,7 @@
         else if (e.key === ' ' && t !== 'BUTTON' && t !== 'A') { userPlay(!playing); e.preventDefault(); }
       }
       art.addEventListener('click', function (e) {
-        var o = e.target.closest('[data-open]');
-        if (o) { if (!phone.matches) zoomIn(o.getAttribute('data-open')); return; }
-        if (e.target.closest('a')) return;
+        if (e.target.closest('a') || e.target.closest('.lib')) return;
         if (!zoomed && canZoom() && !phone.matches) zoomIn();
       });
       document.addEventListener('keydown', key);
