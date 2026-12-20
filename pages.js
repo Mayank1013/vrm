@@ -56,7 +56,7 @@
       ['Outcome codes', 'A short agreed list of call results, written back every time', 1],
       ['Next-owner routing', 'Business team, servicing, senior desk or leaders, by outcome', 1],
       ['Mandate re-registration', 'eNACH or UPI AutoPay link, tracked to completion', 1],
-      ['Context packet', 'Who she is, what she said, what is done, what not to repeat', 2],
+      ['Context packet', 'Who they are, what they said, what is done, what not to repeat', 2],
       ['Service-request creation', 'Opens the request with details pre-filled', 2],
       ['Payment link', 'Secure link in chat, reconciled on payment', 2],
       ['Contact-detail update', 'New phone or email, verified, saved everywhere', 2],
@@ -250,7 +250,7 @@
         { k: 'p2', code: 'VEM', tag: 'Scale', when: 'Next two quarters', t: 'Engage across more moments',
           s: 'The date-driven moments join: welcome, premium due, birthday, maturity. Today\'s bots become sub-agents. One shared contact policy.', g: 'Fewer contacts per customer while saves hold' },
         { k: 'p3', code: 'VRM', tag: 'Orchestrate', when: 'Year two', t: 'One relationship across the lifecycle',
-          s: 'All 29 moments, including the ones she starts. A learning decision engine, with people on the dial.', g: 'Cost per retained policy, and complaint rate' }
+          s: 'All 34 moments, including the ones the customer starts. A learning decision engine, with people on the dial.', g: 'Cost per retained policy, and complaint rate' }
       ];
       var blocks = [
         ['Event bus and signals', 'bolt', [1, 2, 3]],

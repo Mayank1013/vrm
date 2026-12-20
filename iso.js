@@ -388,7 +388,7 @@
       var ig = el('g', { transform: 'translate(0 -32)' }, p);
       icon(ig, glyph, 0.62);
     }
-    /* the customer: a simple person avatar (shoulders and head). The shirt takes the colour of the last channel that reached her. */
+    /* the customer: a simple person avatar (shoulders and head). The shirt takes the colour of the last channel that reached him. */
     var avH = el('radialGradient', { id: 'avH', cx: 0.36, cy: 0.3, r: 0.85 }, defs);
     [[0, '#FFFFFF'], [0.6, '#F1F5FB'], [1, '#D3DEEF']].forEach(function (st) { el('stop', { offset: st[0], 'stop-color': st[1] }, avH); });
     lg('avS', 0, 0, 0, 1, [[0, '#FFFFFF', 0.30], [1, '#0A2A5E', 0.18]]);
@@ -443,7 +443,7 @@
     /* channel key (top right, fixed to the frame, not to the camera) */
     (function () {
       var x0 = 300, y0 = -176;
-      el('rect', { 'class': 'keybg', x: x0 - 16, y: y0 - 34, width: 118, height: 124, rx: 14 }, gHud);
+      el('rect', { 'class': 'keybg', x: x0 - 16, y: y0 - 34, width: 118, height: 136, rx: 14 }, gHud);
       txt(gHud, 'CHANNELS', { x: x0, y: y0 - 14, 'class': 'gt-h' });
       CHK.forEach(function (k, i) {
         var y = y0 + 6 + i * 19;
@@ -836,7 +836,7 @@
     }
     var topOf = function (id) { var n = nodes[id], p = Q(n.f, n.l, n.top); return [p[0], p[1] - 6]; };
 
-    /* 1. the problem: four teams, each messaging Asha on its own */
+    /* 1. the problem: four teams, each messaging Umesh on its own */
     async function iterProblem(tok) {
       var alive = function () { return tok === runTok; };
       for (var k = 0; k < 4; k++) { nodes['c' + k].g.classList.add('on'); ping(nodes['c' + k].f, nodes['c' + k].l, CHC[k]); await W(240); if (!alive()) return; }
@@ -852,7 +852,7 @@
       await W(3000);
     }
 
-    /* 2. the picture: what VRM knows about Asha, tile by tile */
+    /* 2. the picture: what VRM knows about Umesh, tile by tile */
     async function iterPicture(tok) {
       var alive = function () { return tok === runTok; };
       await W(900); if (!alive()) return;
@@ -871,7 +871,7 @@
     }
 
     /* 3. the decision: a moment comes in, three questions are answered */
-    var DEC = ['Asha, consented', 'Voice call', 'Auto-debit playbook'];
+    var DEC = ['Umesh, consented', 'Voice call', 'Auto-debit playbook'];
     async function iterDecision(tok) {
       var alive = function () { return tok === runTok; };
       await W(700); if (!alive()) return;
@@ -916,7 +916,7 @@
       await W(600);
     }
 
-    /* 6. the loop: Asha was contacted, a twin was not; the difference is written back */
+    /* 6. the loop: Umesh was contacted, a twin was not; the difference is written back */
     async function iterLoop(tok) {
       var alive = function () { return tok === runTok; };
       await W(800); if (!alive()) return;
@@ -943,21 +943,21 @@
     var WHOLE = { x: CX, y: CY, s: 1 };
     var MODES = {
       intro:    { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
-      problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Asha' },
+      problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Umesh' },
                   routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: true, cam: look(-8, 310, 24, 1.45), run: iterProblem },
       picture:  { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 46, 30, 1.3), run: iterPicture },
       decision: { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1'], faded: [], caps: { m1: 'Auto-debit switched off', a1: 'Auto-debit agent' },
                   routes: [rM(1), rA(1)], title: false, legend: false, cam: look(-105, 55, 30, 1.15), run: iterDecision },
       agents:   { show: ['found', 'tower', 'pad_a', 'a0', 'a1', 'a2', 'a3'], faded: [], caps: { a0: 'Welcome', a1: 'Auto-debit', a2: 'Birthday', a3: 'Voice bot' },
                   routes: [rA(0), rA(1), rA(2), rA(3)], title: false, legend: false, cam: look(14, 95, 30, 1.3), run: iterAgents },
-      people:   { show: ['found', 'tower', 'pad_m', 'm3', 'pad_h', 'c4', 'pad_u', 'cust'], faded: [], caps: { m3: 'Severe complaint', c4: 'Human desk', cust: 'Asha' },
+      people:   { show: ['found', 'tower', 'pad_m', 'm3', 'pad_h', 'c4', 'pad_u', 'cust'], faded: [], caps: { m3: 'Severe complaint', c4: 'Human desk', cust: 'Umesh' },
                   routes: [rM(3), rH(4), rE(4), rW(UF)], title: false, legend: false, cam: look(-60, 140, 20, 1.02), run: iterPeople },
       loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: { t: 'Control group', dx: 34, dy: 8 } },
                   routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: iterLoop },
       year:     { show: FULL, faded: [], caps: {}, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
       start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust'],
                   faded: ['deco', 'm0', 'm2', 'm3', 'a0', 'a2', 'a3', 'c1', 'c2', 'c3', 'c4'],
-                  caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Asha' },
+                  caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Umesh' },
                   routes: [rM(1), rA(1), rC(1, 0), rE(0), rW(UF)], title: true, legend: true, cam: WHOLE, run: iterStart }
     };
     /* the inside views (see panels-*.js) sit over a quiet copy of the world, zoomed to the part they open up. Nothing runs behind them. */

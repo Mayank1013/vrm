@@ -11,47 +11,52 @@
   /* families: the kind of moment and the rule it plays by. Shape (icon) tells them apart; colour is kept for channels. */
   var FAMS = {
     policy:   { n: 'Policy moments',   r: 'Timely, never repetitive',                       i: 'doc' },
+    service:  { n: 'Service moments',  r: 'Never make anyone repeat themselves',                  i: 'tick' },
+    signal:   { n: 'Behaviour signals', r: 'What he does tells us what he needs. A hypothesis, never a conclusion', i: 'vision' },
     personal: { n: 'Personal moments', r: 'Recognise the person, no cross-selling',         i: 'person' },
-    service:  { n: 'Service moments',  r: 'Never make her repeat herself',                  i: 'tick' },
-    signal:   { n: 'Signals',          r: 'Hypotheses, not conclusions',                    i: 'bolt' },
-    world:    { n: 'World moments',    r: 'Act only when it truly affects her',             i: 'bell' },
-    ask:      { n: 'She asks',         r: 'Answer first, always',                           i: 'chat' },
+    world:    { n: 'World moments',    r: 'Act only when it truly affects them',             i: 'bell' },
+    ask:      { n: 'Customer asks',         r: 'Answer first, always',                           i: 'chat' },
     grow:     { n: 'Growth',           r: 'Earned and consented, never cold',               i: 'gift' },
-    ai:       { n: 'Her own AI',       r: 'Scoped, consented, audited. Not live today',     i: 'link' }
+    ai:       { n: 'Customer\'s own AI',       r: 'Scoped, consented, audited. Not live today',     i: 'link' }
   };
 
-  /* tier: 1 = VSM (the pilot), 2 = VEM (date-driven outreach), 3 = VRM (everything else).
-     bot = a bot already does this today, on its own. st = stage index, or -1 for "any time". */
+  /* tier: 1 = VSM (the pilot), 2 = VEM (date-driven outreach and call-log rules), 3 = VRM (behaviour, world, growth, inbound).
+     n = the full name, s = a short name for chips. bot = a bot already does this today. st = stage index, or -1 for "any time". */
   var M = [
-    { id: 'welcome',  f: 'policy',   st: 0, n: 'Policy issued',               ch: ['voice', 'wa'],     t: 2, bot: 1 },
-    { id: 'goal',     f: 'personal', st: 0, n: 'Goal stated at sale',         ch: [],                  t: 3 },
-    { id: 'freelook', f: 'policy',   st: 1, n: 'Free-look closing',           ch: ['voice'],           t: 2 },
-    { id: 'docs',     f: 'service',  st: 1, n: 'Document still pending',      ch: ['wa'],              t: 2 },
-    { id: 'pdf',      f: 'signal',   st: 1, n: 'Opens the policy PDF often',  ch: ['wa'],              t: 3 },
-    { id: 'first',    f: 'policy',   st: 2, n: 'First premium due',           ch: ['wa'],              t: 2 },
-    { id: 'detag',    f: 'policy',   st: 2, n: 'Auto-debit switched off',     ch: ['voice', 'wa'],     t: 1, bot: 1, pilot: 1 },
-    { id: 'adfail',   f: 'world',    st: 2, n: 'Auto-debit fails at the bank', ch: ['wa', 'sms'],      t: 2 },
-    { id: 'status',   f: 'signal',   st: 3, n: 'Repeated status checks',      ch: ['wa', 'human'],     t: 3 },
-    { id: 'tat',      f: 'service',  st: 3, n: 'Request past its TAT',        ch: ['wa', 'mail'],      t: 2 },
-    { id: 'due',      f: 'policy',   st: 4, n: 'Premium due, D-7 and D-3',    ch: ['wa', 'voice'],     t: 2, bot: 1 },
-    { id: 'lapse',    f: 'policy',   st: 4, n: 'Grace period, then revival',  ch: ['voice', 'wa', 'sms'], t: 2, bot: 1 },
-    { id: 'surr',     f: 'signal',   st: 4, n: 'Surrender calculator visits', ch: ['wa'],              t: 3 },
-    { id: 'cyclone',  f: 'world',    st: 4, n: 'Cyclone in her region',       ch: ['sms', 'wa'],       t: 3 },
-    { id: 'bday',     f: 'personal', st: 5, n: 'Birthday, anniversary, 5 years', ch: ['wa', 'mail'],   t: 2 },
-    { id: 'tax',      f: 'world',    st: 5, n: 'Tax rule change',             ch: ['mail'],            t: 3 },
-    { id: 'need',     f: 'grow',     st: 5, n: 'Cover gap after a life event', ch: ['wa', 'human'],    t: 3 },
-    { id: 'advisor',  f: 'grow',     st: 5, n: 'Invite to become an advisor', ch: ['wa', 'human'],     t: 3 },
-    { id: 'claim',    f: 'policy',   st: 6, n: 'Claim intimated',             ch: ['voice', 'wa'],     t: 3 },
-    { id: 'stuck',    f: 'service',  st: 6, n: 'Claim stuck in review',       ch: ['voice', 'human'],  t: 3 },
-    { id: 'bereave',  f: 'personal', st: 6, n: 'Bereavement disclosed',       ch: ['human'],           t: 3 },
-    { id: 'mat',      f: 'policy',   st: 7, n: '90, 60, 30 days to maturity', ch: ['mail', 'voice'],   t: 2 },
-    { id: 'retire',   f: 'personal', st: 7, n: 'Retirement approaching',      ch: ['voice'],           t: 3 },
-    { id: 'askpol',   f: 'ask',      st: -1, n: 'Asks about her policy',      ch: ['voice', 'wa'],     t: 3 },
-    { id: 'askprod',  f: 'ask',      st: -1, n: 'Asks about a product',       ch: ['voice', 'wa'],     t: 3 },
-    { id: 'stop',     f: 'ask',      st: -1, n: 'Wants to stop or pay less',  ch: ['voice', 'human'],  t: 3 },
-    { id: 'aistat',   f: 'ai',       st: -1, n: 'Policy status',              ch: [],                  t: 3, fut: 1 },
-    { id: 'aiprem',   f: 'ai',       st: -1, n: 'Premium due date',           ch: [],                  t: 3, fut: 1 },
-    { id: 'aiclaim',  f: 'ai',       st: -1, n: 'Claim status',               ch: [],                  t: 3, fut: 1 }
+    { id: 'welcome',  f: 'policy',   st: 0, n: 'Policy issued',                  s: 'Welcome',            ch: ['voice', 'wa'],        t: 2, bot: 1 },
+    { id: 'goal',     f: 'personal', st: 0, n: 'Goal stated at sale',            s: 'Goal at sale',       ch: [],                     t: 3 },
+    { id: 'freelook', f: 'policy',   st: 1, n: 'Free-look closing',              s: 'Free-look closing',  ch: ['voice'],              t: 2 },
+    { id: 'docs',     f: 'service',  st: 1, n: 'Document still pending',         s: 'Pending document',   ch: ['wa'],                 t: 2 },
+    { id: 'pdf',      f: 'signal',   st: 1, n: 'Opens the policy PDF often',     s: 'Rereads the PDF',    ch: ['wa'],                 t: 3 },
+    { id: 'flpage',   f: 'signal',   st: 1, n: 'Reads the free-look page',       s: 'Free-look page',     ch: ['voice', 'wa'],        t: 3 },
+    { id: 'first',    f: 'policy',   st: 2, n: 'First premium due',              s: 'First premium',      ch: ['wa'],                 t: 2 },
+    { id: 'detag',    f: 'policy',   st: 2, n: 'Auto-debit switched off',        s: 'Auto-debit off',     ch: ['voice', 'wa'],        t: 1, bot: 1, pilot: 1 },
+    { id: 'adfail',   f: 'world',    st: 2, n: 'Auto-debit fails at the bank',   s: 'Debit fails',        ch: ['wa', 'sms'],          t: 2 },
+    { id: 'login',    f: 'signal',   st: 2, n: 'Keeps failing to log in',        s: 'Login trouble',      ch: ['wa', 'voice'],        t: 3 },
+    { id: 'status',   f: 'signal',   st: 3, n: 'Repeated status checks',         s: 'Status checks',      ch: ['wa', 'human'],        t: 3 },
+    { id: 'tat',      f: 'service',  st: 3, n: 'Request past its TAT',           s: 'Past TAT',           ch: ['wa', 'mail'],         t: 2 },
+    { id: 'repeat',   f: 'service',  st: 3, n: 'Calls twice on the same issue',  s: 'Repeat caller',      ch: ['voice', 'human'],     t: 2 },
+    { id: 'grieve',   f: 'signal',   st: 3, n: 'Reads the grievance page',       s: 'Grievance page',     ch: ['voice', 'human'],     t: 3 },
+    { id: 'due',      f: 'policy',   st: 4, n: 'Premium due, D-7 and D-3',       s: 'Premium due',        ch: ['wa', 'voice'],        t: 2, bot: 1 },
+    { id: 'lapse',    f: 'policy',   st: 4, n: 'Grace period, then revival',     s: 'Grace and revival',  ch: ['voice', 'wa', 'sms'], t: 2, bot: 1 },
+    { id: 'surr',     f: 'signal',   st: 4, n: 'Checks surrender value on MyAccount', s: 'Surrender value check', ch: ['voice', 'wa'], t: 3, hero: 1 },
+    { id: 'paidup',   f: 'signal',   st: 4, n: 'Explores paid-up or stopping',   s: 'Thinks of stopping', ch: ['voice', 'human'],     t: 3 },
+    { id: 'cyclone',  f: 'world',    st: 4, n: 'Cyclone in their region',          s: 'Cyclone',            ch: ['sms', 'wa'],          t: 3 },
+    { id: 'bday',     f: 'personal', st: 5, n: 'Birthday, anniversary, 5 years', s: 'Birthday',           ch: ['wa', 'mail'],         t: 2 },
+    { id: 'tax',      f: 'world',    st: 5, n: 'Tax rule change',                s: 'Tax change',         ch: ['mail'],               t: 3 },
+    { id: 'fund',     f: 'signal',   st: 5, n: 'Checks fund value after a market fall', s: 'Fund value worry', ch: ['wa', 'voice'],    t: 3 },
+    { id: 'need',     f: 'grow',     st: 5, n: 'Cover gap after a life event',   s: 'Cover gap',          ch: ['wa', 'human'],        t: 3 },
+    { id: 'advisor',  f: 'grow',     st: 5, n: 'Invite to become an advisor',    s: 'Advisor invite',     ch: ['wa', 'human'],        t: 3 },
+    { id: 'claim',    f: 'policy',   st: 6, n: 'Claim intimated',                s: 'Claim intimated',    ch: ['voice', 'wa'],        t: 3 },
+    { id: 'stuck',    f: 'service',  st: 6, n: 'Claim stuck in review',          s: 'Claim stuck',        ch: ['voice', 'human'],     t: 3 },
+    { id: 'mat',      f: 'policy',   st: 7, n: '90, 60, 30 days to maturity',    s: 'Maturity countdown', ch: ['mail', 'voice'],      t: 2 },
+    { id: 'retire',   f: 'personal', st: 7, n: 'Retirement approaching',         s: 'Retirement near',    ch: ['voice'],              t: 3 },
+    { id: 'askpol',   f: 'ask',      st: -1, n: 'Asks about their policy',         s: 'Asks: policy',       ch: ['voice', 'wa'],        t: 3 },
+    { id: 'askprod',  f: 'ask',      st: -1, n: 'Asks about a product',          s: 'Asks: product',      ch: ['voice', 'wa'],        t: 3 },
+    { id: 'stop',     f: 'ask',      st: -1, n: 'Wants to stop or pay less',     s: 'Asks: stop or pay less', ch: ['voice', 'human'], t: 3 },
+    { id: 'aistat',   f: 'ai',       st: -1, n: 'Policy status',                 s: 'Policy status',      ch: [],                     t: 3, fut: 1 },
+    { id: 'aiprem',   f: 'ai',       st: -1, n: 'Premium due date',              s: 'Premium date',       ch: [],                     t: 3, fut: 1 },
+    { id: 'aiclaim',  f: 'ai',       st: -1, n: 'Claim status',                  s: 'Claim status',       ch: [],                     t: 3, fut: 1 }
   ];
   VRM.STAGES = STAGES; VRM.FAMS = FAMS; VRM.MOMENTS = M;
   VRM.TIERS = { 1: { code: 'VSM', c: '#0A2F6E' }, 2: { code: 'VEM', c: '#2E7BEA' }, 3: { code: 'VRM', c: '#8FB8F3' } };
@@ -86,7 +91,7 @@
      It runs on a 50 ms clock that stops while the story is paused or the tab is hidden, and moves to the next scenario by itself. */
   VRM.player = function (ctx, count, build, opt) {
     opt = opt || {};
-    var once = opt.once != null ? opt.once : count === 1;
+    var once = opt.once != null ? opt.once : count === 1, rest = !!opt.rest;
     var k = 0, t = 0, evs = [], idx = 0, dur = 0, hold = opt.hold == null ? 1400 : opt.hold, step = 50, iv = 0, fresh = true;
     function load(n) {
       k = ((n % count) + count) % count; t = 0; idx = 0; evs = []; fresh = true;
@@ -98,7 +103,7 @@
     function tick() {
       if (ctx.paused() || document.hidden) return;
       t += step; run();
-      if (t >= dur + hold) { if (once && k === count - 1) return; load(k + 1); }
+      if (t >= dur + hold) { if (rest || (once && k === count - 1)) return; load(k + 1); }
     }
     load(opt.start || 0);
     iv = setInterval(tick, step);

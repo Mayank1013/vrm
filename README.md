@@ -4,17 +4,17 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 
 ## Pages
 Left navigation, no page scroll on desktop:
-1. **Vision**: one page, eleven slides. Text on the left, one live white-clay 3D isometric world on the right. Slide 1 shows the whole vision and the problem (four teams message Asha in one hour). From slide 3 the camera zooms into one part of the world and an inside view opens over it, each with its own animation and interaction:
-   - **The memory**: one live Customer 360 profile for Asha, split into Fact, Said and Inferred, with her timeline.
-   - **The moments**: all 29 moments across eight life stages, with a family filter and the channel for each.
-   - **Four moments up close**: auto-debit switched off (a pilot call), premium due, a surrender-calculator signal, and a bereavement that goes to a person. Click a tab to hold on one.
-   - **Inside the brain**: four gates in order (can we, should we, how, then what) with a token passing through, including one case held at gate one and one that ends at a human.
-   - **After the call**: the call result and disposition become a task for the next owner with a context packet, ready for an agent to pick up later.
-   - **When she asks**: an inbound WhatsApp chat where she can ask anything, with a product offer and an advisor invite, each only with consent.
-   - **It learns, people hold the dial**: a moment by customer type by channel policy cube, the learning loop, autonomy dials and kill switches (click them).
-   - **The path**: VSM, VEM and VRM by how many of the 29 moments are live, with what must be true first and five shared foundations.
-   - **The decision**: one pilot to approve.
-   Prev, Pause and Next are identical round buttons. Interacting inside a view holds the slide. `#/story` still works and lands here.
+1. **Vision**: one page, ten slides, moved by hand (Prev, Next, arrow keys). Text on the left, one white-clay 3D isometric world on the right. Slide 1 shows the whole vision; each later slide zooms into one part of it, Prezi-style: the world scales up and fades, the inside view scales up out of the same spot, and leaving zooms back out. The running example is a made-up customer, Umesh Shetty. Change the name in the files if you prefer another.
+   - **The problem**: four teams message Umesh in one hour.
+   - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred, with a timeline. He checks his surrender value three times in five days on the policy portal; VRM updates the profile and decides on a friendly call.
+   - **The moments**: all 34 moments across eight life stages, with a family filter. Behaviour signals (what a customer does on MyAccount or the app) are highlighted.
+   - **Inside the brain**: four gates in order (can we, should we, how, then what), with three scenarios: the surrender-value signal, the auto-debit pilot, and an offer held because a complaint is open.
+   - **After the call**: one example, start to finish. The result becomes a task for the senior service desk with a context packet, ready for an agent later.
+   - **When a customer asks**: three inbound WhatsApp asks side by side, each with what VRM reads, checks and does.
+   - **It learns**: the learning loop, and autonomy dials (Suggest, Approve, Auto) with a pause for every moment. Complaint cases are locked to people.
+   - **The path**: VSM, VEM and VRM as three rows, each with what must be true first and the moments that go live, plus five shared foundations.
+   - **The whole picture**: the full world, running a few lifecycle scenarios, with links to How it works and the Roadmap.
+   The pictures inside the views (people, the portal screen, small spot drawings) are drawn in `art.js`. Icons are from Lucide (ISC licence).
 2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
 3. **Features**: the complete feature list (74 capabilities, tagged by phase), searchable.
 4. **Impact**: a guesstimate model with sliders. Every input is an assumption.
@@ -23,7 +23,7 @@ Left navigation, no page scroll on desktop:
 Clean light theme with HDFC Life navy and blue. One fixed colour per channel (voice, WhatsApp, SMS, email, push, human, alert) is used on every page.
 
 ## Files
-`index.html`, `styles.css`, `data.js`, `iso.js`, `flows.js`, `panels.js` (moments data and the inside-view engine), `panels-a.js`, `panels-b.js`, `panels-c.js` (the inside views), `story.js`, `pages.js`, `app.js`.
+`index.html`, `styles.css`, `data.js`, `art.js`, `iso.js`, `flows.js`, `panels.js` (moments data and the inside-view engine), `panels-a.js`, `panels-b.js`, `panels-c.js` (the inside views), `story.js`, `pages.js`, `app.js`.
 
 ## Logo
 Put the official HDFC Life logo at `assets/hdfc-life-logo.png` (a PNG with a transparent background works best, roughly 400 px wide). Until then the page shows a plain text wordmark.
@@ -41,4 +41,4 @@ This is an internal concept draft that uses an HDFC Life name and illustrative f
 - Rules shown (consent, do-not-disturb, quiet hours, approved templates) are generic real-world constraints, not claims about HDFC Life's actual systems.
 
 ## Accessibility
-Keyboard navigable. If the system asks for reduced motion, the Vision page stays alive in a calm form (fades and drawing routes, no zoom or bobbing) and a small button switches full motion on. Vision: Left and Right arrow keys and the Space bar move between slides. On a phone the diagram pans to each chapter by itself and can be swiped, and the inside views stack in one column.
+Keyboard navigable. If the system asks for reduced motion, the Vision page stays alive in a calm form (fades and drawing routes, no zoom or bobbing) and a small button switches full motion on. Vision: Left and Right arrow keys move between slides, and Space pauses the animation inside a slide. On a phone the diagram pans to each chapter by itself and can be swiped, and the inside views stack in one column.
