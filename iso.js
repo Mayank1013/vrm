@@ -50,6 +50,7 @@
     /* ---------- layout (f runs up-right into the tower, l runs down-right out of it) ---------- */
     var MF = -255, ML = [-84, -28, 28, 84];               /* moments */
     var AL = 150, AF = [-78, -26, 26, 78];                /* sub-agents */
+    var CAF = -130, CRMF = -214;                          /* the CRM agent, and the CRM it works in */
     var HL = 262, HF = [-88, -44, 0, 44, 88];             /* channels */
     var UL = 360, UF = -40, XF = 48;                      /* customer, control-group twin */
     var B1 = -162, B2 = 106, B3 = 206, B4 = 316, RF = -118;
@@ -200,7 +201,7 @@
       return g;
     }
     var padM = slab('m', zMom, MF - 31, MF + 31, -110, 110);
-    var padA = slab('a', zAgt, -110, 110, AL - 31, AL + 31);
+    var padA = slab('a', zAgt, -156, 110, AL - 31, AL + 31);
     var padH = slab('h', zChn, -112, 112, HL - 31, HL + 31);
     var padU = slab('u', zCus, UF - 40, UF + 36, UL - 36, UL + 36);
     var padX = slab('x', zCus, XF - 36, XF + 40, UL - 36, UL + 36);
@@ -314,6 +315,9 @@
     pipe('ag', [[AF[0], B2], [AF[3], B2]]);
     AF.forEach(function (f) { pipe('ag', [[f, B2], [f, AL - 24]]); });
     AF.forEach(function (f) { pipe('out', [[f, AL + 24], [f, B3]]); });
+    pipe('ag', [[CAF, B2], [AF[0], B2]]);
+    pipe('ag', [[CAF, B2], [CAF, AL - 24]]);
+    pipe('out', [[CAF - 24, AL], [CRMF + 26, AL]]);
     pipe('out', [[HF[0], B3], [HF[3], B3]]);
     HF.slice(0, 4).forEach(function (f) { pipe('out', [[f, B3], [f, HL - 24]]); });
     HF.slice(0, 4).forEach(function (f) { pipe('ch', [[f, HL + 24], [f, B4]]); });
@@ -402,6 +406,11 @@
       });
       chip(g, f, l, z + 36, 'features', false, 13);
     }
+    /* the CRM: the customer-record system the CRM agent works in. Three stacked discs, like a record store. */
+    function dCrm(g, f, l, z) {
+      [0, 1, 2].forEach(function (i) { cyl(g, f, l, 15, z + i * 13, z + i * 13 + 10, 'clay'); });
+      chip(g, f, l, z + 46, 'db', false, 13);
+    }
     function dBot(g, f, l, z, ghost) {
       var kind = ghost ? 'ghostbox' : 'clay';
       box(g, f - 7, f + 7, l - 7, l + 7, z, z + 3, kind);
@@ -471,11 +480,14 @@
         draw: [function (g, f2, l2, z) { dDoc(g, f2, l2, z); chip(g, f2, l2, z + 9, 'vision'); }, function (g, f2, l2, z) { dCard(g, f2, l2, z); chip(g, f2, l2, z + 7, 'card'); }, function (g, f2, l2, z) { dStack(g, f2, l2, z); chip(g, f2, l2, z + 10, 'repeat'); }, function (g, f2, l2, z) { pin(g, f2, l2, z, RED, 'alert'); }][i] });
     });
     AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3); } }); });
+    /* VRM starts the CRM agent, and the CRM agent makes the change in the CRM itself */
+    spec(zAgt, 'a4', CAF, AL, { k: 'agt', c: BLUE, h: 36, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, false); } });
+    spec(zAgt, 'crm', CRMF, AL, { k: 'crm', c: BLUE, h: 58, hw: 21, draw: dCrm, cap: 'CRM' });
     spec(zMom, 'lib', -140, -240, { k: 'lib', c: BLUE, h: 46, hw: 24, draw: dLib, href: '#/moments', cap: 'Moment library ›' });
     HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
     spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 54, hw: 21, draw: dAvatar, cap: 'Customer' });
     spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 54, hw: 21, ghost: true, draw: function (g, f, l, z) { dAvatar(g, f, l, z, true); }, cap: 'Control group' });
-    var DEFCAP = { m0: 'Surrender value', m1: 'Auto-debit off', m2: 'Calls twice', m3: 'Grievance page', a0: 'Policy review', a1: 'Auto-debit', a2: 'Repeat contact', a3: 'Voice bot', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
+    var DEFCAP = { m0: 'Surrender value', m1: 'Auto-debit off', m2: 'Calls twice', m3: 'Grievance page', a0: 'Policy review', a1: 'Auto-debit', a2: 'Repeat contact', a3: 'Voice bot', a4: 'CRM agent', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
     specs.sort(function (a, b) { return (a.l - a.f) - (b.l - b.f); });
     specs.forEach(function (s) {
       var o = s.o, hw = o.hw || 17;
@@ -572,26 +584,28 @@
         t: ['Madhuri opens her surrender value page three times in five days.',
             'Whom: Madhuri, consented, no open complaint. How: a call from a trained advisor, then a WhatsApp summary. What: a policy review. Listen first, no selling.',
             'The policy review agent books the call and hands the advisor her history. She is heard, and the policy is explained.',
-            'Her worry and the answer are saved to Customer 360. The aim is a complaint that never has to be made.'] },
+            'Her worry and the answer are saved to Customer 360, and the CRM agent logs the call in the CRM. The aim is a complaint that never has to be made.'], crm: 'Call logged' },
       { key: 'debit', m: 1, a: 1, ch: [0], out: 'Mandate restored', dec: 'Voice · detag playbook',
         t: ['Madhuri switches off auto-debit at month 13.',
             'Whom: consented, not called this week. How: voice first. What: the detag playbook.',
             'The auto-debit agent calls, hears the reason and offers to restore the mandate.',
-            'Outcome and reason are written back to Customer 360, so the next decision starts smarter.'] },
+            'Outcome and reason are written back to Customer 360, and the CRM agent updates the mandate in the CRM.'], crm: 'Mandate updated' },
       { key: 'repeat', m: 2, a: 2, ch: [1], out: 'Owner named', dec: 'WhatsApp, then senior desk',
         t: ['Madhuri calls twice in a week about the same refund, and it is still open.',
             'Whom: Madhuri, now. How: a WhatsApp update first, a named owner behind it. What: the open refund, with the history attached.',
             'The repeat-contact agent sends the update with a closing date, and tasks the senior service desk.',
-            'The promise and the owner are saved, so the next team sees both and she never repeats herself.'] },
+            'The promise and the owner are saved, and the CRM agent sets the closing date on the open refund case in the CRM.'], crm: 'Closing date set' },
       { key: 'grievance', m: 3, a: null, ch: [4], red: true, out: 'Heard early', dec: 'Skip the bot, call a person',
         t: ['Madhuri opens the grievance page twice in one evening.',
             'Whom: Madhuri, now. How: skip the bot and go to a person. What: a call within hours, and leadership alerted.',
             'The senior service desk calls first, with her full history in hand, before any complaint is filed.',
-            'Everything said is saved and the case is followed until Madhuri is satisfied.'] }
+            'Everything said is saved, and the CRM agent opens a priority case in the CRM and follows it until Madhuri is satisfied.'], crm: 'Priority case opened' }
     ];
 
     var rM = function (i) { return [[MF + 24, ML[i]], [B1, ML[i]], [B1, 0], [-ED, 0]]; };
-    var rA = function (j) { return [[0, ED], [0, B2], [AF[j], B2], [AF[j], AL - 24]]; };
+    var agF = function (j) { return j === 4 ? CAF : AF[j]; };
+    var rA = function (j) { return [[0, ED], [0, B2], [agF(j), B2], [agF(j), AL - 24]]; };
+    var rK = function () { return [[CAF - 24, AL], [CRMF + 26, AL]]; };
     var rC = function (j, k) { return [[AF[j], AL + 24], [AF[j], B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rH = function (k) { return [[0, ED], [0, B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rE = function (k) { return [[HF[k], HL + 24], [HF[k], B4], [UF, B4], [UF, UL - 24]]; };
@@ -851,7 +865,20 @@
       pill('mem', 'Saved to Customer 360', 0, 66, { below: true });
       steps.forEach(function (li) { li.classList.add('done'); li.classList.remove('on'); });
       if (steps[3]) { steps[3].classList.remove('done'); steps[3].classList.add('on'); }
-      await W(1900);
+      await W(1500); if (!alive()) return;
+
+      /* VRM starts the CRM agent, which makes the change in the CRM itself */
+      if (nodes.crm && s.crm) {
+        clearPills();
+        if (cur === 'intro') panTo(0.38);
+        nodeOn('a4');
+        ping(nodes.a4.f, nodes.a4.l, BLUE);
+        await sendRoute(rA(4), { red: red, speed: 230 }); if (!alive()) return;
+        await sendRoute(rK(), { red: red, speed: 120 }); if (!alive()) return;
+        nodeOn('crm', s.crm, { red: red });
+        ping(CRMF, AL, red ? RED : BLUE);
+        await W(1900);
+      }
     }
 
     /* ---------- what each slide shows ---------- */
@@ -993,12 +1020,12 @@
     /* the world, one slide at a time. show = in full view; faded = a hint of what comes later; everything else is taken away.
        routes = the grooves drawn for the slide; caps = which objects carry a name; cam = where the camera looks. */
     var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust'];
-    var FULL = ['found', 'tower', 'pad_m', 'lib', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
+    var FULL = ['found', 'tower', 'pad_m', 'lib', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'a4', 'crm', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
     function capsOf(list, more) { var o = {}; list.forEach(function (k) { o[k] = true; }); for (var k in more) o[k] = more[k]; return o; }
     function look(f, l, z, s) { var p = Q(f, l, z || 0); return { x: p[0], y: p[1], s: s }; }
     var WHOLE = { x: CX, y: CY, s: 1 };
     var MODES = {
-      intro:    { show: FULL, faded: [], caps: { lib: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
+      intro:    { show: FULL, faded: [], caps: { lib: true, crm: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
       problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Madhuri' },
                   routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: true, cam: look(-8, 310, 24, 1.45), run: iterProblem },
       picture:  { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 46, 30, 1.3), run: iterPicture },
@@ -1010,7 +1037,7 @@
                   routes: [rM(3), rH(4), rE(4), rW(UF)], title: false, legend: false, cam: look(-60, 140, 20, 1.02), run: iterPeople },
       loop:     { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: { cust: 'Contacted', ctl: { t: 'Control group', dx: 34, dy: 8 } },
                   routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: iterLoop },
-      year:     { show: FULL, faded: [], caps: { lib: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
+      year:     { show: FULL, faded: [], caps: { lib: true, crm: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterYear },
       start:    { show: ['found', 'tower', 'pad_m', 'm1', 'pad_a', 'a1', 'pad_h', 'c0', 'pad_u', 'cust'],
                   faded: ['m0', 'm2', 'm3', 'a0', 'a2', 'a3', 'c1', 'c2', 'c3', 'c4'],
                   caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Madhuri' },
@@ -1024,7 +1051,7 @@
     MODES.moments  = { show: ['found', 'tower', 'pad_m', 'm0', 'm1', 'm2', 'm3'], faded: [], caps: {}, routes: [rM(0), rM(1), rM(2), rM(3)], title: false, legend: false, cam: look(-70, 20, 26, 1.25), run: idle };
     MODES.showcase = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };
     MODES.brain    = { show: ['found', 'tower'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 34, 62, 1.5), run: idle };
-    MODES.after    = { show: ['found', 'tower'].concat(HUBS), faded: [], caps: {}, routes: [rE(0), rE(1), rE(2), rE(3), rE(4)], title: false, legend: false, cam: look(90, 215, 26, 1.1), run: idle };
+    MODES.after    = { show: ['found', 'tower', 'pad_a', 'a4', 'crm'].concat(HUBS), faded: [], caps: { a4: true, crm: true }, routes: [rA(4), rK(), rE(0), rE(1), rE(2), rE(3), rE(4)], title: false, legend: false, cam: { x: 95, y: 72, s: 1.05 }, run: idle };
     MODES.inbound  = { show: HUBS, faded: [], caps: {}, routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: false, cam: look(-8, 310, 24, 1.45), run: idle };
     MODES.learn    = { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: {}, routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: idle };
     MODES.path     = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };

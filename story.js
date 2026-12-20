@@ -7,19 +7,19 @@
   /* each slide: a heading, then either bullets (ul) or a timeline (tl: label, text). No paragraphs. */
   var SL = [
     { mode: 'intro', b: 5, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.',
-      ul: ['Decides whom to reach, and how', 'Knows the whole customer', 'Hands off to the right bot or person'] },
+      ul: ['Decides whom to reach, and how', 'Knows the whole customer', 'Hands off to a bot or person, or updates the CRM itself'] },
     { mode: 'signal', panel: 'signal', b: 1, f: 0, e: 'The moment', h: 'It starts with something Madhuri does.',
       tl: [['Day 1', 'Opens her surrender value page'], ['Day 3', 'Opens it again'], ['Day 5', 'A third time. VRM reads a worry about her policy'], ['Next', 'A trained advisor calls. Listen first, no selling']] },
     { mode: 'memory', panel: 'c360', b: 2, f: 1, e: 'The memory', h: 'First, one live picture of Madhuri.',
       ul: ['Her MyAccount visit lands in Customer 360', 'Beside her policy, payments and every past touch', 'Fresh within hours'] },
     { mode: 'brain', panel: 'brain', b: 3, f: 2, e: 'Inside the brain', h: 'Then four questions, asked in order.',
-      tl: [['Can we?', 'A hard rule, owned by Compliance'], ['Should we?', 'Scored against her history'], ['How?', 'Voice, WhatsApp or a person'], ['Then what?', 'The playbook sets the words']] },
+      tl: [['Can we?', 'A hard rule, owned by Compliance'], ['Should we?', 'Scored against her history'], ['How?', 'Voice, WhatsApp, a person or the CRM agent'], ['Then what?', 'The playbook sets the words']] },
     { mode: 'after', panel: 'after', b: 4, f: 3, e: 'After the call', h: 'The result becomes the next move.',
-      tl: [['Result', 'The call ends with a result and a promise'], ['Task', 'The senior service desk gets it, with context'], ['Learn', 'Results teach the next decision'], ['Control', 'People can pause any moment']] },
+      tl: [['Result', 'The call ends with a result and a promise'], ['Task', 'The CRM agent creates the task in the CRM, with context'], ['Learn', 'Results teach the next decision'], ['Control', 'People can pause any moment']] },
     { mode: 'inbound', panel: 'inbound', b: 5, f: 4, e: 'When customers ask', h: 'A customer can ask anything. VRM answers first.',
       ul: ['Madhuri asks on WhatsApp: when is my next premium due?', 'She gets her answer first', 'Only then, with her consent, a useful suggestion'] },
     { mode: 'year', b: 5, f: -1, e: 'The whole picture', h: 'One brain behind every conversation.',
-      ul: ['Signals come in', 'The brain decides', 'The right channel or person acts', 'The result teaches the next decision'], cta: true }
+      ul: ['Signals come in', 'The brain decides', 'The right channel, person or CRM agent acts', 'The result teaches the next decision'], cta: true }
   ];
   var N = SL.length;
   /* the pieces the picture is built from, in the order the chapters add them */

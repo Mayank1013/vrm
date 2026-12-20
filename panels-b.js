@@ -162,6 +162,7 @@
         '<span class="fa" id="fa1"><i></i></span>' +
         '<section class="ac" id="ac2"><div class="ac-t"><small><b>2</b>The next owner</small></div>' +
           '<div class="ac-o"><span class="ac-oi av">' + VRM.art.avatar('exec', 46) + '</span><div><b>Senior service desk</b><em>Calls back within 4 hours</em></div></div>' +
+          '<p class="ac-c">' + ic('bot', 13) + '<span><b>VRM starts the CRM agent.</b> It creates this task in the CRM.</span></p>' +
           '<h5>Context packet, already attached</h5>' +
           '<ul class="pk">' + PK.map(function (p, i) { return '<li style="--i:' + i + '">' + ic('tick', 12) + p + '</li>'; }).join('') + '</ul>' +
           '<p class="ac-q">' + ic('shield', 13) + 'Sales quality is asked to review how it was sold.</p>' +
@@ -171,12 +172,13 @@
           '<div class="ac-d ok">Explained. She keeps the policy.</div>' +
           '<ul class="rs">' +
             '<li>' + ic('db', 13) + 'Written to Customer 360</li>' +
+            '<li>' + ic('bot', 13) + 'CRM agent updates the case in the CRM</li>' +
             '<li>' + ic('bell', 13) + 'Quiet for 30 days</li>' +
             '<li>' + ic('flask', 13) + 'VRM learns: this signal, handled this way, kept the policy</li>' +
           '</ul>' +
         '</section>' +
       '</div>' +
-      '<div class="fw-g" id="fwg">' + ic('bot', 15) + '<p><b>Today a person does step 2.</b> Later an agent can prepare the call note, draft the reply and write the result back. The task and its context are the same.</p></div></div>';
+      '<div class="fw-g" id="fwg">' + ic('bot', 15) + '<p><b>The CRM agent only makes changes from an approved list.</b> Each one is logged. Today a person makes the call in step 2.</p></div></div>';
     return {
       html: html,
       start: function (root) {

@@ -10,9 +10,10 @@ Left navigation, no page scroll on desktop. Two pages:
    - **The moment**: one customer behaviour, read as a signal. A day-by-day timeline.
    - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred.
    - **Inside the brain**: four questions in order (can we, should we, how, then what), with three scenarios.
-   - **After the call**: the result, the task for a person, what it teaches the next decision, and the control a person keeps.
+   - **After the call**: the result, and the CRM agent that VRM starts to create the task and update the case in the CRM (from an approved list of changes, each one logged). Then what it teaches the next decision, and the control a person keeps.
    - **When a customer asks**: three inbound WhatsApp asks, each with what VRM reads, checks and does.
    - **The whole picture**: the full world running, and a button to the second page.
+   The world has a CRM agent (a sub-agent) and the CRM it works in. Each running scenario ends with the CRM agent updating the case.
    Data travels as a slow line that draws itself. There are no moving dots.
    The running example is a made-up customer, Madhuri Dixit (illustrative figures only).
 2. **Moments and path**: one screen. Three stage cards (VSM, VEM, VRM) filter 34 moments, grouped by life stage. Each moment shows the channels it reaches by. Pick a moment to see its stage and what it needs to go live. Esc clears the filter. VSM is two moments (Welcome calling, Auto-debit off), run as a pilot of about 1,000 cases with a control group.
