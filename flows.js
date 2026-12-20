@@ -41,7 +41,7 @@
   CHN.forEach(function (c, i) { node(c[0], 896, RY(i), 128, RH, VRM.CH[c[1]].short, c[2], VRM.CH[c[1]].icon, 'ch', { ch: c[1] }); });
   node('cust', 1064, 155, 112, 140, 'Customer', 'Asha K. · ••4821', 'person', 'cust', { tall: true, band: 'cust' });
 
-  /* bottom band: LEARN (left) and fulfilment bots (right) */
+  /* bottom band: LEARN (left) and the next owner (right) */
   node('rsp', 40, 488, 170, 40, 'Outcome ledger', 'replies · results', 'tick', 'learn', { band: 'learn' });
   node('exp', 226, 488, 170, 40, 'Experiments', 'holdout groups', 'flask', 'learn', { band: 'learn' });
   node('shd', 412, 488, 170, 40, 'Shadow compare', 'VRM vs the team', 'vision', 'learn', { band: 'learn' });
@@ -119,10 +119,10 @@
         ASK('a_vsm', 'The VSM agent never calls on its own. It asks the gateway to send, with the decision record attached.', { ask: 'send', decision_id: 'D-90214', channel: 'voice', script: 'restore-mandate', language: 'en-IN' }),
         SEND('ch_voice', 'Gateway approves, the call goes out', 'The gateway checks consent, the call window and the weekly cap once more, then issues a one-time token.', { approval_token: 'T-5517', expires: '15 min', fallback: 'whatsapp' }, [['Consent on file', 'ok'], ['11:20 is inside 09:00–21:00', 'ok'], ['Weekly cap not exceeded', 'ok']]),
         H('ch_voice', 'cust', 'The customer answers', 'The call connects. The agent hears the reason and offers to restore the mandate.', { answered: true, duration: '74 s', reason: 'changed bank', intent: 'will restore' }),
-        H('orc', 'f_mdt', 'Hand off to fulfilment', 'VRM passes the job to a fulfilment bot. The calling agent does not need to know how a mandate is registered.', { request: 'mandate.register', method: 'eNACH', amount: '₹30,000 a year' }, [], { pts: 'of' }),
+        H('orc', 'f_mdt', 'Hand off to the next owner', 'VRM passes the job on with the context. The caller does not need to know how a mandate is registered. Today a person or a system does it; later an agent can.', { request: 'mandate.register', method: 'eNACH', amount: '₹30,000 a year' }, [], { pts: 'of' }),
         H('f_mdt', 'gw', 'The link goes through the gateway too', 'A bot that sends a link needs a token as well. No path to the customer skips the policy check.', { ask: 'send', channel: 'whatsapp', template: 'mandate_link', decision_id: 'D-90214' }, [['Same gateway, same rules', 'ok']], { pts: 'fg' }),
         SEND('ch_wa', 'Gateway approves, link sent on WhatsApp', 'A secure link, expiring in 24 hours, goes to the customer.', { approval_token: 'T-5518', link_expiry: '24 h', status: 'sent' }, [['WhatsApp opted in', 'ok'], ['Inside the window', 'ok'], ['2 of 3 weekly touches used', 'ok']])
-      ].concat(LEARN({ col: 'wa', ev: 'mandate.registered', src: 'fulfilment', out: { event: 'mandate.registered', saved: true }, wp: { timeline_added: 3, reason: 'changed bank', next_best_action: 'none' },
+      ].concat(LEARN({ col: 'wa', ev: 'mandate.registered', src: 'next owner', out: { event: 'mandate.registered', saved: true }, wp: { timeline_added: 3, reason: 'changed bank', next_best_action: 'none' },
         pb: 'detag-v1', treated: '9,400', holdout: '600', lift: 'mandate restored: +9 pts vs holdout', prop: 'ask for the reason earlier in the call' })) },
 
     { id: 'policy', name: 'New policy', tag: 'Welcome', ch: 'wa', lat: ['Near real time', 'within the hour'],
@@ -154,7 +154,7 @@
         ARB('Nothing else is queued for this customer, so the reminder goes through.', { queue: ['renewal reminder'], other_pending: 0 }, [['Nothing else queued', 'ok']]),
         PLAN('Cheap and wide first, then escalate only if unpaid.', { plan: ['SMS with pay link now', 'WhatsApp reminder at T+3 d', 'Voice at T+5 d if unpaid'] }),
         GATE('a_ren', 'Just before sending, VRM checks that the premium is still unpaid.', { recheck: 'premium still unpaid', state_age: '3 s' }, [['Premium still unpaid', 'ok'], ['Decision record still valid', 'ok']]),
-        H('orc', 'f_pay', 'Create the payment link', 'A fulfilment bot creates a secure, expiring link for this premium.', { request: 'pay.link', amount: '₹30,000', expiry: '7 d' }, [], { pts: 'of' }),
+        H('orc', 'f_pay', 'Create the payment link', 'The next owner creates a secure, expiring link for this premium.', { request: 'pay.link', amount: '₹30,000', expiry: '7 d' }, [], { pts: 'of' }),
         ASK('a_ren', 'The Renewal agent asks the gateway to send the SMS that carries the link.', { ask: 'send', channel: 'sms', template: 'renewal_due', link: 'secure pay link', decision_id: 'D-90412' }),
         SEND('ch_sms', 'Gateway approves, the SMS goes out', 'Only a registered template can go out over SMS, and the gateway knows which are registered.', { approval_token: 'T-5702', template: 'renewal_due (DLT-registered)' }, [['SMS consent', 'ok'], ['Registered template', 'ok'], ['Inside the window', 'ok']]),
         H('ch_sms', 'cust', 'The customer pays', 'The customer opens the link and pays by UPI.', { delivered: true, opened: true, paid_after: '2 h' })
@@ -200,7 +200,7 @@
         ASK('a_con', 'The Contactability agent asks the gateway to send one short question.', { ask: 'send', channel: 'whatsapp', template: 'confirm_contact', decision_id: 'D-90618' }),
         SEND('ch_wa', 'Gateway approves, the question goes out', 'A short question with a one-tap answer.', { approval_token: 'T-5933', question: 'Is this still your best number?' }, [['WhatsApp opted in', 'ok'], ['Inside the window', 'ok'], ['3 of 3 weekly touches used', 'warn']]),
         H('ch_wa', 'cust', 'The customer replies', 'The customer sends a new number and verifies it with a code.', { reply: 'new number', verified: 'OTP' }),
-        H('orc', 'f_sr', 'Update the contact details', 'A fulfilment bot saves the verified number to every system that holds one.', { request: 'contact.update', systems_updated: 4 }, [], { pts: 'of' })
+        H('orc', 'f_sr', 'Update the contact details', 'The next owner saves the verified number to every system that holds one.', { request: 'contact.update', systems_updated: 4 }, [], { pts: 'of' })
       ].concat(LEARN({ col: 'wa', ev: 'contact.updated', src: 'service request', out: { event: 'contact.updated', verified: true }, wp: { best_channel: 'whatsapp', voice_attempts_paused: true },
         pb: 'contactability-v1', treated: '7,000', holdout: '500', lift: 'customers reached: +22 pts', prop: 'ask on WhatsApp after the 2nd missed call' })) },
 
@@ -381,7 +381,7 @@
         bandHead(664, 'act', '3', 'ACT');
         var ct = el('text', { x: 1064, y: 26, 'class': 'col-t' }, gBand); ct.textContent = 'CUSTOMER';
         zone(24, 466, 582, 100, 'learn', '4', 'LEARN · close the loop');
-        zone(622, 466, 554, 100, 'act', '3', 'ACT · fulfilment bots');
+        zone(622, 466, 554, 100, 'act', '3', 'ACT · next owners');
         var ft = el('text', { x: 1160, y: 551.5, 'text-anchor': 'end', 'class': 'foot-t' }, gBand);
         ft.textContent = 'Illustrative boxes, not HDFC Life\'s actual systems';
       }

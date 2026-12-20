@@ -960,6 +960,18 @@
                   caps: { m1: 'Auto-debit off', a1: { t: 'Auto-debit agent', a: 'end', dx: 8, dy: 6 }, c0: 'Voice', cust: 'Asha' },
                   routes: [rM(1), rA(1), rC(1, 0), rE(0), rW(UF)], title: true, legend: true, cam: WHOLE, run: iterStart }
     };
+    /* the inside views (see panels-*.js) sit over a quiet copy of the world, zoomed to the part they open up. Nothing runs behind them. */
+    var idle = function () { return W(3600000); };
+    var HUBS = ['pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust'];
+    MODES.memory   = { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: false, legend: false, cam: look(0, 46, 30, 1.5), run: idle };
+    MODES.moments  = { show: ['found', 'tower', 'pad_m', 'm0', 'm1', 'm2', 'm3'], faded: [], caps: {}, routes: [rM(0), rM(1), rM(2), rM(3)], title: false, legend: false, cam: look(-70, 20, 26, 1.25), run: idle };
+    MODES.showcase = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };
+    MODES.brain    = { show: ['found', 'tower'], faded: [], caps: {}, routes: null, title: false, legend: false, cam: look(0, 34, 36, 2.7), run: idle };
+    MODES.after    = { show: ['found', 'tower'].concat(HUBS), faded: [], caps: {}, routes: [rE(0), rE(1), rE(2), rE(3), rE(4)], title: false, legend: false, cam: look(90, 215, 26, 1.1), run: idle };
+    MODES.inbound  = { show: HUBS, faded: [], caps: {}, routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: false, cam: look(-8, 310, 24, 1.45), run: idle };
+    MODES.learn    = { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: {}, routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: idle };
+    MODES.path     = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };
+    MODES.start.run = idle;
     Object.keys(MODES).forEach(function (k) { var m = MODES[k]; m.pan = k === 'intro' ? null : (m.cam.x - VB.x) / VB.w; });
 
     async function repeat(tok, iter, gap) {

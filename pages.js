@@ -52,13 +52,15 @@
       ['Persistency voice bot', 'The existing bot joins as one sub-agent', 2],
       ['Complaint-recovery agent', 'Routes severe cases to people, fast', 3],
       ['Playbook simulator', 'Try a playbook on a cohort before it goes live', 3]] },
-    { id: 'ful', name: 'Fulfilment hand-offs', icon: 'link', items: [
+    { id: 'ful', name: 'After the call: hand-offs', icon: 'link', items: [
+      ['Outcome codes', 'A short agreed list of call results, written back every time', 1],
+      ['Next-owner routing', 'Business team, servicing, senior desk or leaders, by outcome', 1],
       ['Mandate re-registration', 'eNACH or UPI AutoPay link, tracked to completion', 1],
-      ['Hand-off contract', 'One standard request format for any fulfilment bot', 2],
+      ['Context packet', 'Who she is, what she said, what is done, what not to repeat', 2],
       ['Service-request creation', 'Opens the request with details pre-filled', 2],
       ['Payment link', 'Secure link in chat, reconciled on payment', 2],
       ['Contact-detail update', 'New phone or email, verified, saved everywhere', 2],
-      ['Document collection', 'Asks for and checks the paper a request needs', 3],
+      ['Agent-ready tasks', 'The same task can later be picked up by an agent and written back', 3],
       ['Status back to customer', 'Progress updates until the request closes', 3]] },
     { id: 'ppl', name: 'People and escalation', icon: 'users', items: [
       ['Severity tiers', 'Bot, service desk, senior team, leadership', 2],
@@ -246,9 +248,9 @@
         { k: 'p1', code: 'VSM', tag: 'Prove', when: 'First quarter', t: 'Save customers who detag auto-debit',
           s: 'One trigger, voice and WhatsApp. About 1,000 cases with a control group.', g: 'Save-rate uplift against control, and cost per contact' },
         { k: 'p2', code: 'VEM', tag: 'Scale', when: 'Next two quarters', t: 'Engage across more moments',
-          s: 'Welcome, renewal and birthday join. One shared contact policy.', g: 'Fewer contacts per customer while saves hold' },
+          s: 'The date-driven moments join: welcome, premium due, birthday, maturity. Today\'s bots become sub-agents. One shared contact policy.', g: 'Fewer contacts per customer while saves hold' },
         { k: 'p3', code: 'VRM', tag: 'Orchestrate', when: 'Year two', t: 'One relationship across the lifecycle',
-          s: 'Live signals, a learning decision engine, and escalation to people.', g: 'Cost per retained policy, and complaint rate' }
+          s: 'All 29 moments, including the ones she starts. A learning decision engine, with people on the dial.', g: 'Cost per retained policy, and complaint rate' }
       ];
       var blocks = [
         ['Event bus and signals', 'bolt', [1, 2, 3]],
@@ -257,7 +259,7 @@
         ['Contact policy and consent', 'shield', [1, 2, 3]],
         ['Channel gateway', 'chat', [1, 2, 3]],
         ['Playbook framework', 'bot', [1, 2, 3]],
-        ['Fulfilment hand-off API', 'link', [0, 1, 3]],
+        ['After-call hand-offs', 'link', [0, 1, 3]],
         ['Audit and observability', 'doc', [1, 2, 3]]
       ];
       var LV = ['Not yet', 'Thin', 'Standard', 'Full'];
