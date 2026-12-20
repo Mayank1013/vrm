@@ -21,6 +21,7 @@
     mount: function () { var s = document.getElementById('vrm'); if (s) inst = build(s); },
     unmount: function () { if (inst) inst.stop(); inst = null; },
     mode: function (k) { if (inst) inst.mode(k); },
+    palette: function (n) { if (inst) inst.palette(n); },
     pause: function (p) { if (inst) inst.pause(p); }
   };
 
@@ -50,8 +51,10 @@
     /* ---------- layout (f runs up-right into the tower, l runs down-right out of it) ---------- */
     var MF = -255, ML = [-84, -28, 28, 84];               /* moments */
     var AL = 150, AF = [-78, -26, 26, 78];                /* sub-agents */
-    var CAF = -130, CRMF = -214;                          /* the CRM agent, and the CRM it works in */
-    var HL = 262, HF = [-88, -44, 0, 44, 88];             /* channels */
+    var CAF = 130, CRMF = 216, CRML = AL;                  /* the CRM agent (end of the agent row), and the CRM it works in: next to the agents, on its own plate */
+    var LF = MF, LL = 176;                                /* the moment library: next to the moments, at the end of their row, on its own plate */
+    var SLATE = '#4F5D75';                                /* the two stores (library, CRM) share one quiet slate, apart from the blue and the channel colours */
+    var HL = 262, HF = [-120, -60, 0, 60, 120];             /* channels */
     var UL = 360, UF = -40, XF = 48;                      /* customer, control-group twin */
     var B1 = -162, B2 = 106, B3 = 206, B4 = 316, RF = -118;
     var PR = 64;                                          /* podium radius */
@@ -69,13 +72,14 @@
 
     /* ---------- gradients ---------- */
     var defs = el('defs', {}, svg);
+    var GST = {};                                             /* gradient id -> its stop elements, so a palette can recolour them */
     function lg(id, x1, y1, x2, y2, stops) {
-      var g = el('linearGradient', { id: id, x1: x1, y1: y1, x2: x2, y2: y2 }, defs);
-      stops.forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] }, g); });
+      var g = el('linearGradient', { id: id, x1: x1, y1: y1, x2: x2, y2: y2 }, defs); GST[id] = [];
+      stops.forEach(function (s) { GST[id].push(el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] }, g)); });
     }
     function rg(id, stops) {
-      var g = el('radialGradient', { id: id }, defs);
-      stops.forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] }, g); });
+      var g = el('radialGradient', { id: id }, defs); GST[id] = [];
+      stops.forEach(function (s) { GST[id].push(el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] }, g)); });
     }
     lg('cT', 0, 0, 1, 1, [[0, '#FFFFFF'], [1, '#EFF3F9']]);
     lg('cL', 0, 0, 0, 1, [[0, '#F1F5FA'], [1, '#DAE2EF']]);
@@ -96,12 +100,29 @@
     rg('glowR', [[0, '#FF5A62', 0.6], [0.55, '#FF5A62', 0.2], [1, '#FF5A62', 0]]);
     rg('sh', [[0, '#0A2A5E', 0.16], [1, '#0A2A5E', 0]]);
     rg('dotg', [[0, '#fff', 0.95], [0.35, '#fff', 0.35], [1, '#fff', 0]]);
-    var bf = el('filter', { id: 'blur', filterUnits: 'userSpaceOnUse', x: -900, y: -500, width: 1800, height: 1100 }, defs);
+    var bf = el('filter', { id: 'blur', x: -0.3, y: -0.6, width: 1.6, height: 2.2 }, defs);
     el('feGaussianBlur', { stdDeviation: 7 }, bf);
+    /* colour directions: the clay, the glass of the tower, the glow and the shadow. Page colours live in the stylesheet, keyed by html[data-pal]. */
+    var PALS = {
+      grey: { cT: ['#FFFFFF', '#F5F5F6'], cL: ['#F3F3F5', '#E0E0E4'], cR: ['#E6E6EA', '#CDCDD3'], cS: ['#FAFAFB', '#EBEBEE', '#D0D0D6'],
+        gT: ['#A9C6FF', '#5E97FF'], gL: ['#4D85F4', '#2A5FDA'], gR: ['#3A68DC', '#1F46AC'], wT: ['#FFFFFF', '#F2F2F4'], wL: ['#F7F7F8', '#E3E3E7'], wR: ['#E9E9EC', '#D1D1D7'], glow: '#4F86F5', sh: '#1D1F26' }
+    };
+    function setPal(name) {
+      var P = PALS.grey;
+      Object.keys(P).forEach(function (id) {
+        var v = P[id];
+        if (typeof v === 'string') GST[id].forEach(function (e) { e.setAttribute('stop-color', v); });
+        else v.forEach(function (c, i) { if (GST[id][i]) GST[id][i].setAttribute('stop-color', c); });
+      });
+    }
 
     /* ---------- layers ---------- */
     var camG = el('g', { 'class': 'cam' }, svg);
-    var gFloor = el('g', {}, camG);
+    /* the floor is static, so it sits in its own svg and its own compositor layer. It is only repainted when the camera moves. */
+    var floorSvg = el('svg', { 'class': 'floor-svg', 'aria-hidden': 'true', viewBox: VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h, preserveAspectRatio: 'xMidYMid meet' });
+    svg.parentNode.insertBefore(floorSvg, svg);
+    var camF = el('g', {}, floorSvg);
+    var gFloor = camF;
     var gPipes = el('g', {}, camG);
     var gTrail = el('g', {}, camG);
     var gZ = el('g', {}, camG);
@@ -115,11 +136,14 @@
     /* a clay (or glass) box: f0..f1 along f, l0..l1 along l, z0..z1 up. Left face = f0 side, right face = l1 side. */
     function box(parent, f0, f1, l0, l1, z0, z1, kind) {
       var g = el('g', { 'class': 'bx ' + (kind || 'clay') }, parent);
-      face(g, 'l', [Q(f0, l0, z1), Q(f0, l1, z1), Q(f0, l1, z0), Q(f0, l0, z0)]);
-      face(g, 'r', [Q(f0, l1, z1), Q(f1, l1, z1), Q(f1, l1, z0), Q(f0, l1, z0)]);
-      face(g, 't', [Q(f0, l0, z1), Q(f1, l0, z1), Q(f1, l1, z1), Q(f0, l1, z1)]);
-      el('polyline', { 'class': 'hl', points: pts([Q(f0, l0, z1), Q(f0, l1, z1), Q(f1, l1, z1)]) }, g);
-      el('line', { 'class': 'cr', x1: r1(Q(f0, l1, z0)[0]), y1: r1(Q(f0, l1, z0)[1]), x2: r1(Q(f0, l1, z1)[0]), y2: r1(Q(f0, l1, z1)[1]) }, g);
+      /* soft edges: the faces are pulled in by r and stroked with their own fill at width 2r, so every corner is round */
+      var r = /ghost|white/.test(kind || '') ? 0 : Math.min(4.2, 0.3 * Math.min(f1 - f0, l1 - l0, z1 - z0));
+      var a0 = f0 + r, a1 = f1 - r, b0 = l0 + r, b1 = l1 - r, c0 = z0 + r, c1 = z1 - r, sw = 'stroke-width:' + r1(2 * r) + 'px';
+      face(g, 'l', [Q(a0, b0, c1), Q(a0, b1, c1), Q(a0, b1, c0), Q(a0, b0, c0)]).setAttribute('style', sw);
+      face(g, 'r', [Q(a0, b1, c1), Q(a1, b1, c1), Q(a1, b1, c0), Q(a0, b1, c0)]).setAttribute('style', sw);
+      face(g, 't', [Q(a0, b0, c1), Q(a1, b0, c1), Q(a1, b1, c1), Q(a0, b1, c1)]).setAttribute('style', sw);
+      el('polyline', { 'class': 'hl', points: pts([Q(a0, b0, c1), Q(a0, b1, c1), Q(a1, b1, c1)]) }, g);
+      el('line', { 'class': 'cr', x1: r1(Q(a0, b1, c0)[0]), y1: r1(Q(a0, b1, c0)[1]), x2: r1(Q(a0, b1, c1)[0]), y2: r1(Q(a0, b1, c1)[1]) }, g);
       return g;
     }
     function cyl(parent, cf, cl, r, z0, z1, kind) {
@@ -139,6 +163,20 @@
     function flat(parent, f, l, z) {
       var p = Q(f, l, z);
       return el('g', { transform: 'matrix(' + K + ' -0.5 ' + K + ' 0.5 ' + r1(p[0]) + ' ' + r1(p[1]) + ')' }, parent);
+    }
+    /* a group lying flat like the logo on a block: local x runs along l, local up runs along f (so a mark reads like print on the top) */
+    function flatL(parent, f, l, z) {
+      var p = Q(f, l, z);
+      return el('g', { transform: 'matrix(' + K + ' 0.5 ' + (-K) + ' 0.5 ' + r1(p[0]) + ' ' + r1(p[1]) + ')' }, parent);
+    }
+    /* a logo set into the top of an object: a raised, rounded tile in the object's colour with a white glyph on it */
+    function mark(g, f, l, z, glyph, o) {
+      o = o || {};
+      var s = o.s || 14, h = o.h == null ? 1.7 : o.h;
+      box(g, f - s / 2, f + s / 2, l - s / 2, l + s / 2, z, z + h, o.ghost ? 'tile ghostbox' : 'tile');
+      var t = flatL(g, f, l, z + h + 0.12);
+      var ig = el('g', { 'class': 'ico mk', transform: 'scale(' + r1(s * 0.6 / 24 * 100) / 100 + ') translate(-12 -12)', style: 'stroke:' + (o.ghost ? '#9AA9C4' : '#fff') }, t);
+      ig.innerHTML = VRM.icons[glyph] || '';
     }
     /* a group standing on the left (f0) face: local x along l, y downward */
     function wallL(parent, f, l, z) { var p = Q(f, l, z); return el('g', { transform: 'matrix(' + K + ' 0.5 0 1 ' + r1(p[0]) + ' ' + r1(p[1]) + ')' }, parent); }
@@ -160,20 +198,45 @@
       return g;
     }
 
-    /* ---------- the floor: a quiet isometric grid that fades out ---------- */
+    /* ---------- the floor: a quiet circuit board. Thin traces in bundles, a few chips and vias, fading out towards the edges ---------- */
     (function () {
-      var cf = -80, cl = 140, step = 64, buckets = [[], [], [], [], [], []];
-      function add(f0, l0, f1, l1) {
-        var mf = (f0 + f1) / 2, ml = (l0 + l1) / 2, d = Math.hypot(mf - cf, (ml - cl) * 0.9);
-        var o = Math.max(0, 1 - d / 470);
-        var b = Math.round(o * o * 5); if (b <= 0) return;
-        var a = Q(f0, l0, 0), c = Q(f1, l1, 0);
-        buckets[b].push('M' + r1(a[0]) + ' ' + r1(a[1]) + 'L' + r1(c[0]) + ' ' + r1(c[1]));
+      var seed = 23;
+      function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+      var cf = -80, cl = 140, buckets = [[], [], [], [], []], chips = [], vias = [];
+      function bucketOf(f, l) { var o = Math.max(0, 1 - Math.hypot(f - cf, (l - cl) * 0.9) / 400); return Math.min(4, Math.round(o * 4.2)); }
+      function line(poly, b) {
+        buckets[b].push('M' + poly.map(function (p) { var q = Q(p[0], p[1], 0); return r1(q[0]) + ' ' + r1(q[1]); }).join('L'));
       }
-      var f, l;
-      for (f = -512; f <= 320; f += step) for (l = -320; l < 576; l += step) add(f, l, f, l + step);
-      for (l = -320; l <= 576; l += step) for (f = -512; f < 320; f += step) add(f, l, f + step, l);
-      buckets.forEach(function (b, i) { if (b.length) el('path', { 'class': 'grid', d: b.join(''), style: 'stroke-opacity:' + (i * 0.2).toFixed(2) }, gFloor); });
+      for (var n = 0; n < 130; n++) {
+        var f0 = Math.round((-640 + rnd() * 1000) / 16) * 16, l0 = Math.round((-420 + rnd() * 1120) / 16) * 16;
+        var horiz = rnd() < 0.5, d1 = rnd() < 0.5 ? 1 : -1, d2 = rnd() < 0.5 ? 1 : -1;
+        var len1 = (4 + Math.floor(rnd() * 14)) * 16, len2 = (2 + Math.floor(rnd() * 9)) * 16;
+        var P0 = [f0, l0], P1 = horiz ? [f0 + d1 * len1, l0] : [f0, l0 + d1 * len1];
+        var P2 = horiz ? [P1[0], P1[1] + d2 * len2] : [P1[0] + d2 * len2, P1[1]];
+        var n0 = horiz ? [0, d1 * 0 + 1] : [1, 0], n1 = horiz ? [1, 0] : [0, 1];
+        if (!horiz) { n0 = [1, 0]; n1 = [0, 1]; }
+        var bundle = Math.min(2, rnd() < 0.42 ? 3 : (rnd() < 0.3 ? 2 : 1)), gap = 5;
+        for (var k = 0; k < bundle; k++) {
+          var off = (k - (bundle - 1) / 2) * gap;
+          var A = [P0[0] + off * n0[0], P0[1] + off * n0[1]];
+          var B = [P1[0] + off * (n0[0] + n1[0]), P1[1] + off * (n0[1] + n1[1])];
+          var C = [P2[0] + off * n1[0], P2[1] + off * n1[1]];
+          line([A, B, C], bucketOf(P1[0], P1[1]));
+        }
+        var e = rnd();
+        if (e < 0.5) chips.push([P2[0], P2[1], horiz, bucketOf(P2[0], P2[1])]);
+        else vias.push([P2[0], P2[1], bucketOf(P2[0], P2[1])]);
+        if (rnd() < 0.5) vias.push([P0[0], P0[1], bucketOf(P0[0], P0[1])]);
+      }
+      buckets.forEach(function (bk, i) { if (bk.length) el('path', { 'class': 'trc', d: bk.join(''), style: 'stroke-opacity:' + (0.05 + i * 0.065).toFixed(3) }, gFloor); });
+      chips.forEach(function (c) {
+        var t = flat(gFloor, c[0], c[1], 0), w = c[2] ? 14 : 9, h = c[2] ? 9 : 14;
+        el('rect', { 'class': 'chp', x: -w / 2, y: -h / 2, width: w, height: h, rx: 1.6, style: 'opacity:' + (0.07 + c[3] * 0.05).toFixed(2) }, t);
+      });
+      vias.forEach(function (v) {
+        var q = Q(v[0], v[1], 0);
+        el('ellipse', { 'class': 'via', cx: r1(q[0]), cy: r1(q[1]), rx: 3.4, ry: 2, style: 'opacity:' + (0.08 + v[2] * 0.06).toFixed(2) }, gFloor);
+      });
     })();
 
     /* ---------- zones, in back-to-front order ---------- */
@@ -182,7 +245,7 @@
 
     (function () {
       var f = -118, l = -226, z0 = 58, h = 46, hh = h / 2;
-      var dsh = el('g', { 'class': 'sh', filter: 'url(#blur)' }, gDeco);
+      var dsh = el('g', { 'class': 'sh' }, gDeco);
       el('polygon', { 'class': 'sdw', points: pts([Q(f - hh + 6, l - hh + 8, 0), Q(f + hh + 10, l - hh + 8, 0), Q(f + hh + 10, l + hh + 14, 0), Q(f - hh + 6, l + hh + 14, 0)]) }, dsh);
       var g = el('g', { 'class': 'float slow' }, gDeco);
       box(g, f - hh, f + hh, l - hh, l + hh, z0, z0 + h, 'white');
@@ -194,20 +257,24 @@
     var pd = {};
     function slab(key, zone, f0, f1, l0, l1) {
       var g = el('g', { 'class': 'dz pad' }, zone);
-      var sh = el('g', { 'class': 'sh', filter: 'url(#blur)' }, g);
+      var sh = el('g', { 'class': 'sh' }, g);
       shadow(sh, f0, f1, l0, l1, 22);
       box(g, f0, f1, l0, l1, 0, SZ, 'clay slab');
       pd[key] = g;
       return g;
     }
     var padM = slab('m', zMom, MF - 31, MF + 31, -110, 110);
-    var padA = slab('a', zAgt, -156, 110, AL - 31, AL + 31);
-    var padH = slab('h', zChn, -112, 112, HL - 31, HL + 31);
+    var padA = slab('a', zAgt, AF[0] - 26, CAF + 26, AL - 31, AL + 31);
+    var padS = slab('s', zAgt, CRMF - 38, CRMF + 38, CRML - 38, CRML + 38);
+    var padL = slab('l', zMom, LF - 40, LF + 40, LL - 40, LL + 40);
+    var padH = slab('h', zChn, -150, 150, HL - 31, HL + 31);
     var padU = slab('u', zCus, UF - 40, UF + 36, UL - 36, UL + 36);
     var padX = slab('x', zCus, XF - 36, XF + 40, UL - 36, UL + 36);
     floorText(padM, 'MOMENTS', MF - 52, 0, 'l');
-    floorText(padA, 'SUB-AGENTS', 124, AL + 40, 'f');
-    floorText(padH, 'CHANNELS', 126, HL + 40, 'f');
+    floorText(padA, 'SUB-AGENTS', -28, AL + 40, 'f');
+    floorText(padS, 'SYSTEMS', CRMF, CRML - 49, 'f');
+    floorText(padL, 'LIBRARY', LF + 58, LL, 'l');
+    floorText(padH, 'CHANNELS', 148, HL + 40, 'f');
     floorText(padU, 'CUSTOMER', UF - 2, UL + 58, 'f');
 
     /* ---------- the podium: Customer 360, with the ribbon and the glass tower above it ---------- */
@@ -216,7 +283,7 @@
     var gFoundB = el('g', { 'class': 'dz found' }, zPod);
 
     (function () {
-      var sh = el('g', { 'class': 'sh', filter: 'url(#blur)' }, gFoundA);
+      var sh = el('g', { 'class': 'sh' }, gFoundA);
       el('ellipse', { cx: r1(Q(0, 0, 0)[0] + 10), cy: r1(Q(0, 0, 0)[1] + 20), rx: 96, ry: 54 }, sh).setAttribute('class', 'sdw');
       cyl(gFoundA, 0, 0, PR, 0, 12, 'clay');
       cyl(gFoundA, 0, 0, PR - 12, 12, 16, 'clay');
@@ -270,9 +337,15 @@
     var topZ = TZ + 3 * SLH + 2 * SLG;
     var topY = Q(TW, -TW, topZ)[1];
     var gTitle = el('g', { 'class': 'ttl' }, gTowerW);
-    (function () { var cg = el('g', { style: '--c:#2E7BEA' }, gTitle); chip(cg, 0, 0, topZ + 5, 'brain', false, 17); })();
-    txt(gTitle, 'VRM', { x: 0, y: r1(topY - 30), 'text-anchor': 'middle', 'class': 'hub-name' });
-    txt(gTitle, 'Intelligence layer', { x: 0, y: r1(topY - 11), 'text-anchor': 'middle', 'class': 'hub-sub' });
+    /* the logo is set into the top of the tower, like print on the hero block */
+    (function () {
+      var t = flatL(gTowerF, 0, 0, topZ + 0.2);
+      el('rect', { 'class': 'logo-pl', x: -26, y: -17, width: 52, height: 34, rx: 9 }, t);
+      txt(t, 'VRM', { x: 0, y: 9.5, 'text-anchor': 'middle', 'class': 'logo-w' });
+      var ig = el('g', { 'class': 'ico', transform: 'translate(0 -27) scale(.46) translate(-12 -12)', style: 'stroke:#fff;opacity:.9' }, t);
+      ig.innerHTML = VRM.icons.brain;
+    })();
+    txt(gTitle, 'Intelligence layer', { x: 0, y: r1(topY - 20), 'text-anchor': 'middle', 'class': 'hub-sub' });
 
     /* what Customer 360 knows: five small tiles stand round the front of the podium */
     var FACTS = [['Payments', 'card'], ['Policy', 'doc'], ['Past calls', 'phone'], ['Language', 'lang'], ['Consent', 'tick']];
@@ -315,9 +388,9 @@
     pipe('ag', [[AF[0], B2], [AF[3], B2]]);
     AF.forEach(function (f) { pipe('ag', [[f, B2], [f, AL - 24]]); });
     AF.forEach(function (f) { pipe('out', [[f, AL + 24], [f, B3]]); });
-    pipe('ag', [[CAF, B2], [AF[0], B2]]);
+    pipe('ag', [[AF[3], B2], [CAF, B2]]);
     pipe('ag', [[CAF, B2], [CAF, AL - 24]]);
-    pipe('out', [[CAF - 24, AL], [CRMF + 26, AL]]);
+    pipe('out', [[CAF + 24, AL], [CRMF - 26, AL]]);
     pipe('out', [[HF[0], B3], [HF[3], B3]]);
     HF.slice(0, 4).forEach(function (f) { pipe('out', [[f, B3], [f, HL - 24]]); });
     HF.slice(0, 4).forEach(function (f) { pipe('ch', [[f, HL + 24], [f, B4]]); });
@@ -340,78 +413,49 @@
     }
 
     /* ---------- small objects, each standing on its own pedestal ---------- */
+    /* every object carries its own logo on top, a raised tile in its colour */
     function dDoc(g, f, l, z) {
-      box(g, f - 9, f + 13, l - 12, l + 16, z, z + 1.6, 'clay');
-      box(g, f - 11, f + 11, l - 14, l + 14, z + 1.6, z + 5, 'clay');
-      var t = flat(g, f, l, z + 5.1);
-      rect(t, -7, -9, 14, 2.2, 1, '#B5C8EA'); rect(t, -7, -4.4, 14, 2.2, 1, '#CDDAF1'); rect(t, -7, 0.2, 9, 2.2, 1, '#CDDAF1');
-      circ(t, 4.6, 8, 3.4, 'var(--c)');
+      box(g, f - 9, f + 13, l - 12, l + 16, z, z + 2, 'clay');
+      box(g, f - 11, f + 11, l - 14, l + 14, z + 2, z + 6, 'clay');
+      mark(g, f, l, z + 6, 'vision', { s: 19 });
     }
     function dCard(g, f, l, z) {
-      box(g, f - 14, f + 14, l - 9, l + 9, z, z + 3, 'clay');
-      var t = flat(g, f, l, z + 3.1);
-      rect(t, -12, -5.4, 24, 4, 0.8, '#C0CEE7'); rect(t, -12, 1.2, 9, 2, 1, '#D3DDEE');
-      rect(t, 2.4, 0.4, 9.6, 4.4, 2.2, '#D4DCEC'); circ(t, 4.7, 2.6, 1.9, '#fff');
-    }
-    function dGift(g, f, l, z) {
-      box(g, f - 8, f + 8, l - 8, l + 8, z, z + 9, 'clay');
-      box(g, f - 9, f + 9, l - 9, l + 9, z + 9, z + 12, 'clay');
-      var t = flat(g, f, l, z + 12.1);
-      rect(t, -1.6, -9, 3.2, 18, 0, 'var(--c)'); rect(t, -9, -1.6, 18, 3.2, 0, 'var(--c)');
-      face(g, 'rib', [Q(f - 9, l - 1.6, z + 12), Q(f - 9, l + 1.6, z + 12), Q(f - 9, l + 1.6, z), Q(f - 9, l - 1.6, z)]);
-      face(g, 'rib r', [Q(f - 1.6, l + 9, z + 12), Q(f + 1.6, l + 9, z + 12), Q(f + 1.6, l + 9, z), Q(f - 1.6, l + 9, z)]);
-      var b = billboard(g, f, l, z + 12);
-      el('ellipse', { 'class': 'bow', cx: -4, cy: -2.4, rx: 4, ry: 2.6, transform: 'rotate(-25 -4 -2.4)' }, b);
-      el('ellipse', { 'class': 'bow', cx: 4, cy: -2.4, rx: 4, ry: 2.6, transform: 'rotate(25 4 -2.4)' }, b);
+      box(g, f - 14, f + 14, l - 11, l + 11, z, z + 4, 'clay');
+      mark(g, f, l, z + 4, 'card', { s: 20 });
     }
     function dStack(g, f, l, z) {
       box(g, f - 11, f + 11, l - 10, l + 10, z, z + 4, 'clay');
       box(g, f - 9, f + 13, l - 8, l + 12, z + 4, z + 8, 'clay');
-      var t = flat(g, f + 2, l + 2, z + 8.1);
-      rect(t, -8, -5, 16, 2.4, 1, '#B5C8EA'); rect(t, -8, -0.4, 10, 2.4, 1, '#CDDAF1'); circ(t, 6, 5.4, 2.6, 'var(--c)');
+      mark(g, f + 2, l + 2, z + 8, 'repeat', { s: 18 });
     }
-    function pin(g, f, l, z, col, glyph) {
-      var b = billboard(g, f, l, z);
-      el('ellipse', { cx: 0, cy: 1, rx: 7, ry: 3, fill: 'url(#sh)' }, b);
-      var p = el('g', { 'class': 'bob' }, b);
-      el('path', { 'class': 'pinb', d: 'M0 0C-7 -9 -12 -13 -12 -20A12 12 0 1 1 12 -20C12 -13 7 -9 0 0Z', style: 'fill:' + col }, p);
-      var ig = el('g', { transform: 'translate(0 -20)' }, p);
-      icon(ig, glyph, 0.6);
-    }
-    /* a round badge with an icon, floating over an object, so every object says what it is */
-    function chip(g, f, l, z, glyph, ghost, r) {
-      var b = billboard(g, f, l, z), rr = r || 12.5, p = el('g', { 'class': 'bob' }, b);
-      el('circle', { 'class': 'chipb' + (ghost ? ' g' : ''), cx: 0, cy: -rr, r: rr }, p);
-      var ig = el('g', { transform: 'translate(0 ' + (-rr) + ')' }, p);
-      icon(ig, glyph, rr * 0.048, ghost ? '#9AA9C4' : 'var(--c)');
+    /* the grievance page: a red block that wants attention */
+    function dAlarm(g, f, l, z) {
+      box(g, f - 12, f + 12, l - 12, l + 12, z, z + 14, 'clay');
+      box(g, f - 9, f + 9, l - 9, l + 9, z + 14, z + 20, 'clay');
+      mark(g, f, l, z + 20, 'alert', { s: 18, h: 2 });
     }
     /* the moment library: a small card cabinet with three drawers, one per stage (VSM, VEM, VRM). It opens the Moments and path page. */
     function dLib(g, f, l, z) {
       box(g, f - 17, f + 17, l - 17, l + 17, z, z + 28, 'clay');
-      var tiers = ['#0A2F6E', '#2E7BEA', '#8FB8F3'];
+      var tiers = ['#2E394D', '#66748D', '#B2BCCB'];
       function drawers(w, x0, w0) {
         [0, 1, 2].forEach(function (i) {
           var y = 3 + i * 8.6;
-          rect(w, x0, y, w0, 7, 2.2, '#F7F9FD'); rect(w, x0, y, w0, 7, 2.2, 'none').setAttribute('stroke', '#C9D5E8');
+          rect(w, x0, y, w0, 7, 2.6, 'var(--drw)');
           rect(w, x0 + w0 / 2 - 5, y + 2.6, 10, 1.8, 0.9, tiers[i]);
           rect(w, x0 + 2.4, y + 2.2, 2.6, 2.6, 1.3, tiers[i]);
         });
       }
       drawers(wallR(g, f - 17, l + 17, z), 3, 28);
       drawers(wallL(g, f - 17, l - 17, z), 3, 28);
-      /* three cards standing up out of the top */
-      [[-9, 0], [-1, 1], [7, 2]].forEach(function (c) {
-        var t = flat(g, f + c[0], l, z + 28.2);
-        rect(t, -3, -11 - (c[1] === 1 ? 2 : 0), 6, 22 + (c[1] === 1 ? 4 : 0), 1.4, tiers[c[1]]);
-      });
-      chip(g, f, l, z + 36, 'features', false, 13);
+      mark(g, f, l, z + 28, 'features', { s: 22, h: 2 });
     }
     /* the CRM: the customer-record system the CRM agent works in. Three stacked discs, like a record store. */
     function dCrm(g, f, l, z) {
       [0, 1, 2].forEach(function (i) { cyl(g, f, l, 15, z + i * 13, z + i * 13 + 10, 'clay'); });
-      chip(g, f, l, z + 46, 'db', false, 13);
+      mark(g, f, l, z + 36, 'db', { s: 18, h: 1.8 });
     }
-    function dBot(g, f, l, z, ghost) {
+    function dBot(g, f, l, z, ghost, glyph) {
       var kind = ghost ? 'ghostbox' : 'clay';
       box(g, f - 7, f + 7, l - 7, l + 7, z, z + 3, kind);
       box(g, f - 12, f + 12, l - 12, l + 12, z + 3, z + 19, kind);
@@ -419,56 +463,45 @@
       box(g, f - 15, f - 12, l - 4, l + 4, z + 8, z + 14, kind);
       box(g, f + 12, f + 15, l - 4, l + 4, z + 8, z + 14, kind);
       var e = wallR(g, f - 9.5, l + 12, z + 15);
-      rect(e, 0, 0, 19, 9.5, 4.2, ghost ? '#CBD5E8' : '#223F7C');
+      rect(e, 0, 0, 19, 9.5, 4.2, ghost ? '#CBD5E8' : '#1E3A78');
       if (!ghost) {
         rect(e, 4.2, 2, 3.8, 4.2, 1.9, '#9CC8FF'); rect(e, 11, 2, 3.8, 4.2, 1.9, '#9CC8FF');
         el('path', { d: 'M7.600 6.900 q1.900 1.400 3.800 0', fill: 'none', stroke: '#9CC8FF', 'stroke-width': 1, 'stroke-linecap': 'round' }, e);
-        /* a tiny status light on the chest */
         var ch = wallR(g, f - 9.5, l + 12, z + 3);
         circ(ch, 15.500, 1.700, 1.100, '#7FE0A6');
       }
-      chip(g, f, l, z + 21, 'bot', ghost);
+      mark(g, f, l, z + 19, glyph || 'bot', { s: 16, h: 1.8, ghost: ghost });
     }
-    function dBubble(g, f, l, z, col, glyph, delay) {
-      var b = billboard(g, f, l, z);
-      el('ellipse', { cx: 0, cy: 1, rx: 8, ry: 3.4, fill: 'url(#sh)' }, b);
-      el('line', { 'class': 'pole', x1: 0, y1: 0, x2: 0, y2: -17 }, b);
-      var p = el('g', { 'class': 'bob', style: 'animation-delay:' + delay + 's' }, b);
-      el('rect', { 'class': 'bub', x: -16, y: -44, width: 32, height: 24, rx: 9, style: 'fill:' + col }, p);
-      el('path', { 'class': 'bub', d: 'M-4 -21.5L0 -15L4 -21.5Z', style: 'fill:' + col }, p);
-      el('rect', { x: -16, y: -44, width: 32, height: 9, rx: 4.5, fill: '#fff', opacity: 0.16 }, p);
-      var ig = el('g', { transform: 'translate(0 -32)' }, p);
-      icon(ig, glyph, 0.62);
+    /* a channel: a low white module with a coloured tile on top and a ring of its colour on the floor. The only place the channel colour lives. */
+    function dChannel(g, f, l, z, col, glyph) {
+      var c = Q(f, l, z + 0.5);
+      el('ellipse', { 'class': 'chring', cx: r1(c[0]), cy: r1(c[1]), rx: 36, ry: 20.700, style: 'stroke:' + col }, g);
+      box(g, f - 15, f + 15, l - 15, l + 15, z, z + 10, 'clay');
+      mark(g, f, l, z + 10, glyph, { s: 23, h: 3 });
     }
+
     /* the customer: a simple person avatar (shoulders and head). The shirt takes the colour of the last channel that reached her. */
     var avH = el('radialGradient', { id: 'avH', cx: 0.36, cy: 0.3, r: 0.85 }, defs);
     [[0, '#FFFFFF'], [0.6, '#F1F5FB'], [1, '#D3DEEF']].forEach(function (st) { el('stop', { offset: st[0], 'stop-color': st[1] }, avH); });
     lg('avS', 0, 0, 0, 1, [[0, '#FFFFFF', 0.30], [1, '#0A2A5E', 0.18]]);
+    defs.insertAdjacentHTML('beforeend', VRM.art.personDefs('st') +
+      '<clipPath id="stclip"><circle cx="32" cy="32" r="32"/></clipPath><radialGradient id="stbg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#F7F9FC"/><stop offset="1" stop-color="#DCE4EF"/></radialGradient>');
     function dAvatar(g, f, l, z, ghost) {
-      var b = billboard(g, f, l, z + 1), a = el('g', { 'class': ghost ? 'av avg' : 'av' }, b);
-      var body = 'M-22 0 C-22 -15 -12 -24.500 0 -24.500 C12 -24.500 22 -15 22 0 Z';
-      a.setAttribute('transform', 'scale(1.18)');
-      /* long hair falls behind the shoulders */
-      el('path', { 'class': 'avr', d: 'M-14.500 -40 C-16.500 -57 -7 -60.500 0 -60.500 C7 -60.500 16.500 -57 14.500 -40 C17 -31 19 -20 17.500 -9 C10 -6.500 -10 -6.500 -17.500 -9 C-19 -20 -17 -31 -14.500 -40 Z' }, a);
-      el('path', { 'class': 'avb', d: body }, a);
+      /* a round portrait standing on the pedestal, the same drawing as the profile card */
+      var b = billboard(g, f, l, z + 1), a = el('g', { 'class': ghost ? 'av avg' : 'av', transform: 'translate(0 -31) scale(0.97) translate(-32 -32)' }, b);
+      el('circle', { 'class': 'avbg', cx: 32, cy: 32, r: 32, fill: 'url(#stbg)' }, a);
+      var c = el('g', { 'clip-path': 'url(#stclip)' }, a);
+      c.innerHTML = VRM.art.personShapes('st');
       if (!ghost) {
-        el('path', { d: body, style: 'fill:url(#avS)' }, a);
-        /* a soft neckline and a small pendant */
-        el('path', { d: 'M-8 -24 Q0 -14 8 -24', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, a);
-        el('circle', { cx: 0, cy: -15.500, r: 1.6, fill: '#fff', 'fill-opacity': 0.9 }, a);
+        /* the kurta takes a tint of the last channel that reached her */
+        var t = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        t.setAttribute('class', 'avt'); t.setAttribute('d', 'M6 64C6 52.500 16.500 46.500 32 46.500S58 52.500 58 64z');
+        c.insertBefore(t, c.children[2]);
       }
-      el('rect', { 'class': 'avn', x: -4.5, y: -31, width: 9, height: 9, rx: 3 }, a);
-      el('ellipse', { 'class': 'avh', cx: 0, cy: -39.500, rx: 11.500, ry: 13 }, a);
-      /* a fringe swept to one side */
-      el('path', { 'class': 'avr', d: 'M-12 -41 C-12.500 -53 12.500 -53 12 -41 C8.500 -46.500 2.500 -50 -2 -49 C-5.500 -46.500 -9 -43.500 -12 -41 Z' }, a);
+      el('circle', { 'class': 'avring', cx: 32, cy: 32, r: 31.200, fill: 'none' }, a);
       if (ghost) return;
-      /* calm closed eyes, a small smile, a hint of colour in the cheeks */
-      el('path', { d: 'M-6.200 -38 q2.200 2 4.400 0 M1.800 -38 q2.200 2 4.400 0', fill: 'none', stroke: '#4B5A7C', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, a);
-      el('path', { d: 'M-2.600 -32.200 q2.600 2.200 5.200 0', fill: 'none', stroke: '#C27A84', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, a);
-      el('circle', { cx: -7.800, cy: -34.500, r: 2.600, fill: '#FF9DAA', 'fill-opacity': 0.28 }, a);
-      el('circle', { cx: 7.800, cy: -34.500, r: 2.600, fill: '#FF9DAA', 'fill-opacity': 0.28 }, a);
-      var og = el('g', { 'class': 'ok', transform: 'translate(28 -68)' }, b);
-      circ(og, 0, 0, 9, '#1FAF5A');
+      var og = el('g', { 'class': 'ok', transform: 'translate(26 -50)' }, b);
+      circ(og, 0, 0, 9, '#469364');
       el('path', { d: 'M-4 .5L-1.2 3.3L4.2 -2.6', fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, og);
     }
 
@@ -477,14 +510,15 @@
     function spec(zone, id, f, l, o) { specs.push({ zone: zone, id: id, f: f, l: l, o: o }); }
     ML.forEach(function (l, i) {
       spec(zMom, 'm' + i, MF, l, { k: 'mom', c: i === 3 ? RED : BLUE, h: [8, 6, 12, 36][i], click: i,
-        draw: [function (g, f2, l2, z) { dDoc(g, f2, l2, z); chip(g, f2, l2, z + 9, 'vision'); }, function (g, f2, l2, z) { dCard(g, f2, l2, z); chip(g, f2, l2, z + 7, 'card'); }, function (g, f2, l2, z) { dStack(g, f2, l2, z); chip(g, f2, l2, z + 10, 'repeat'); }, function (g, f2, l2, z) { pin(g, f2, l2, z, RED, 'alert'); }][i] });
+        draw: [dDoc, dCard, dStack, dAlarm][i] });
     });
-    AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3); } }); });
+    var AG = ['shield', 'wallet', 'repeat', 'phone'];
+    AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3, AG[i]); } }); });
     /* VRM starts the CRM agent, and the CRM agent makes the change in the CRM itself */
-    spec(zAgt, 'a4', CAF, AL, { k: 'agt', c: BLUE, h: 36, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, false); } });
-    spec(zAgt, 'crm', CRMF, AL, { k: 'crm', c: BLUE, h: 58, hw: 21, draw: dCrm, cap: 'CRM' });
-    spec(zMom, 'lib', -140, -240, { k: 'lib', c: BLUE, h: 46, hw: 24, draw: dLib, href: '#/moments', cap: 'Moment library ›' });
-    HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
+    spec(zAgt, 'a4', CAF, AL, { k: 'agt', c: BLUE, h: 36, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, false, 'bolt'); } });
+    spec(zAgt, 'crm', CRMF, CRML, { k: 'crm', c: SLATE, h: 58, hw: 21, draw: dCrm, cap: 'CRM' });
+    spec(zMom, 'lib', LF, LL, { k: 'lib', c: SLATE, h: 46, hw: 24, draw: dLib, href: '#/moments', cap: 'Moment library ›' });
+    HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dChannel(g, f2, l2, z, CHC[i], CHI[i]); } }); });
     spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 54, hw: 21, draw: dAvatar, cap: 'Customer' });
     spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 54, hw: 21, ghost: true, draw: function (g, f, l, z) { dAvatar(g, f, l, z, true); }, cap: 'Control group' });
     var DEFCAP = { m0: 'Surrender value', m1: 'Auto-debit off', m2: 'Calls twice', m3: 'Grievance page', a0: 'Policy review', a1: 'Auto-debit', a2: 'Repeat contact', a3: 'Voice bot', a4: 'CRM agent', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
@@ -517,10 +551,10 @@
       }
     });
 
-    /* channel key (top right, fixed to the frame, not to the camera) */
+    /* channel key: top-left of the frame (fixed to the frame, not to the camera) */
     (function () {
-      var x0 = 300, y0 = -176;
-      el('rect', { 'class': 'keybg', x: x0 - 16, y: y0 - 34, width: 118, height: 136, rx: 14 }, gHud);
+      var x0 = -378, y0 = -172;
+      el('rect', { 'class': 'keybg', x: x0 - 16, y: y0 - 34, width: 118, height: 134, rx: 14 }, gHud);
       txt(gHud, 'CHANNELS', { x: x0, y: y0 - 14, 'class': 'gt-h' });
       CHK.forEach(function (k, i) {
         var y = y0 + 6 + i * 19;
@@ -532,7 +566,7 @@
     /* ---------- what each slide keeps in view: everything else is taken away, not just faded ---------- */
     var dim = {
       tower: [gTowerW], found: [gFoundA, gFoundB], deco: [gDeco], net: [gNet],
-      pad_m: [padM], pad_a: [padA], pad_h: [padH], pad_u: [padU], pad_x: [padX]
+      pad_m: [padM], pad_a: [padA], pad_h: [padH], pad_u: [padU], pad_x: [padX], pad_s: [padS], pad_l: [padL]
     };
     Object.keys(nodes).forEach(function (k) { dim[k] = [nodes[k].g]; });
     factG.forEach(function (g, i) { dim['f' + i] = [g]; });
@@ -605,7 +639,7 @@
     var rM = function (i) { return [[MF + 24, ML[i]], [B1, ML[i]], [B1, 0], [-ED, 0]]; };
     var agF = function (j) { return j === 4 ? CAF : AF[j]; };
     var rA = function (j) { return [[0, ED], [0, B2], [agF(j), B2], [agF(j), AL - 24]]; };
-    var rK = function () { return [[CAF - 24, AL], [CRMF + 26, AL]]; };
+    var rK = function () { return [[CAF + 24, AL], [CRMF - 26, AL]]; };
     var rC = function (j, k) { return [[AF[j], AL + 24], [AF[j], B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rH = function (k) { return [[0, ED], [0, B3], [HF[k], B3], [HF[k], HL - 24]]; };
     var rE = function (k) { return [[HF[k], HL + 24], [HF[k], B4], [UF, B4], [UF, UL - 24]]; };
@@ -616,7 +650,19 @@
     var waiters = [];
     var cam = { x: 0, y: 0, s: 1 }, camT = { x: 0, y: 0, s: 1 }, camOn = true;
     var CX = VB.x + VB.w / 2, CY = VB.y + VB.h / 2;
-    function applyCam() { camG.setAttribute('transform', 'translate(' + r1(CX - cam.s * cam.x) + ' ' + r1(CY - cam.s * cam.y) + ') scale(' + cam.s.toFixed(4) + ')'); }
+    function camStr(c) { return 'translate(' + r1(CX - c.s * c.x) + ' ' + r1(CY - c.s * c.y) + ') scale(' + c.s.toFixed(4) + ')'; }
+    var bake = { x: 0, y: 0, s: 1 }, fW = 0, fH = 0;
+    function applyCam(moving) {
+      camG.setAttribute('transform', camStr(cam));
+      if (!moving) { camF.setAttribute('transform', camStr(cam)); floorSvg.style.transform = ''; bake = { x: cam.x, y: cam.y, s: cam.s }; fW = 0; return; }
+      /* while gliding, the floor is only moved and scaled as a finished picture (no repaint); it is redrawn sharp when the camera lands */
+      if (!fW) { var rc = svg.getBoundingClientRect(); fW = rc.width; fH = rc.height; }
+      var r = cam.s / bake.s, tbx = CX - bake.s * bake.x, tby = CY - bake.s * bake.y;
+      var dx = (CX - cam.s * cam.x) - r * tbx, dy = (CY - cam.s * cam.y) - r * tby;
+      var k = Math.min(fW / VB.w, fH / VB.h), ox = (fW - VB.w * k) / 2, oy = (fH - VB.h * k) / 2;
+      var X = ox * (1 - r) + k * (r * VB.x + dx - VB.x), Y = oy * (1 - r) + k * (r * VB.y + dy - VB.y);
+      floorSvg.style.transform = 'matrix(' + r.toFixed(5) + ',0,0,' + r.toFixed(5) + ',' + X.toFixed(2) + ',' + Y.toFixed(2) + ')';
+    }
     function frame(t) {
       var rdt = Math.min(80, t - last), dt = rdt; last = t;
       if (!paused && visible && !document.hidden) vt += dt;
@@ -629,9 +675,13 @@
       }
       /* the camera glides on its own clock, so it keeps moving even when the story is paused */
       var dx = camT.x - cam.x, dy = camT.y - cam.y, ds = camT.s - cam.s;
-      if (Math.abs(dx) + Math.abs(dy) + Math.abs(ds) * 200 > 0.02) {
+      var gap = Math.abs(dx) + Math.abs(dy) + Math.abs(ds) * 200;
+      if (gap > 0.4) {
         var k = 1 - Math.exp(-rdt / 420);
-        cam.x += dx * k; cam.y += dy * k; cam.s += ds * k; applyCam();
+        cam.x += dx * k; cam.y += dy * k; cam.s += ds * k; applyCam(true);
+      } else if (gap > 0) {
+        /* under half a pixel left: land exactly and stop repainting, instead of creeping for seconds */
+        cam.x = camT.x; cam.y = camT.y; cam.s = camT.s; applyCam();
       }
       if (!dead) raf = requestAnimationFrame(frame);
     }
@@ -654,6 +704,12 @@
     }
     function kz() { return 1 / Math.pow(camT.s, 0.75); }
     var panLeft = 0;
+    /* on a phone the picture scrolls sideways: keep the channel key pinned to the visible part */
+    function pinKey() {
+      if (!wrap || camOn || wrap.scrollWidth <= wrap.clientWidth + 4) { gHud.removeAttribute('transform'); return; }
+      gHud.setAttribute('transform', 'translate(' + r1(wrap.scrollLeft / (wrap.scrollWidth / VB.w)) + ' 0)');
+    }
+    if (wrap) { wrap.addEventListener('scroll', pinKey, { passive: true }); window.addEventListener('resize', pinKey); }
     function visBounds() {
       if (!camOn && wrap && wrap.scrollWidth > wrap.clientWidth + 4) {
         var sc = wrap.scrollWidth / VB.w, x0 = VB.x + panLeft / sc;
@@ -876,7 +932,7 @@
         await sendRoute(rA(4), { red: red, speed: 230 }); if (!alive()) return;
         await sendRoute(rK(), { red: red, speed: 120 }); if (!alive()) return;
         nodeOn('crm', s.crm, { red: red });
-        ping(CRMF, AL, red ? RED : BLUE);
+        ping(CRMF, CRML, red ? RED : BLUE);
         await W(1900);
       }
     }
@@ -1020,10 +1076,10 @@
     /* the world, one slide at a time. show = in full view; faded = a hint of what comes later; everything else is taken away.
        routes = the grooves drawn for the slide; caps = which objects carry a name; cam = where the camera looks. */
     var ALLN = ['m0', 'm1', 'm2', 'm3', 'a0', 'a1', 'a2', 'a3', 'c0', 'c1', 'c2', 'c3', 'c4', 'cust'];
-    var FULL = ['found', 'tower', 'pad_m', 'lib', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'a4', 'crm', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
+    var FULL = ['found', 'tower', 'pad_l', 'pad_s', 'pad_m', 'lib', 'm0', 'm1', 'm2', 'm3', 'pad_a', 'a0', 'a1', 'a2', 'a3', 'a4', 'crm', 'pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust', 'net'];
     function capsOf(list, more) { var o = {}; list.forEach(function (k) { o[k] = true; }); for (var k in more) o[k] = more[k]; return o; }
     function look(f, l, z, s) { var p = Q(f, l, z || 0); return { x: p[0], y: p[1], s: s }; }
-    var WHOLE = { x: CX, y: CY, s: 1 };
+    var WHOLE = { x: CX - 20, y: CY + 13, s: 1.1 };
     var MODES = {
       intro:    { show: FULL, faded: [], caps: { lib: true, crm: true }, routes: null, title: true, legend: true, cam: WHOLE, run: iterIntro },
       problem:  { show: ['pad_h', 'c0', 'c1', 'c2', 'c3', 'pad_u', 'cust'], faded: [], caps: { c0: 'Collections', c1: 'Welcome', c2: 'Renewals', c3: { t: 'Service', a: 'start', dx: 34, dy: -24 }, cust: 'Madhuri' },
@@ -1051,7 +1107,7 @@
     MODES.moments  = { show: ['found', 'tower', 'pad_m', 'm0', 'm1', 'm2', 'm3'], faded: [], caps: {}, routes: [rM(0), rM(1), rM(2), rM(3)], title: false, legend: false, cam: look(-70, 20, 26, 1.25), run: idle };
     MODES.showcase = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };
     MODES.brain    = { show: ['found', 'tower'], faded: [], caps: {}, routes: null, title: true, legend: false, cam: look(0, 34, 62, 1.5), run: idle };
-    MODES.after    = { show: ['found', 'tower', 'pad_a', 'a4', 'crm'].concat(HUBS), faded: [], caps: { a4: true, crm: true }, routes: [rA(4), rK(), rE(0), rE(1), rE(2), rE(3), rE(4)], title: false, legend: false, cam: { x: 95, y: 72, s: 1.05 }, run: idle };
+    MODES.after    = { show: ['found', 'tower', 'pad_a', 'pad_s', 'a4', 'crm'].concat(HUBS), faded: ['a0', 'a1', 'a2', 'a3'], caps: { a4: true, crm: true }, routes: [rA(4), rK(), rE(0), rE(1), rE(2), rE(3), rE(4)], title: false, legend: false, cam: { x: 95, y: 72, s: 1.05 }, run: idle };
     MODES.inbound  = { show: HUBS, faded: [], caps: {}, routes: [rE(0), rE(1), rE(2), rE(3)], title: false, legend: false, cam: look(-8, 310, 24, 1.45), run: idle };
     MODES.learn    = { show: ['found', 'tower', 'pad_u', 'cust', 'pad_x', 'ctl'], faded: [], caps: {}, routes: [rW(UF), rW(XF)], title: false, legend: false, cam: look(-4, 175, 28, 1.12), run: idle };
     MODES.path     = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };
@@ -1127,8 +1183,18 @@
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(stageEl);
     }
 
+    /* soft shadows without a blur filter: each shadow is drawn three times, widest and faintest first. Cheap to repaint while the camera moves. */
+    Array.prototype.forEach.call(svg.querySelectorAll('.sh'), function (g) {
+      Array.prototype.slice.call(g.childNodes).forEach(function (p) {
+        if (p.tagName !== 'polygon') return;
+        [2, 1].forEach(function (n) { var c = p.cloneNode(false); c.setAttribute('class', 'sdw s' + n); g.insertBefore(c, p); });
+        p.setAttribute('class', 'sdw s0');
+      });
+    });
     window.__vrm = { choose: choose, count: SC.length, mode: mode };
+    setPal('grey');
     return {
+      palette: setPal,
       refresh: function () { syncPause(); mode(cur); },
       mode: mode,
       pause: pause,

@@ -96,7 +96,8 @@
          the world scales up and fades, and the inside view scales up out of the same spot. Leaving does it in reverse. Slides never advance on their own. */
       var art = $('#stage', el), host = $('#vpanel', el), isoWrap = $('#isoWrap', el), navEl = $('.sty-nav', el), panelT = 0, fitT = [];
       var base = { paused: function () { return !playing; }, hold: function () {}, calm: function () { return !!(VRM.motion && VRM.motion.calm()); } };
-      var phone = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
+      var phone = window.matchMedia ? window.matchMedia('(max-width:640px)') : { matches: false };
+      var stacked = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
       var rowMax = function () { return root.clientHeight - navEl.offsetHeight - 6; };
       /* the views are drawn for a box about 766px wide; on narrower or wider screens the whole view is scaled, so it always reads as the same layout */
       var Z = 1;
@@ -104,6 +105,7 @@
       /* the box keeps one size on every slide, so the picture never jumps */
       function sizeBox() {
         if (phone.matches) { art.style.height = ''; setZ(1); return; }
+        if (stacked.matches) { art.style.height = ''; setZ(Math.max(0.7, Math.min(1.25, (art.clientWidth - 24) / 766))); return; }
         var nat = isoWrap.offsetHeight + layers.offsetHeight;
         art.style.height = Math.max(nat, Math.min(rowMax(), Math.round(art.clientWidth * 0.8))) + 'px';
         setZ(Math.max(0.7, Math.min(1.25, (art.clientWidth - 24) / 766)));
@@ -129,18 +131,16 @@
       var zoomed = false, clearT = 0, seen = {};
       var pri = $('#snext', el);
       function canZoom() { return !!SL[i].panel && !phone.matches; }
-      function step() {
-        if (zoomed) return ['zout', 'Zoom out'];
-        if (canZoom() && !seen[i]) return ['zin', 'Zoom in'];
-        return ['next', i === 0 ? 'Start the story' : 'Next'];
-      }
+      /* one button, always "Next": the first Next opens the inside view, the next one moves on. Back retraces the same steps. */
+      function hasStep() { return (canZoom() && !seen[i] && !zoomed) || i < last; }
+      function step() { return ['next', 'Next']; }
       function zoomUi() {
         art.classList.toggle('can-zoom', canZoom());
         var st = step();
         pri.innerHTML = '<span>' + st[1] + '</span>' + ic(st[0], 17);
-        pri.setAttribute('aria-label', st[1] === 'Zoom in' ? 'Zoom in to see inside' : st[1] === 'Zoom out' ? 'Zoom out to the whole picture' : st[1]);
-        pri.classList.toggle('zm', st[0] !== 'next');
-        pri.disabled = (st[0] === 'next' && i === last);
+        pri.setAttribute('aria-label', 'Next');
+        pri.classList.remove('zm');
+        pri.disabled = !hasStep();
       }
       function zoomIn(id) {
         var pid = id || SL[i].panel;
@@ -167,7 +167,7 @@
       }
       /* the primary button, and the right arrow key */
       function advance() {
-        if (zoomed) zoomOut();
+        if (zoomed) next();
         else if (canZoom() && !seen[i]) zoomIn();
         else next();
       }

@@ -1,5 +1,6 @@
-/* Page 2: the 34 moments and the path, on one screen. Three stage cards on top (VSM, VEM, VRM), every moment below by life stage,
-   and a strip at the bottom that says what the picked moment needs to go live. */
+/* Page 2: the 34 moments and the path. Three columns, one per stage (VSM, VEM, VRM).
+   Each moment sits under the stage it goes live in, grouped by where it falls in a customer's life.
+   Select a moment and it opens in place: who it reaches, and what it needs before it can go live. */
 (function () {
   'use strict';
   var $ = VRM.$, $$ = VRM.$$, ic = VRM.ic, esc = VRM.esc;
@@ -20,78 +21,81 @@
     m.ch.slice(0, 2).map(function (c) { return CHN[c]; }).concat([FAMN[m.f], TIERN[m.t]]).forEach(function (n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } });
     return out;
   }
-  function dots(m) { return m.ch.map(function (c) { return '<b style="background:' + VRM.CH[c].color + '" title="' + esc(VRM.CH[c].short) + '"></b>'; }).join(''); }
+  function dots(m) { return m.ch.map(function (c) { return '<b style="background:' + VRM.CH[c].color + '"></b>'; }).join(''); }
 
-  /* ten cells: the eight life stages, then the moments the customer starts, then the ones that wait for her own AI */
-  function cells() {
-    var out = STAGES.map(function (s, i) { return { h: s, n: String(i + 1), list: M.filter(function (m) { return m.st === i; }) }; });
-    out.push({ h: 'Customer asks', n: '', ico: 'chat', sub: 'any time', list: M.filter(function (m) { return m.f === 'ask'; }) });
-    out.push({ h: 'Her own AI asks', n: '', ico: 'link', sub: 'later', fut: true, list: M.filter(function (m) { return m.f === 'ai'; }) });
-    return out;
+  /* the groups inside a column: the eight life stages in order, then what the customer starts, then what waits for her own AI */
+  var GROUPS = STAGES.map(function (s, i) { return { h: s, has: function (m) { return m.st === i; } }; });
+  GROUPS.push({ h: 'Customer asks', sub: 'any time', has: function (m) { return m.f === 'ask'; } });
+  GROUPS.push({ h: 'Her own AI asks', sub: 'later', fut: true, has: function (m) { return m.f === 'ai'; } });
+
+  function item(m) {
+    var T = TIERS[m.t], st = m.st >= 0 ? STAGES[m.st] : (m.fut ? 'Later' : 'Any time');
+    var tags = [];
+    if (m.pilot) tags.push('In the VSM pilot');
+    if (m.bot) tags.push('A bot does this today');
+    if (m.fut) tags.push('Not live today');
+    if (m.hero) tags.push('The moment on the Vision page');
+    return '<div class="mm-i" data-id="' + m.id + '">' +
+      '<button type="button" class="mm-p" aria-expanded="false" aria-controls="mx-' + m.id + '" title="' + esc(m.n) + '">' +
+        '<span class="mm-n">' + esc(m.s) + '</span><span class="mm-d">' + dots(m) + '</span><span class="mm-v">' + ic('next', 14) + '</span></button>' +
+      '<div class="mm-x" id="mx-' + m.id + '"><div class="mm-xi"><div class="mm-xb">' +
+        '<h3>' + esc(m.n) + '</h3>' +
+        '<p class="mm-xm">' + esc(FAMS[m.f].n) + ' · ' + esc(st) + '</p>' +
+        (m.ch.length ? '<div><h5>Reaches by</h5><div class="mm-cl">' + m.ch.map(function (c) { return VRM.chip(c); }).join('') + '</div></div>' : '') +
+        '<div><h5>Needs to go live</h5><ul class="mm-nl">' + needs(m).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
+        (tags.length ? '<div class="mm-tgs">' + tags.map(function (t) { return '<span class="mm-tg">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+      '</div></div></div></div>';
   }
 
   VRM.pages.moments = {
-    nav: 'Moments and path', icon: 'features', title: 'Moments and path', noHead: true,
+    nav: 'Moments and path', short: 'Moments', icon: 'features', title: 'Moments and path', noHead: true,
     mount: function (el) {
-      var total = M.length, cum = 0, k = 0;
-      var own = {};
-      PATH.forEach(function (p) { own[p.t] = M.filter(function (m) { return m.t === p.t; }); });
-
-      var stages = PATH.map(function (p) {
-        var n = own[p.t].length, later = own[p.t].filter(function (m) { return m.fut; }).length;
-        cum += n;
+      var total = M.length, cum = 0;
+      var cols = PATH.map(function (p) {
+        var own = M.filter(function (m) { return m.t === p.t; });
+        var later = own.filter(function (m) { return m.fut; }).length;
+        cum += own.length;
         var T = TIERS[p.t];
-        return '<button type="button" class="mm-st" data-t="' + p.t + '" style="--tc:' + T.c + ';--w:' + (cum / total * 100).toFixed(1) + '%" aria-pressed="false">' +
-          '<span class="mm-sh"><b>' + T.code + '</b><em>' + esc(p.name) + '</em></span>' +
-          '<span class="mm-sl">' + esc(p.line) + '</span>' +
-          '<span class="mm-sf"><span class="mm-bar"><i></i></span><span><b>' + n + '</b> new' + (later ? ' (' + later + ' later)' : '') + ' · ' + cum + ' of ' + total + '</span></span>' +
-        '</button>';
-      }).join('<span class="mm-ar" aria-hidden="true">' + ic('next', 16) + '</span>');
-
-      var grid = cells().map(function (c) {
-        return '<section class="mm-c' + (c.fut ? ' fut' : '') + '"><h5>' + (c.n ? '<i>' + c.n + '</i>' : ic(c.ico, 13)) + '<span>' + esc(c.h) + '</span>' + (c.sub ? '<em>' + c.sub + '</em>' : '') + '</h5>' +
-          c.list.map(function (m) {
-            return '<button type="button" class="mm-p" data-id="' + m.id + '" data-t="' + m.t + '" style="--tc:' + TIERS[m.t].c + ';--d:' + (k++ * 26) + 'ms" title="' + esc(m.n) + '">' +
-              '<i class="mm-m"></i><span class="mm-n">' + esc(m.s) + '</span><span class="mm-d">' + dots(m) + '</span></button>';
-          }).join('') + '</section>';
+        var groups = GROUPS.map(function (g) {
+          var list = own.filter(g.has);
+          if (!list.length) return '';
+          return '<div class="mm-g' + (g.fut ? ' fut' : '') + '"><h5>' + esc(g.h) + (g.sub ? '<em>' + g.sub + '</em>' : '') + '</h5>' + list.map(item).join('') + '</div>';
+        }).join('');
+        return '<section class="mm-col" style="--tc:' + T.c + '" aria-label="' + T.code + ', ' + esc(p.name) + '">' +
+          '<header class="mm-ch">' +
+            '<span class="mm-sh"><b>' + T.code + '</b><em>' + esc(p.name) + '</em></span>' +
+            '<span class="mm-sl">' + esc(p.line) + '</span>' +
+            '<span class="mm-sf"><span class="mm-bar"><i style="width:' + (cum / total * 100).toFixed(1) + '%"></i></span>' +
+              '<span><b>' + own.length + '</b> new' + (later ? ' (' + later + ' later)' : '') + ' · ' + cum + ' of ' + total + '</span></span>' +
+          '</header><div class="mm-gs">' + groups + '</div></section>';
       }).join('');
 
-      var chkey = ['voice', 'wa', 'sms', 'mail', 'human'].map(function (c) { return '<li><b style="background:' + VRM.CH[c].color + '"></b>' + esc(VRM.CH[c].short) + '</li>'; }).join('');
-      var DEF = '<div class="mm-dd"><p>Pick a stage or a moment.</p><span>Each moment is a trigger and a playbook. The dots show the channels it can use.</span></div><ul class="mm-key">' + chkey + '</ul>';
-
+      var key = ['voice', 'wa', 'sms', 'mail', 'human'].map(function (c) { return '<li><b style="background:' + VRM.CH[c].color + '"></b>' + esc(VRM.CH[c].short) + '</li>'; }).join('');
       el.innerHTML =
         '<div class="mm" id="mm">' +
-          '<header class="mm-h"><div><p class="mm-e">Moments and path</p><h1>34 moments, going live in three stages</h1></div>' +
-          '<p class="mm-s">VSM proves one. VEM adds the calendar. VRM adds behaviour.</p></header>' +
-          '<div class="mm-path">' + stages + '</div>' +
-          '<div class="mm-grid" data-hot="">' + grid + '</div>' +
-          '<footer class="mm-f" id="mmf" aria-live="polite">' + DEF + '</footer>' +
+          '<header class="mm-h"><div>' +
+            '<p class="sty-e">Moments and path</p>' +
+            '<h1 class="sty-h">34 moments, going live in three stages</h1>' +
+            '<p class="sty-p">VSM proves one. VEM adds the calendar. VRM adds behaviour.</p>' +
+          '</div><div class="mm-side"><ul class="mm-key" aria-label="Channel colours">' + key + '</ul><p class="mm-hint">Select a moment to see what it needs.</p></div></header>' +
+          '<div class="mm-board">' + cols + '</div>' +
         '</div>';
 
-      var root = $('#mm', el), gridEl = $('.mm-grid', el), foot = $('#mmf', el), sts = $$('.mm-st', el), pills = $$('.mm-p', el), selP = null, hot = '';
-      function setHot(t) {
-        hot = t || '';
-        gridEl.setAttribute('data-hot', hot);
-        sts.forEach(function (b) { var on = b.getAttribute('data-t') === hot; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      var items = $$('.mm-i', el), openItem = null;
+      function setOpen(it, on) {
+        it.classList.toggle('open', on);
+        $('.mm-p', it).setAttribute('aria-expanded', on ? 'true' : 'false');
       }
-      function detail(m) {
-        var T = TIERS[m.t], st = m.st >= 0 ? STAGES[m.st] : (m.fut ? 'Later' : 'Any time');
-        foot.innerHTML =
-          '<div class="mm-dt"><span class="mm-tag" data-t="' + m.t + '" style="--tc:' + T.c + '">' + T.code + '</span><div><h3>' + esc(m.n) + '</h3><p>' + esc(FAMS[m.f].n) + ' · ' + esc(st) + (m.fut ? ' · not live today' : '') + '</p></div></div>' +
-          (m.ch.length ? '<div class="mm-dc"><h5>Reaches by</h5><ul>' + m.ch.map(function (c) { return '<li><b style="background:' + VRM.CH[c].color + '"></b>' + esc(VRM.CH[c].short) + '</li>'; }).join('') + '</ul></div>' : '') +
-          '<div class="mm-dn"><h5>Needs to go live</h5><ul>' + needs(m).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
+      function toggle(it) {
+        var was = it === openItem;
+        if (openItem) setOpen(openItem, false);
+        openItem = was ? null : it;
+        if (openItem) setOpen(openItem, true);
       }
-      function pick(p) {
-        if (selP) selP.classList.remove('sel');
-        if (selP === p) { selP = null; foot.innerHTML = DEF; return; }
-        selP = p; p.classList.add('sel');
-        detail(M.filter(function (x) { return x.id === p.getAttribute('data-id'); })[0]);
-      }
-      pills.forEach(function (p) { p.addEventListener('click', function () { pick(p); }); });
-      sts.forEach(function (b) { b.addEventListener('click', function () { var t = b.getAttribute('data-t'); setHot(t === hot ? '' : t); }); });
-      function key(e) { if (e.key === 'Escape') { setHot(''); if (selP) pick(selP); } }
-      document.addEventListener('keydown', key);
-      return function () { document.removeEventListener('keydown', key); };
+      items.forEach(function (it) { $('.mm-p', it).addEventListener('click', function () { toggle(it); }); });
+      function key2(e) { if (e.key === 'Escape' && openItem) toggle(openItem); }
+      document.addEventListener('keydown', key2);
+      return function () { document.removeEventListener('keydown', key2); };
     }
   };
 })();

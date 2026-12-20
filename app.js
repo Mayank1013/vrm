@@ -12,7 +12,7 @@
   /* nav */
   nav.innerHTML = order.map(function (id) {
     var p = VRM.pages[id];
-    return '<a href="#/' + id + '" data-id="' + id + '">' + VRM.ic(p.icon, 20) + '<span>' + p.nav + '</span></a>';
+    return '<a href="#/' + id + '" data-id="' + id + '" title="' + p.nav + '" aria-label="' + p.nav + '">' + VRM.ic(p.icon, 20) + '<span class="n-l">' + p.nav + '</span><span class="n-s" aria-hidden="true">' + (p.short || p.nav) + '</span></a>';
   }).join('');
 
   function closeMenu() { side.classList.remove('open'); document.body.classList.remove('menu-open'); }

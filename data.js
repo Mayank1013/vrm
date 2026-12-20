@@ -5,12 +5,12 @@ window.VRM = window.VRM || { pages: {} };
 
   /* One fixed colour per channel, used everywhere in the app. */
   VRM.CH = {
-    voice: { name: 'AI voice call', short: 'Voice', color: '#1E88E5', tint: '#E3F1FD', icon: 'mic' },
-    wa:    { name: 'WhatsApp', short: 'WhatsApp', color: '#1FAF5A', tint: '#E4F6EB', icon: 'chat' },
-    sms:   { name: 'SMS', short: 'SMS', color: '#E39A00', tint: '#FFF2D6', icon: 'sms' },
-    mail:  { name: 'Email', short: 'Email', color: '#7C5CFF', tint: '#EEEAFF', icon: 'mail' },
-    push:  { name: 'App push', short: 'Push', color: '#0E9F96', tint: '#DCF4F2', icon: 'bell' },
-    human: { name: 'Human call-back', short: 'Human', color: '#D93A8C', tint: '#FCE6F1', icon: 'person' },
+    voice: { name: 'AI voice call', short: 'Voice', color: '#367CA6', tint: '#E7F2FA', icon: 'mic' },
+    wa:    { name: 'WhatsApp', short: 'WhatsApp', color: '#469364', tint: '#E8F4EB', icon: 'chat' },
+    sms:   { name: 'SMS', short: 'SMS', color: '#C2964D', tint: '#F6EFE5', icon: 'sms' },
+    mail:  { name: 'Email', short: 'Email', color: '#6E5AA4', tint: '#F1EEFA', icon: 'mail' },
+    push:  { name: 'App push', short: 'Push', color: '#2E8A87', tint: '#E5F4F3', icon: 'bell' },
+    human: { name: 'Human call-back', short: 'Human', color: '#AE5367', tint: '#FBECEE', icon: 'person' },
     alert: { name: 'Leadership alert', short: 'Alert', color: '#E31E24', tint: '#FDE7E8', icon: 'alert' }
   };
   VRM.CH_ORDER = ['voice', 'wa', 'sms', 'mail', 'push', 'human', 'alert'];

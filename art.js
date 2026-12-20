@@ -19,32 +19,46 @@ window.VRM = window.VRM || { pages: {} };
         '<path d="M26 26.500c1-.8 2.200-.8 3.200-.1M34.800 26.400c1-.7 2.200-.7 3.200.1" fill="none" stroke="#2A2233" stroke-width="1.300" stroke-linecap="round"/>' +
         '<circle cx="27.800" cy="29" r="1.200" fill="#2A2233"/><circle cx="36.200" cy="29" r="1.200" fill="#2A2233"/>' +
         '<path d="M28.500 34.500q3.500 2.800 7 0" fill="none" stroke="#9A4D3A" stroke-width="1.400" stroke-linecap="round"/>' +
-        '<path d="M20.500 29c0-9 4-14.500 11.500-14.500S43.500 20 43.500 29" fill="none" stroke="#D93A8C" stroke-width="2.600" stroke-linecap="round"/>' +
-        '<rect x="17.500" y="26.500" width="5" height="9" rx="2.500" fill="#D93A8C"/><rect x="41.500" y="26.500" width="5" height="9" rx="2.500" fill="#D93A8C"/>' +
-        '<path d="M43.500 33c0 7-5 10.500-11 10.500" fill="none" stroke="#D93A8C" stroke-width="2" stroke-linecap="round"/><circle cx="31.500" cy="43.500" r="2.200" fill="#D93A8C"/>';
+        '<path d="M20.500 29c0-9 4-14.500 11.500-14.500S43.500 20 43.500 29" fill="none" stroke="#AE5367" stroke-width="2.600" stroke-linecap="round"/>' +
+        '<rect x="17.500" y="26.500" width="5" height="9" rx="2.500" fill="#AE5367"/><rect x="41.500" y="26.500" width="5" height="9" rx="2.500" fill="#AE5367"/>' +
+        '<path d="M43.500 33c0 7-5 10.500-11 10.500" fill="none" stroke="#AE5367" stroke-width="2" stroke-linecap="round"/><circle cx="31.500" cy="43.500" r="2.200" fill="#AE5367"/>';
       return '<svg class="art-av" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + c + '"><circle cx="32" cy="32" r="32"/></clipPath>' +
         '<linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F3F8F"/><stop offset="1" stop-color="#0A2F6E"/></linearGradient></defs>' +
-        '<circle cx="32" cy="32" r="32" fill="#FCE6F1"/><g clip-path="url(#' + c + ')">' + body + '</g></svg>';
+        '<circle cx="32" cy="32" r="32" fill="#FBECEE"/><g clip-path="url(#' + c + ')">' + body + '</g></svg>';
     }
-    /* customer: long dark hair, a blue top, a small bindi */
-    body =
-      '<path d="M15 66c-1-24 0-40 6-46 3-5 7-8 11-8s8 3 11 8c6 6 7 22 6 46z" fill="#1F2230"/>' +
-      '<path d="M7 66c0-12 11-18 25-18s25 6 25 18z" fill="url(#' + g + ')"/>' +
-      '<path d="M24.500 49.500q7.500 6 15 0" fill="none" stroke="#1B4C99" stroke-width="1.500" stroke-linecap="round"/>' +
-      '<rect x="27.500" y="37" width="9" height="12" rx="4.500" fill="#BC835B"/>' +
-      '<path d="M27.500 44q4.500 3 9 0v-3.500q-4.500 2.500-9 0z" fill="#000" opacity=".1"/>' +
-      '<ellipse cx="32" cy="27.500" rx="10.200" ry="12" fill="#CE966B"/>' +
-      '<path d="M21 27c-1.800-10 4.500-16 11-16s12.800 6 11 16c-1.500-4.500-4-8.200-6.500-9.800-2 3-7.500 5-12 5.200-1.200 1.200-2.500 3.200-3.500 4.600z" fill="#1F2230"/>' +
-      '<path d="M32 17.500v3" stroke="#1F2230" stroke-width="1.200"/>' +
-      '<circle cx="21.500" cy="32" r="1.400" fill="#E3B24A"/><circle cx="42.500" cy="32" r="1.400" fill="#E3B24A"/>' +
-      '<path d="M25.500 26q2-1.300 4 0M34.500 26q2-1.300 4 0" fill="none" stroke="#1F2230" stroke-width="1.400" stroke-linecap="round"/>' +
-      '<circle cx="27.500" cy="28.800" r="1.250" fill="#1F2230"/><circle cx="36.500" cy="28.800" r="1.250" fill="#1F2230"/>' +
-      '<circle cx="32" cy="21.800" r="1" fill="#D93A3A"/>' +
-      '<path d="M32 29.500v3.300q-1.300.7-2.200 0" fill="none" stroke="#A66A45" stroke-width="1.200" stroke-linecap="round"/>' +
-      '<path d="M28 35.300q4 3 8 0" fill="none" stroke="#9C4A3C" stroke-width="1.600" stroke-linecap="round"/>';
-    return '<svg class="art-av" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + c + '"><circle cx="32" cy="32" r="32"/></clipPath>' +
-      '<linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B86F0"/><stop offset="1" stop-color="#1F5FC4"/></linearGradient></defs>' +
-      '<circle cx="32" cy="32" r="32" fill="#E3F1FD"/><g clip-path="url(#' + c + ')">' + body + '</g></svg>';
+    /* customer: shared drawing with the stage figure (see VRM.art.person) */
+    return '<svg class="art-av" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + c + '"><circle cx="32" cy="32" r="32"/></clipPath>' + personDefs(g) +
+      '<radialGradient id="' + g + 'bg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#F4F7FB"/><stop offset="1" stop-color="#DCE4EF"/></radialGradient></defs>' +
+      '<circle cx="32" cy="32" r="32" fill="url(#' + g + 'bg)"/><g clip-path="url(#' + c + ')">' + personShapes(g) + '</g></svg>';
+  }
+
+  /* the example customer, drawn once for the profile card and for the stage. Flat, calm, a little shading; a generic illustration, not a likeness of anyone.
+     Long dark hair with a side parting, a deep blue kurta with a thin gold edge, a sand dupatta over one shoulder, small gold earrings and a bindi. */
+  function personDefs(p) {
+    return '<radialGradient id="' + p + 'sk" cx=".42" cy=".32" r=".85"><stop offset="0" stop-color="#EEC09B"/><stop offset="1" stop-color="#D39B73"/></radialGradient>' +
+      '<linearGradient id="' + p + 'hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312A37"/><stop offset="1" stop-color="#15111A"/></linearGradient>' +
+      '<linearGradient id="' + p + 'kt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37638F"/><stop offset="1" stop-color="#25486D"/></linearGradient>' +
+      '<linearGradient id="' + p + 'dp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7D8B6"/><stop offset="1" stop-color="#CDB483"/></linearGradient>';
+  }
+  function personShapes(p) {
+    return '<path d="M13.500 64C11.500 46 11.500 31 16.500 21.500 20.500 14 26.500 10.500 32 10.500S43.500 14 47.500 21.500c5 9.500 5 24.500 3 42.500z" fill="url(#' + p + 'hr)"/>' +
+      '<path d="M6 64C6 52.500 16.500 46.500 32 46.500S58 52.500 58 64z" fill="url(#' + p + 'kt)"/>' +
+      '<path d="M43 47.600C49.500 49.200 54.500 54.500 56.500 64H49C48 58.500 46 54.500 40.500 51.600z" fill="url(#' + p + 'dp)"/>' +
+      '<rect x="28" y="35.500" width="8" height="13" rx="4" fill="#C98F68"/>' +
+      '<path d="M28 43.500Q32 47 36 43.500V40.500Q32 43.200 28 40.500z" fill="#6B3E26" opacity=".18"/>' +
+      '<path d="M24.500 48.300Q32 55 39.500 48.300" fill="none" stroke="#DDBB74" stroke-width="1.200" stroke-linecap="round"/>' +
+      '<path d="M22 26.500C22 19.800 26.500 16.200 32 16.200S42 19.800 42 26.500C42 33.500 38.200 39.600 32 39.600S22 33.500 22 26.500z" fill="url(#' + p + 'sk)"/>' +
+      '<g class="avd"><circle cx="22.300" cy="31.200" r=".95" fill="#DDBB74"/><ellipse cx="22.300" cy="33.300" rx=".6" ry="1" fill="#DDBB74"/>' +
+      '<circle cx="41.700" cy="31.200" r=".95" fill="#DDBB74"/><ellipse cx="41.700" cy="33.300" rx=".6" ry="1" fill="#DDBB74"/></g>' +
+      '<path d="M21.500 28C19.500 18.800 25.500 11.800 32 11.800S44.500 18.800 42.500 28C41.600 23.600 39.200 20.300 36.400 18.600 34.300 21.800 29 23.600 24.200 23.600 22.800 24.900 22 26.300 21.500 28z" fill="url(#' + p + 'hr)"/>' +
+      '<g class="avd"><path d="M26.200 15C29.300 13.100 34.700 13.100 38.200 15.300" fill="none" stroke="#6A5B74" stroke-width=".8" stroke-linecap="round" opacity=".5"/>' +
+      '<circle cx="26" cy="32" r="2.300" fill="#E58C8C" opacity=".16"/><circle cx="38" cy="32" r="2.300" fill="#E58C8C" opacity=".16"/>' +
+      '<path d="M25.800 25.500q2.200-1.200 4.400-.2M33.800 25.300q2.200-1 4.400.2" fill="none" stroke="#2A2028" stroke-width=".85" stroke-linecap="round" opacity=".8"/>' +
+      '<ellipse cx="28" cy="28.300" rx="1.050" ry="1.150" fill="#2A2028"/><ellipse cx="36" cy="28.300" rx="1.050" ry="1.150" fill="#2A2028"/>' +
+      '<path d="M26.300 27.200q1.700-1.300 3.400 0M34.300 27.200q1.700-1.300 3.400 0" fill="none" stroke="#1B1520" stroke-width=".75" stroke-linecap="round"/>' +
+      '<path d="M32 29.800q-.9 2.200.3 2.700" fill="none" stroke="#B57C5A" stroke-width=".75" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M29.400 35q2.600 1.900 5.200 0" fill="none" stroke="#A4505A" stroke-width="1.100" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="22.200" r=".85" fill="#8E2F3A"/></g>';
   }
 
   /* a policy-portal screen with a surrender value and "viewed three times": the quiet signal behind the main example.
@@ -71,14 +85,14 @@ window.VRM = window.VRM || { pages: {} };
   function spot(kind, size) {
     var s = size || 52, inner;
     if (kind === 'call') {
-      inner = '<rect width="52" height="52" rx="16" fill="#E3F1FD"/>' +
-        '<rect x="16" y="9" width="20" height="34" rx="5" fill="#fff" stroke="#1E88E5" stroke-width="2"/><path d="M23 13h6" stroke="#9CC7F5" stroke-width="2" stroke-linecap="round"/>' +
-        '<g fill="#1E88E5"><rect x="19.500" y="25" width="2.400" height="6" rx="1.200"/><rect x="23.500" y="21" width="2.400" height="14" rx="1.200"/><rect x="27.500" y="24" width="2.400" height="8" rx="1.200"/><rect x="31.500" y="27" width="2.400" height="3" rx="1.200"/></g>' +
+      inner = '<rect width="52" height="52" rx="16" fill="#E7F2FA"/>' +
+        '<rect x="16" y="9" width="20" height="34" rx="5" fill="#fff" stroke="#367CA6" stroke-width="2"/><path d="M23 13h6" stroke="#9CC7F5" stroke-width="2" stroke-linecap="round"/>' +
+        '<g fill="#367CA6"><rect x="19.500" y="25" width="2.400" height="6" rx="1.200"/><rect x="23.500" y="21" width="2.400" height="14" rx="1.200"/><rect x="27.500" y="24" width="2.400" height="8" rx="1.200"/><rect x="31.500" y="27" width="2.400" height="3" rx="1.200"/></g>' +
         '<circle cx="40" cy="38" r="8.500" fill="#E31E24" stroke="#fff" stroke-width="2"/><path d="M36.500 36.500c2-1.800 5-1.800 7 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>';
     } else if (kind === 'kept') {
-      inner = '<rect width="52" height="52" rx="16" fill="#E4F6EB"/>' +
-        '<rect x="13" y="9" width="24" height="31" rx="5" fill="#fff" stroke="#1FAF5A" stroke-width="2"/><path d="M18 17h14M18 22h14M18 27h8" stroke="#A9DDBE" stroke-width="2" stroke-linecap="round"/>' +
-        '<circle cx="37" cy="37" r="9.500" fill="#1FAF5A" stroke="#fff" stroke-width="2"/><path d="M32.500 37l3 3 5-5.500" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+      inner = '<rect width="52" height="52" rx="16" fill="#E8F4EB"/>' +
+        '<rect x="13" y="9" width="24" height="31" rx="5" fill="#fff" stroke="#469364" stroke-width="2"/><path d="M18 17h14M18 22h14M18 27h8" stroke="#A9DDBE" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="37" cy="37" r="9.500" fill="#469364" stroke="#fff" stroke-width="2"/><path d="M32.500 37l3 3 5-5.500" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
     } else if (kind === 'held') {
       inner = '<rect width="52" height="52" rx="16" fill="#FDE7E8"/>' +
         '<path d="M26 9l13 5v10c0 9-5.500 15-13 18-7.500-3-13-9-13-18V14z" fill="#fff" stroke="#E31E24" stroke-width="2" stroke-linejoin="round"/><path d="M21.500 21.500l9 9M30.500 21.500l-9 9" stroke="#E31E24" stroke-width="2.400" stroke-linecap="round"/>';
@@ -88,5 +102,5 @@ window.VRM = window.VRM || { pages: {} };
     return '<svg class="art-spot" width="' + s + '" height="' + s + '" viewBox="0 0 52 52" aria-hidden="true">' + inner + '</svg>';
   }
 
-  VRM.art = { avatar: avatar, portal: portal, spot: spot };
+  VRM.art = { avatar: avatar, portal: portal, spot: spot, personDefs: personDefs, personShapes: personShapes };
 })();
