@@ -5,20 +5,20 @@
   var $ = VRM.$, ic = VRM.ic, esc = VRM.esc;
 
   var SL = [
-    { mode: 'intro', b: 7, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.' },
-    { mode: 'problem', b: 1, f: 0, e: 'The problem', h: 'Madhuri Dixit gets four messages from us in one hour.', p: 'A collections reminder, a welcome note, a renewal nudge and a survey, each sent by a different team. None can see what the others sent. To Madhuri it is one company, and it feels like noise.' },
-    { mode: 'memory', panel: 'c360', b: 2, f: 1, e: 'The memory', h: 'VRM starts from one live picture of Madhuri.', p: 'Customer 360 already holds her policy, payments and every past touch. VRM makes it decision-ready: fresh within hours, with what she does on MyAccount and what she has told us on top.' },
-    { mode: 'moments', panel: 'board', b: 3, f: 2, e: 'The moments', h: 'Every moment that matters, in one place.', p: 'From the welcome call to maturity, plus the moments a customer starts. The quiet ones matter most: reading the surrender terms again, late at night, tells us something long before a complaint does.' },
-    { mode: 'brain', panel: 'brain', b: 4, f: 3, e: 'Inside the brain', h: 'Four questions, asked in order, every time.', p: 'Madhuri opens her surrender value page three times in a week. Can we call? Should we? How? Then what? The first is a hard rule owned by Compliance. The rest are scored, and every answer is written down.' },
-    { mode: 'after', panel: 'after', b: 5, f: 4, e: 'After the call', h: 'The result becomes the next move.', p: 'The call ends with a result and a promise. VRM turns it into a task for the senior service desk, with the context attached, so nobody asks Madhuri to repeat herself. Later, an agent can pick up the same task.' },
-    { mode: 'inbound', panel: 'inbound', b: 6, f: 5, e: 'When customers ask', h: 'A customer can ask anything. VRM answers first.', p: 'Madhuri asks on WhatsApp when her next premium is due, or whether she can add cover for her daughter. She gets her answer first. Only after, and only with her consent, VRM may suggest something useful.' },
-    { mode: 'learn', panel: 'learn', b: 7, f: 6, e: 'It learns', h: 'It learns from every outcome. People hold the dial.', p: 'Each call and message is compared with a control group, so VRM learns what actually helps. People decide how much it does alone, and anyone can pause a moment.' },
-    { mode: 'path', panel: 'bento', b: 7, f: -1, e: 'The path', h: 'Each stage goes live with its own moments.', p: 'Each box shows what must be true first, and the moments that go live with it. VSM proves one. VEM adds the date-driven ones. VRM adds behaviour and the moments the customer starts.' },
-    { mode: 'year', b: 7, f: -1, e: 'The whole picture', h: 'One brain behind every conversation.', p: 'Signals come in, the brain decides, the right channel or person acts, and the result teaches the next decision. Everything we zoomed into, working as one.', cta: true }
+    { mode: 'intro', b: 6, f: -1, e: 'HDFC Life · Servicing vision', h: 'Imagine one brain behind every customer conversation.', p: 'Every call, WhatsApp and email we send, decided in one place by something that knows the whole customer.', more: true },
+    { mode: 'signal', panel: 'signal', b: 1, f: 0, e: 'The moment', h: 'It starts with something Madhuri does.', p: 'She opens her surrender value page three times in five days. Nobody phones her, and today nobody would even know. VRM reads it as a worry about her policy, before it becomes a mis-selling complaint.' },
+    { mode: 'memory', panel: 'c360', b: 2, f: 1, e: 'The memory', h: 'First, one live picture of Madhuri.', p: 'Her MyAccount visit lands in Customer 360 beside her policy, payments and every past touch. Fresh within hours, so the next step starts from the whole picture.' },
+    { mode: 'brain', panel: 'brain', b: 3, f: 2, e: 'Inside the brain', h: 'Then four questions, asked in order, every time.', p: 'Can we call? Should we? How? Then what? The first is a hard rule owned by Compliance. The rest are scored, and every answer is written down.' },
+    { mode: 'after', panel: 'after', b: 4, f: 3, e: 'After the call', h: 'The result becomes the next move.', p: 'The call ends with a result and a promise. VRM turns it into a task for the senior service desk, with the context attached, so nobody asks Madhuri to repeat herself. Results also teach the next decision, and people can pause any moment.' },
+    { mode: 'inbound', panel: 'inbound', b: 5, f: 4, e: 'When customers ask', h: 'A customer can ask anything. VRM answers first.', p: 'Madhuri asks on WhatsApp when her next premium is due, or whether she can add cover for her daughter. She gets her answer first. Only after, and only with her consent, VRM may suggest something useful.' },
+    { mode: 'moments', panel: 'board', b: 6, f: 5, e: 'The moment library', h: 'She is one of thirty-four moments.', p: 'Each is a trigger and a playbook. Pick any one to see its stage and what it needs to go live. The quiet behaviour signals matter most.' },
+    { mode: 'path', panel: 'bento', b: 6, f: -1, e: 'The path', h: 'Moments go live in three stages.', p: 'VSM proves one. VEM adds the date-driven ones. VRM adds behaviour, and the moments the customer starts.' },
+    { mode: 'year', b: 6, f: -1, e: 'The whole picture', h: 'One brain behind every conversation.', p: 'Signals come in, the brain decides, the right channel or person acts, and the result teaches the next decision. Everything we zoomed into, working as one.', cta: true }
   ];
   var N = SL.length;
   /* the pieces the picture is built from, in the order the chapters add them */
-  var LAYERS = ['Channels', 'Customer 360', 'Moments', 'The brain', 'After the call', 'When customers ask', 'Learning and control'];
+  var LAYERS = ['The moment', 'Customer 360', 'The brain', 'After the call', 'When customers ask', 'Moment library'];
+  var BROWSE = [['#/flows', 'How it works'], ['#/features', 'Features'], ['#/impact', 'Impact'], ['#/roadmap', 'Roadmap']];
 
   VRM.pages.vision = {
     nav: 'Vision', icon: 'story', title: 'Vision', noHead: true,
@@ -31,15 +31,15 @@
             '<div class="hud-bar">' +
               '<div class="hud-pick"><span class="hud-k">See it run</span>' +
                 '<div class="chips" role="group" aria-label="Choose a customer moment">' +
+                  '<button class="chip" data-s="surrender" type="button">Surrender value ×3</button>' +
                   '<button class="chip" data-s="debit" type="button">Auto-debit off</button>' +
-                  '<button class="chip" data-s="policy" type="button">New policy</button>' +
-                  '<button class="chip" data-s="bday" type="button">Birthday</button>' +
-                  '<button class="chip" data-s="complaint" type="button">Severe complaint</button>' +
+                  '<button class="chip" data-s="repeat" type="button">Calls twice</button>' +
+                  '<button class="chip" data-s="grievance" type="button">Grievance page</button>' +
                 '</div>' +
               '</div>' +
               '<div class="hud-steps">' +
                 '<ol class="steps" id="steps"><li data-i="0"><span>1</span>Signal</li><li data-i="1"><span>2</span>Decide</li><li data-i="2"><span>3</span>Act</li><li data-i="3"><span>4</span>Remember</li></ol>' +
-                '<p class="stage-text" id="stageText">A customer switches off auto-debit at month 13.</p>' +
+                '<p class="stage-text" id="stageText">Madhuri opens her surrender value page three times in five days.</p>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -48,13 +48,13 @@
               '<svg id="vrm" role="img" aria-labelledby="vrm-t vrm-d" viewBox="-410 -224 900 534" preserveAspectRatio="xMidYMid meet"><title id="vrm-t">How VRM works</title><desc id="vrm-d">An isometric picture. A customer moment enters the VRM tower, which decides whom to reach, how and about what. A sub-agent takes the moment, one or more channels reach the customer, and the outcome is saved to Customer 360.</desc></svg>' +
             '</div>' +
             '<ol class="layers" id="layers" aria-label="What the picture is built from">' + LAYERS.map(function (n, k) { return '<li data-k="' + k + '" title="' + n + '"><i></i>' + n + '</li>'; }).join('') + '</ol>' +
+            '<div class="browse" id="sbrowse"></div>' +
             '<div class="vpanel" id="vpanel" aria-live="polite"></div>' +
-            '<button class="zhint" id="szh" type="button"></button>' +
           '</div>' +
           '<div class="sty-nav">' +
             '<button class="icon-btn" id="sprev" type="button" aria-label="Previous">' + ic('prev', 18) + '</button>' +
             '<button class="icon-btn" id="splay" type="button" aria-label="Pause the animation"></button>' +
-            '<button class="icon-btn" id="snext" type="button" aria-label="Next">' + ic('next', 18) + '</button>' +
+            '<button class="pri" id="snext" type="button"></button>' +
             '<div class="sty-prog" id="sprog" role="group" aria-label="Slides"></div>' +
             '<span class="sty-cnt" id="scnt"></span>' +
             '<button class="mot" id="smot" type="button" hidden></button>' +
@@ -71,10 +71,13 @@
       }
       function userPlay(v) { playing = v; setPlay(); VRM.iso.pause(!v); }
       var swapT = 0, modeT = 0, shown = -1, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function browse(skipFlows) {
+        return '<span>Browse</span><button type="button" class="lnk" data-open="board">' + ic('features', 13) + 'Moment library</button>' +
+          BROWSE.filter(function (l) { return !(skipFlows && l[0] === '#/flows'); }).map(function (l) { return '<a class="lnk" href="' + l[0] + '">' + l[1] + '</a>'; }).join('');
+      }
       function copyHtml(c) {
         return '<p class="sty-e">' + (i === 0 ? '' : String(i).padStart(2, '0') + ' · ') + esc(c.e) + '</p><h2 class="sty-h">' + esc(c.h) + '</h2><p class="sty-p">' + esc(c.p) + '</p>' +
-          (c.panel && !phone.matches ? '<div class="sty-zoom"><button class="btn zoom" id="szoom" type="button"></button></div>' : '') +
-          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a><a class="link" href="#/roadmap">Roadmap and what it takes ' + ic('next', 14) + '</a></div>' : '');
+          (c.cta ? '<div class="sty-cta"><a class="btn primary" href="#/flows">See how it works ' + ic('next', 16) + '</a></div>' : '');
       }
       /* the old text slides out, the new text slides in; the picture on the right keeps going the whole time */
       function swapCopy(c, dir) {
@@ -88,7 +91,7 @@
       }
       /* The picture on the right is one canvas. A slide either looks at part of the world (the camera moves), or zooms right into it:
          the world scales up and fades, and the inside view scales up out of the same spot. Leaving does it in reverse. Slides never advance on their own. */
-      var art = $('#stage', el), host = $('#vpanel', el), isoWrap = $('#isoWrap', el), navEl = $('.sty-nav', el), panelT = 0, fitT = [];
+      var art = $('#stage', el), browseEl = $('#sbrowse', el), host = $('#vpanel', el), isoWrap = $('#isoWrap', el), navEl = $('.sty-nav', el), panelT = 0, fitT = [];
       var base = { paused: function () { return !playing; }, hold: function () {}, calm: function () { return !!(VRM.motion && VRM.motion.calm()); } };
       var phone = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
       var rowMax = function () { return root.clientHeight - navEl.offsetHeight - 6; };
@@ -119,25 +122,31 @@
         }
         pn.classList.remove('msr');
       }
-      /* The inside view is opened and closed by the person: a button, a click on the picture, and Esc. Nothing zooms on its own. */
-      var zoomed = false, clearT = 0;
-      function zoomUi() {
-        var can = !!SL[i].panel && !phone.matches;
-        art.classList.toggle('can-zoom', can);
-        var b = $('#szoom', el), h = $('#szh', el);
-        var label = zoomed ? 'Zoom out' : 'Zoom in', icon = ic(zoomed ? 'zout' : 'zin', 17);
-        if (b) { b.innerHTML = icon + '<span>' + label + '</span>'; b.setAttribute('aria-pressed', zoomed ? 'true' : 'false'); b.setAttribute('aria-label', zoomed ? 'Zoom out to the whole picture' : 'Zoom in to see inside'); }
-        h.innerHTML = icon + '<span>' + label + '</span>';
-        h.setAttribute('aria-label', zoomed ? 'Zoom out to the whole picture (Esc)' : 'Zoom in to see inside');
-        h.tabIndex = can ? 0 : -1;
+      /* The inside view is opened and closed by the person, never on its own. One button does the next thing: Zoom in, then Zoom out, then Next. */
+      var zoomed = false, clearT = 0, seen = {};
+      var pri = $('#snext', el);
+      function canZoom() { return !!SL[i].panel && !phone.matches; }
+      function step() {
+        if (zoomed) return ['zout', 'Zoom out'];
+        if (canZoom() && !seen[i]) return ['zin', 'Zoom in'];
+        return ['next', i === 0 ? 'Start the story' : 'Next'];
       }
-      function zoomIn() {
-        var id = SL[i].panel;
-        if (!id || zoomed) return;
+      function zoomUi() {
+        art.classList.toggle('can-zoom', canZoom());
+        var st = step();
+        pri.innerHTML = '<span>' + st[1] + '</span>' + ic(st[0], 17);
+        pri.setAttribute('aria-label', st[1] === 'Zoom in' ? 'Zoom in to see inside' : st[1] === 'Zoom out' ? 'Zoom out to the whole picture' : st[1]);
+        pri.classList.toggle('zm', st[0] !== 'next');
+        pri.disabled = (st[0] === 'next' && i === last);
+      }
+      function zoomIn(id) {
+        var pid = id || SL[i].panel;
+        if (!pid || zoomed) return;
         clearTimeout(clearT); fitT.forEach(clearTimeout); fitT = [];
         zoomed = true;
+        if (!id) seen[i] = true;
         sizeBox();
-        VRM.panels.open(id, host, base);
+        VRM.panels.open(pid, host, base);
         fit();
         art.classList.add('has-panel');
         fitT = [1800, 6500].map(function (ms) { return setTimeout(fit, ms); });
@@ -153,11 +162,18 @@
         clearT = setTimeout(function () { if (!zoomed) host.innerHTML = ''; }, quick ? 100 : 2000);
         zoomUi();
       }
-      function toggleZoom() { if (zoomed) zoomOut(); else zoomIn(); }
+      /* the primary button, and the right arrow key */
+      function advance() {
+        if (zoomed) zoomOut();
+        else if (canZoom() && !seen[i]) zoomIn();
+        else next();
+      }
+      /* the left arrow key and the back button: out of the inside view first, then back a slide */
+      function back() { if (zoomed) zoomOut(); else prev(); }
       function setPanel(id) {
         /* phones show the view straight away; on a laptop the world is shown first and the person zooms in */
         if (zoomed) zoomOut();
-        if (id && phone.matches) { clearTimeout(clearT); setTimeout(function () { sizeBox(); VRM.panels.open(id, host, base); art.classList.add('has-panel'); zoomed = true; }, 40); }
+        if (id && phone.matches) { clearTimeout(clearT); setTimeout(function () { sizeBox(); VRM.panels.open(id, host, base); art.classList.add('has-panel'); }, 40); }
         zoomUi();
       }
       var rzT = 0;
@@ -169,6 +185,8 @@
         var c = SL[i];
         if (zoomed) zoomOut(); else if (phone.matches && art.classList.contains('has-panel')) { art.classList.remove('has-panel'); VRM.panels.close(host); zoomed = false; }
         root.classList.toggle('is-intro', i === 0);
+        art.classList.toggle('has-browse', !!(c.more || c.cta));
+        browseEl.innerHTML = (c.more || c.cta) ? browse(!!c.cta) : '';
         swapCopy(c, i >= from ? 1 : -1);
         Array.prototype.forEach.call(layers.children, function (li, k) { li.classList.toggle('built', k < c.b); li.classList.toggle('now', k === c.f); });
         playing = true; setPlay();
@@ -195,30 +213,33 @@
         mot.setAttribute('aria-label', m.full ? 'Full motion is on. Switch to calm motion.' : 'Your system asks for less motion, so movement is calm. Play full motion.');
       }
       mot.addEventListener('click', function () { VRM.motion.set(!VRM.motion.full); setMot(); });
-      function sync() { $('#sprev', el).disabled = (i === 0); $('#snext', el).disabled = (i === last); }
+      function sync() { $('#sprev', el).disabled = (i === 0 && !zoomed); zoomUi(); }
       prog.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(+b.getAttribute('data-i')); });
-      $('#snext', el).addEventListener('click', next);
-      $('#sprev', el).addEventListener('click', prev);
+      pri.addEventListener('click', advance);
+      $('#sprev', el).addEventListener('click', back);
       play.addEventListener('click', function () { userPlay(!playing); });
       function key(e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var t = e.target && e.target.tagName;
         if (/INPUT|SELECT|TEXTAREA/.test(t)) return;
         if (e.key === 'Escape' && zoomed) { zoomOut(); e.preventDefault(); }
-        else if (e.key === 'ArrowRight') { next(); e.preventDefault(); }
-        else if (e.key === 'ArrowLeft') { prev(); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { advance(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft') { back(); e.preventDefault(); }
         else if (e.key === ' ' && t !== 'BUTTON' && t !== 'A') { userPlay(!playing); e.preventDefault(); }
       }
-      copy.addEventListener('click', function (e) { if (e.target.closest('#szoom')) toggleZoom(); });
-      $('#szh', el).addEventListener('click', function (e) { e.stopPropagation(); toggleZoom(); });
-      art.addEventListener('click', function (e) { if (!zoomed && SL[i].panel && !phone.matches) zoomIn(); });
+      art.addEventListener('click', function (e) {
+        var o = e.target.closest('[data-open]');
+        if (o) { if (!phone.matches) zoomIn(o.getAttribute('data-open')); return; }
+        if (e.target.closest('a')) return;
+        if (!zoomed && canZoom() && !phone.matches) zoomIn();
+      });
       document.addEventListener('keydown', key);
       setPlay(); setMot();
       VRM.iso.mount();
       sizeBox();
       show(0);
       setTimeout(sizeBox, 400);
-      window.__vrmStory = { show: show, count: N, zoomIn: zoomIn, zoomOut: zoomOut, state: function () { return { i: i, playing: playing, mode: SL[i].mode, panel: SL[i].panel || null, zoomed: zoomed }; } };
+      window.__vrmStory = { show: show, count: N, zoomIn: zoomIn, zoomOut: zoomOut, advance: advance, back: back, state: function () { return { i: i, playing: playing, mode: SL[i].mode, panel: SL[i].panel || null, zoomed: zoomed }; } };
       return function () { clearTimeout(swapT); clearTimeout(modeT); clearTimeout(clearT); clearTimeout(panelT); clearTimeout(rzT); fitT.forEach(clearTimeout); VRM.panels.close(host); document.removeEventListener('keydown', key); window.removeEventListener('resize', onResize); VRM.iso.unmount(); delete window.__vrmStory; };
     }
   };

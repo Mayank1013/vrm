@@ -360,6 +360,12 @@
       el('ellipse', { 'class': 'bow', cx: -4, cy: -2.4, rx: 4, ry: 2.6, transform: 'rotate(-25 -4 -2.4)' }, b);
       el('ellipse', { 'class': 'bow', cx: 4, cy: -2.4, rx: 4, ry: 2.6, transform: 'rotate(25 4 -2.4)' }, b);
     }
+    function dStack(g, f, l, z) {
+      box(g, f - 11, f + 11, l - 10, l + 10, z, z + 4, 'clay');
+      box(g, f - 9, f + 13, l - 8, l + 12, z + 4, z + 8, 'clay');
+      var t = flat(g, f + 2, l + 2, z + 8.1);
+      rect(t, -8, -5, 16, 2.4, 1, '#B5C8EA'); rect(t, -8, -0.4, 10, 2.4, 1, '#CDDAF1'); circ(t, 6, 5.4, 2.6, 'var(--c)');
+    }
     function pin(g, f, l, z, col, glyph) {
       var b = billboard(g, f, l, z);
       el('ellipse', { cx: 0, cy: 1, rx: 7, ry: 3, fill: 'url(#sh)' }, b);
@@ -418,14 +424,14 @@
     var nodes = {}, specs = [];
     function spec(zone, id, f, l, o) { specs.push({ zone: zone, id: id, f: f, l: l, o: o }); }
     ML.forEach(function (l, i) {
-      spec(zMom, 'm' + i, MF, l, { k: 'mom', c: i === 3 ? RED : BLUE, h: [8, 6, 20, 36][i], click: i,
-        draw: [function (g, f2, l2, z) { dDoc(g, f2, l2, z); chip(g, f2, l2, z + 9, 'doc'); }, function (g, f2, l2, z) { dCard(g, f2, l2, z); chip(g, f2, l2, z + 7, 'card'); }, function (g, f2, l2, z) { dGift(g, f2, l2, z); chip(g, f2, l2, z + 17, 'gift'); }, function (g, f2, l2, z) { pin(g, f2, l2, z, RED, 'alert'); }][i] });
+      spec(zMom, 'm' + i, MF, l, { k: 'mom', c: i === 3 ? RED : BLUE, h: [8, 6, 12, 36][i], click: i,
+        draw: [function (g, f2, l2, z) { dDoc(g, f2, l2, z); chip(g, f2, l2, z + 9, 'vision'); }, function (g, f2, l2, z) { dCard(g, f2, l2, z); chip(g, f2, l2, z + 7, 'card'); }, function (g, f2, l2, z) { dStack(g, f2, l2, z); chip(g, f2, l2, z + 10, 'repeat'); }, function (g, f2, l2, z) { pin(g, f2, l2, z, RED, 'alert'); }][i] });
     });
     AF.forEach(function (f, i) { spec(zAgt, 'a' + i, f, AL, { k: 'agt', c: BLUE, h: 36, ghost: i === 3, draw: function (g, f2, l2, z) { dBot(g, f2, l2, z, i === 3); } }); });
     HF.forEach(function (f, i) { spec(zChn, 'c' + i, f, HL, { k: 'chn', c: CHC[i], h: 46, hw: 16, draw: function (g, f2, l2, z) { dBubble(g, f2, l2, z, CHC[i], CHI[i], i * 0.45); } }); });
     spec(zCus, 'cust', UF, UL, { k: 'cust', c: BLUE, h: 54, hw: 21, draw: dAvatar, cap: 'Customer' });
     spec(zCus, 'ctl', XF, UL, { k: 'ctl', c: '#9AA9C4', h: 54, hw: 21, ghost: true, draw: function (g, f, l, z) { dAvatar(g, f, l, z, true); }, cap: 'Control group' });
-    var DEFCAP = { m0: 'New policy', m1: 'Auto-debit off', m2: 'Birthday', m3: 'Complaint', a0: 'Welcome', a1: 'Auto-debit', a2: 'Birthday', a3: 'Voice bot', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
+    var DEFCAP = { m0: 'Surrender value', m1: 'Auto-debit off', m2: 'Calls twice', m3: 'Grievance page', a0: 'Policy review', a1: 'Auto-debit', a2: 'Repeat contact', a3: 'Voice bot', c0: 'Voice', c1: 'WhatsApp', c2: 'SMS', c3: 'Email', c4: 'Human desk' };
     specs.sort(function (a, b) { return (a.l - a.f) - (b.l - b.f); });
     specs.forEach(function (s) {
       var o = s.o, hw = o.hw || 17;
@@ -438,12 +444,13 @@
       o.draw(lift, s.f, s.l, Z0);
       /* a name under (or, for the moments, beside) every object, shown where the slide needs it */
       var capEl = txt(gCaps, '', { 'class': 'cap' }), cx0, cy0, anc;
-      if (o.k === 'mom') { var lp = Q(s.f - hw, s.l - hw, SZ); cx0 = lp[0] - 8; cy0 = lp[1] + 14; anc = 'end'; }
+      if (s.id === 'm0') { var tp0 = Q(s.f, s.l, SZ); cx0 = tp0[0]; cy0 = tp0[1] - 66; anc = 'middle'; }
+      else if (o.k === 'mom') { var lp = Q(s.f - hw, s.l - hw, SZ); cx0 = lp[0] - 8; cy0 = lp[1] + 14; anc = 'end'; }
       else { var bp = Q(s.f, s.l, SZ); cx0 = bp[0]; cy0 = bp[1] + hw + 15; anc = 'middle'; }
       nodes[s.id] = { g: g, f: s.f, l: s.l, top: Z0 + o.h, hw: hw, capEl: capEl, cx: cx0, cy: cy0, anchor: anc, defCap: o.cap || DEFCAP[s.id] || '' };
       if (o.click != null) {
         g.style.cursor = 'pointer';
-        g.addEventListener('click', function () { if (cur === 'intro') choose(o.click === 0 ? 1 : o.click === 1 ? 0 : o.click); });
+        g.addEventListener('click', function () { if (cur === 'intro') choose(o.click); });
       }
     });
 
@@ -510,26 +517,26 @@
 
     /* ---------- scenarios ---------- */
     var SC = [
+      { key: 'surrender', m: 0, a: 0, ch: [0, 1], out: 'Concern heard', dec: 'Call, then WhatsApp',
+        t: ['Madhuri opens her surrender value page three times in five days.',
+            'Whom: Madhuri, consented, no open complaint. How: a call from a trained advisor, then a WhatsApp summary. What: a policy review. Listen first, no selling.',
+            'The policy review agent books the call and hands the advisor her history. She is heard, and the policy is explained.',
+            'Her worry and the answer are saved to Customer 360. The aim is a complaint that never has to be made.'] },
       { key: 'debit', m: 1, a: 1, ch: [0], out: 'Mandate restored', dec: 'Voice · detag playbook',
-        t: ['A customer switches off auto-debit at month 13.',
+        t: ['Madhuri switches off auto-debit at month 13.',
             'Whom: consented, not called this week. How: voice first. What: the detag playbook.',
             'The auto-debit agent calls, hears the reason and offers to restore the mandate.',
             'Outcome and reason are written back to Customer 360, so the next decision starts smarter.'] },
-      { key: 'policy', m: 0, a: 0, ch: [1, 0], out: 'Welcome done', dec: 'WhatsApp, then voice',
-        t: ['A new policy is issued.',
-            'Whom: new customer, consent on file. How: WhatsApp first, voice as the follow-up. What: the welcome playbook.',
-            'The welcome agent sends a WhatsApp note and follows up by voice.',
-            'Preferences and answers are saved, so no other team asks again.'] },
-      { key: 'bday', m: 2, a: 2, ch: [1], out: 'Greeted', dec: 'One WhatsApp line',
-        t: ['It is a customer\'s birthday.',
-            'Whom: eligible, no open complaint. How: one WhatsApp line. What: a personal greeting, no sales push.',
-            'A short, personal message goes out.',
-            'The touch is logged and counts toward contact limits.'] },
-      { key: 'complaint', m: 3, a: null, ch: [4], red: true, out: 'Case owned', dec: 'Skip the bot, call a person',
-        t: ['A complaint signal fires for a high-value customer.',
-            'Whom: this customer, now. How: skip the bot and go to a person. What: alert leadership too.',
-            'The human team calls straight away, with the full history in hand.',
-            'Everything said is written back and the case is tracked to closure.'] }
+      { key: 'repeat', m: 2, a: 2, ch: [1], out: 'Owner named', dec: 'WhatsApp, then senior desk',
+        t: ['Madhuri calls twice in a week about the same refund, and it is still open.',
+            'Whom: Madhuri, now. How: a WhatsApp update first, a named owner behind it. What: the open refund, with the history attached.',
+            'The repeat-contact agent sends the update with a closing date, and tasks the senior service desk.',
+            'The promise and the owner are saved, so the next team sees both and she never repeats herself.'] },
+      { key: 'grievance', m: 3, a: null, ch: [4], red: true, out: 'Heard early', dec: 'Skip the bot, call a person',
+        t: ['Madhuri opens the grievance page twice in one evening.',
+            'Whom: Madhuri, now. How: skip the bot and go to a person. What: a call within hours, and leadership alerted.',
+            'The senior service desk calls first, with her full history in hand, before any complaint is filed.',
+            'Everything said is saved and the case is followed until Madhuri is satisfied.'] }
     ];
 
     var rM = function (i) { return [[MF + 24, ML[i]], [B1, ML[i]], [B1, 0], [-ED, 0]]; };
@@ -673,7 +680,7 @@
       if (text) {
         o = o || {};
         if (o.below) { var b = Q(n.f, n.l, 0); pill(id, text, b[0], b[1] + n.hw + 30, o); }
-        else { var p = Q(n.f, n.l, n.top); pill(id, text, p[0], p[1] - 8, o); }
+        else { var p = Q(n.f, n.l, n.top), lift = id === 'm0' ? 30 : 0; pill(id, text, p[0] + (lift ? 52 : 0), p[1] - 8 - lift, o); }
       }
     }
     function clearPills(keep) {
@@ -807,7 +814,7 @@
 
     /* ---------- what each slide shows ---------- */
     var introIdx = 0, introFrom = 0, yearIdx = 0;
-    var YEAR = [[1, 'Day 1 · New policy'], [2, 'Month 6 · Birthday'], [0, 'Month 13 · Auto-debit off']];
+    var YEAR = [[0, 'Any week · Surrender value ×3'], [1, 'Month 13 · Auto-debit off'], [3, 'Any week · Grievance page']];
     function iterIntro(tok) { var s = SC[introIdx % SC.length]; introIdx++; return play(s, tok, { chip: true }); }
     function iterPeople(tok) { return play(SC[3], tok); }
     function iterStart(tok) { return play(SC[0], tok); }
@@ -970,6 +977,7 @@
     /* the inside views (see panels-*.js) sit over a quiet copy of the world, zoomed to the part they open up. Nothing runs behind them. */
     var idle = function () { return W(3600000); };
     var HUBS = ['pad_h', 'c0', 'c1', 'c2', 'c3', 'c4', 'pad_u', 'cust'];
+    MODES.signal   = { show: ['found', 'tower', 'pad_m', 'm0'], faded: [], caps: { m0: 'Surrender value' }, routes: [rM(0)], title: false, legend: false, cam: look(-130, -40, 24, 1.45), run: idle };
     MODES.memory   = { show: ['found', 'tower', 'f0', 'f1', 'f2', 'f3', 'f4'], faded: [], caps: {}, routes: null, title: false, legend: false, cam: look(0, 46, 30, 1.5), run: idle };
     MODES.moments  = { show: ['found', 'tower', 'pad_m', 'm0', 'm1', 'm2', 'm3'], faded: [], caps: {}, routes: [rM(0), rM(1), rM(2), rM(3)], title: false, legend: false, cam: look(-70, 20, 26, 1.25), run: idle };
     MODES.showcase = { show: FULL, faded: [], caps: {}, routes: null, title: false, legend: false, cam: WHOLE, run: idle };

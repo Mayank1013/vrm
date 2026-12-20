@@ -6,6 +6,33 @@
   var M = VRM.MOMENTS, FAMS = VRM.FAMS, STAGES = VRM.STAGES;
   function $$(s, r) { return VRM.$$(s, r); }
 
+
+  /* =====================================================================
+     0. The moment: what she does, what it may mean, the first move
+     ===================================================================== */
+  D.signal = function (ctx) {
+    var ROW = [
+      ['Checks her surrender value again and again', 'Unsure about the policy', 'A trained advisor calls. Listen first, no selling'],
+      ['Opens the grievance page', 'About to complain', 'A person calls within hours'],
+      ['Calls twice about the same issue', 'Not getting a fix', 'A named owner, and a WhatsApp update'],
+      ['Keeps failing to log in', 'Locked out of her own policy', 'WhatsApp with a one-tap fix'],
+      ['Rereads the policy PDF in week one', 'Doubts what she bought', 'A short explainer, and a call if she wants one']
+    ];
+    var html =
+      '<header class="pn-h"><span class="pn-k">The moment · what she does tells us what she needs</span></header>' +
+      '<div class="sx">' +
+        '<section class="sx-l"><h4>Madhuri, on MyAccount</h4><div class="sx-art">' + VRM.art.portal(300) + '</div>' +
+          '<ol class="sx-k"><li><b>She does</b>Opens her surrender value three times in five days.</li><li><b>It may mean</b>She is unsure about her policy.</li><li><b>Why it matters</b>This is how a mis-selling complaint starts.</li></ol></section>' +
+        '<section class="sx-r"><h4>Behaviours VRM reads, and the first move</h4>' +
+          '<div class="sx-h"><span>She does</span><span>It may mean</span><span>First move</span></div>' +
+          ROW.map(function (r, k) {
+            return '<div class="sx-row' + (k === 0 ? ' hero' : '') + '" style="--k:' + k + '"><b>' + r[0] + '</b><span>' + r[1] + '</span><span>' + r[2] + '</span></div>';
+          }).join('') +
+          '<p class="sx-f">A hypothesis, never a conclusion. People can always correct it.</p></section>' +
+      '</div>';
+    return { html: html, start: function () {} };
+  };
+
   /* =====================================================================
      1. Customer 360: one live profile
      ===================================================================== */
@@ -77,17 +104,26 @@
      ===================================================================== */
   D.board = function (ctx) {
     var fk = ['policy', 'service', 'signal', 'personal', 'world', 'ask', 'grow', 'ai'], n = 0;
-    var DEFAULT = '<b>Each moment is a trigger and a playbook.</b> The dots show the channels it may use. Pick a kind to light it up.';
+    /* what a moment needs before it can go live: its channels, its kind, and its stage */
+    var CHN = { voice: 'Approved call script', wa: 'WhatsApp consent on file', sms: 'Approved SMS template', mail: 'Approved email template', human: 'A desk with capacity' };
+    var FAMN = { signal: 'MyAccount events in hours', world: 'An outside event feed', ask: 'Answers from approved content', grow: 'Customer consent to be offered', policy: 'Policy dates in Customer 360', service: 'Request tracking with a TAT', personal: 'Her goal captured in Customer 360', ai: 'A scoped, consented customer AI' };
+    var TIERN = { 1: 'A control group', 2: 'One contact ledger', 3: 'A decision log' };
+    function needs(m) {
+      var out = [], seenN = {};
+      m.ch.slice(0, 2).map(function (c) { return CHN[c]; }).concat([FAMN[m.f], TIERN[m.t]]).forEach(function (n) { if (n && !seenN[n]) { seenN[n] = 1; out.push(n); } });
+      return out;
+    }
+    var DEFAULT = '<b>Each moment is a trigger and a playbook.</b> Pick any moment to see its stage and what it needs to go live.';
     function pill(m) {
       var d = (n++ * 46);
-      return '<div class="mp" data-f="' + m.f + '" style="--d:' + d + 'ms"><span class="mp-i">' + ic(FAMS[m.f].i, 12) + '</span><span class="mp-n">' + esc(m.s) + '</span><span class="mp-c">' + m.ch.map(P.dot).join('') + '</span></div>';
+      return '<div class="mp" role="button" tabindex="0" data-id="' + m.id + '" data-f="' + m.f + '" style="--d:' + d + 'ms"><span class="mp-i">' + ic(FAMS[m.f].i, 12) + '</span><span class="mp-n">' + esc(m.s) + '</span><span class="mp-c">' + m.ch.map(P.dot).join('') + '</span></div>';
     }
     var cols = STAGES.map(function (s, i) {
       return '<section class="bd-c"><h5><b>' + (i + 1) + '</b>' + s + '</h5>' + M.filter(function (m) { return m.st === i; }).map(pill).join('') + '</section>';
     }).join('');
     var asks = M.filter(function (m) { return m.f === 'ask'; }), ais = M.filter(function (m) { return m.f === 'ai'; });
     var html =
-      '<header class="pn-h"><span class="pn-k">Every moment that matters</span><span class="pn-n">' + M.length + ' moments · 8 stages of a customer\'s life with us</span></header>' +
+      '<header class="pn-h"><span class="pn-k">The moment library</span><span class="pn-n">' + M.length + ' moments · 8 stages of a customer\'s life with us</span></header>' +
       '<div class="bd" data-hot="">' +
         '<div class="bd-g">' + cols + '</div>' +
         '<div class="bd-bands">' +
@@ -114,6 +150,17 @@
           return 4000;
         }, { hold: 0, rest: true });
         lg.forEach(function (b) { b.addEventListener('click', function () { touched = true; var f = b.getAttribute('data-f'); hot(f === cur ? null : f); }); });
+        /* pick any moment: its stage, its channels and what it needs to go live */
+        var pills = $$('.mp', root), sel = null;
+        function pick(p) {
+          touched = true;
+          if (sel) sel.classList.remove('sel');
+          if (sel === p) { sel = null; cap.innerHTML = cur ? '<b>' + FAMS[cur].n + '.</b> ' + FAMS[cur].r + '.' : DEFAULT; return; }
+          sel = p; p.classList.add('sel');
+          var m = M.filter(function (x) { return x.id === p.getAttribute('data-id'); })[0];
+          cap.innerHTML = '<b>' + esc(m.n) + ' · ' + VRM.TIERS[m.t].code + '.</b> ' + (m.fut ? 'Not live today. ' : '') + 'To go live: ' + needs(m).join(', ') + '.';
+        }
+        pills.forEach(function (p) { p.addEventListener('click', function () { pick(p); }); });
       }
     };
   };

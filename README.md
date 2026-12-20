@@ -4,16 +4,15 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 
 ## Pages
 Left navigation, no page scroll on desktop:
-1. **Vision**: one page, ten slides, moved by hand (Prev, Next, arrow keys). Text on the left, one white-clay 3D isometric world on the right. Slide 1 shows the whole vision; each later slide shows one part of it. Zooming is by hand, Prezi-style: press Zoom in (or click the picture) and the world scales up into the inside view, slowly; Zoom out (or Esc, Prev, Next) comes back. Nothing zooms on its own. Every object in the world carries an icon, and each slide keeps only what it needs, to keep the visual, thinking and memory load low. The running example is a made-up customer, Madhuri Dixit. Change the name in the files if you prefer another.
-   - **The problem**: four teams message Madhuri in one hour.
-   - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred, with a timeline. She checks her surrender value three times in five days on the policy portal; VRM updates the profile and decides on a friendly call.
-   - **The moments**: all 34 moments across eight life stages, with a family filter. Behaviour signals (what a customer does on MyAccount or the app) are highlighted.
+1. **Vision**: one page, nine slides, moved by hand. One primary button does the whole walk: it reads Zoom in, then Zoom out, then Next (and Start the story on the first slide). Prev, the arrow keys and Esc also work. Text on the left, one white-clay 3D isometric world on the right. Slide 1 shows the whole vision and a small See it run row (four behaviour scenarios); each later slide follows Madhuri from the moment to the end. Zooming is by hand and Prezi-style: the picture itself can also be clicked to zoom in. Nothing zooms on its own. Every page is reachable from the first and last slide through the quiet Browse row under the picture (Moment library, How it works, Features, Impact, Roadmap). The running example is a made-up customer, Madhuri Dixit. Change the name in the files if you prefer another.
+   - **The moment**: she opens her surrender value page three times in five days. What she does, what it may mean, and the first move for five behaviours.
+   - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred, with a timeline.
    - **Inside the brain**: four gates in order (can we, should we, how, then what), with three scenarios: the surrender-value signal, the auto-debit pilot, and an offer held because a complaint is open.
-   - **After the call**: one example, start to finish. The result becomes a task for the senior service desk with a context packet, ready for an agent later.
+   - **After the call**: one example, start to finish. The result becomes a task for the senior service desk with a context packet. The result also teaches the next decision, and people can pause any moment.
    - **When a customer asks**: three inbound WhatsApp asks side by side, each with what VRM reads, checks and does.
-   - **It learns**: the learning loop, and autonomy dials (Suggest, Approve, Auto) with a pause for every moment. Complaint cases are locked to people.
-   - **The path**: VSM, VEM and VRM as three rows, each with what must be true first and the moments that go live, plus five shared foundations.
-   - **The whole picture**: the full world, running a few lifecycle scenarios, with links to How it works and the Roadmap.
+   - **The moment library**: all 34 moments across eight life stages, with a family filter. Pick any moment to see its stage (VSM, VEM or VRM) and what it needs to go live. Behaviour signals are highlighted. It can also be opened from the first and last slide.
+   - **The path**: VSM, VEM and VRM as three rows, each with the moments that go live in it. What each stage takes is on the Roadmap page.
+   - **The whole picture**: the full world, running a few lifecycle scenarios, with links to How it works and the other pages.
    The pictures inside the views (people, the portal screen, small spot drawings) are drawn in `art.js`. Icons are from Lucide (ISC licence).
 2. **How it works**: seven animated data flows (auto-debit off, new policy, renewal, complaint, unreachable, birthday, same-day clash). Four bands: Sense, Decide, Act, Learn. A policy gateway gates every send, one arbiter picks a single voice per customer, and every decision leaves a record. Autonomy switch (Shadow, Suggest, Act), Auto/Step playback, 0.5x/1x/2x speed, and keyboard control (arrows, space).
 3. **Features**: the complete feature list (74 capabilities, tagged by phase), searchable.
