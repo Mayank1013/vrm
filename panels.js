@@ -12,7 +12,7 @@
   var FAMS = {
     policy:   { n: 'Policy moments',   r: 'Timely, never repetitive',                       i: 'doc' },
     service:  { n: 'Service moments',  r: 'Never make anyone repeat themselves',                  i: 'tick' },
-    signal:   { n: 'Behaviour signals', r: 'What he does tells us what he needs. A hypothesis, never a conclusion', i: 'vision' },
+    signal:   { n: 'Behaviour signals', r: 'What she does tells us what she needs. A hypothesis, never a conclusion', i: 'vision' },
     personal: { n: 'Personal moments', r: 'Recognise the person, no cross-selling',         i: 'person' },
     world:    { n: 'World moments',    r: 'Act only when it truly affects them',             i: 'bell' },
     ask:      { n: 'Customer asks',         r: 'Answer first, always',                           i: 'chat' },

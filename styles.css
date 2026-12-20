@@ -269,9 +269,12 @@ svg.ic.duo [fill=currentColor]{fill-opacity:1}
 #vrm .av .avn{fill:#E3EAF5;stroke:#C6D3E8;stroke-width:1}
 #vrm .av .avh{fill:url(#avH);stroke:#C6D3E8;stroke-width:1.2}
 #vrm .av.avg .avb,#vrm .av.avg .avn,#vrm .av.avg .avh{fill:#F3F6FB;fill-opacity:.85;stroke:#B9C7E0;stroke-width:1;stroke-dasharray:3 3}
-#vrm .av .avr{fill:#2C3E66}
+#vrm .av .avr{fill:#3A2F45}
 #vrm .av.avg .avr{fill:none;stroke-dasharray:none;stroke:#B9C7E0}
 #vrm .node.cust.on .lift{transform:translateY(-3px)}
+#vrm .chipb{fill:#fff;stroke:rgba(46,123,234,.35);stroke-width:1.2;filter:drop-shadow(0 4px 5px rgba(10,47,110,.2))}
+#vrm .chipb.g{stroke:rgba(154,169,196,.5)}
+#vrm .node .bx.clay .t,#vrm .node .bx.clay .l,#vrm .node .bx.clay .r{stroke:rgba(140,162,204,.45);stroke-width:.9;stroke-linejoin:round}
 /* =====================================================================
    HOW IT WORKS (data flows): quiet panels, borderless rows, one lit path
    ===================================================================== */
@@ -537,12 +540,12 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 .sty-art #vrm{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* what the picture is built from: lights up as the chapters add each piece */
-.layers{list-style:none;margin:0;padding:6px 12px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
-.layers li{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;font-weight:500;color:var(--faint);transition:color .5s}
+.layers{list-style:none;margin:0;padding:6px 12px 20px;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:10px}
+.layers li{display:flex;align-items:center;gap:0;font-size:0;white-space:nowrap;font-weight:500;color:var(--faint);transition:color .5s}
 .layers li i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #C9D3E4;background:transparent;transition:background .5s,box-shadow .5s}
 .layers li.built{color:var(--muted)}
 .layers li.built i{background:var(--mid);box-shadow:none}
-.layers li.now{color:var(--navy);font-weight:600}
+.layers li.now{color:var(--navy);font-weight:600;font-size:12.5px;gap:8px;margin:0 6px}
 .layers li.now i{background:var(--blue);box-shadow:0 0 0 4px rgba(11,92,196,.16)}
 
 /* copy: a fixed-height block so the heading never jumps between slides */
@@ -614,12 +617,28 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
    the view scales up out of the same spot. Leaving does it in reverse.
    ===================================================================== */
 .sty-art{justify-content:center}
-.sty-art .iso-wrap{transition:opacity .9s ease,transform 1.2s cubic-bezier(.45,0,.2,1),visibility 0s}
-.sty-art.has-panel .iso-wrap{opacity:0;transform:scale(1.75);visibility:hidden;transition:opacity .8s ease .1s,transform 1.2s cubic-bezier(.45,0,.2,1),visibility 0s .95s}
-.sty-art .layers{transition:opacity .5s}
-.sty-art.has-panel .layers{opacity:0;visibility:hidden}
-.vpanel{position:absolute;inset:0;z-index:5;border-radius:inherit;background:radial-gradient(120% 100% at 50% 38%,#fff 0%,#F8FAFD 62%,#EEF3FA 100%);opacity:0;visibility:hidden;transform:scale(.6);transform-origin:50% 50%;transition:opacity .55s ease,transform 1s cubic-bezier(.45,0,.2,1),visibility 0s 1s}
-.sty-art.has-panel .vpanel{opacity:1;visibility:visible;transform:none;transition:opacity .75s ease .3s,transform 1.1s cubic-bezier(.2,.9,.2,1) .15s,visibility 0s}
+.sty-art .iso-wrap{transition:opacity 1.3s ease-in-out .55s,transform 1.9s cubic-bezier(.65,0,.25,1),visibility 0s}
+.sty-art.has-panel .iso-wrap{opacity:0;transform:scale(1.75);visibility:hidden;transition:opacity 1.3s ease-in-out .5s,transform 1.9s cubic-bezier(.65,0,.25,1),visibility 0s 1.9s}
+.sty-art .layers{transition:opacity .9s ease-in-out .4s}
+.sty-art.has-panel .layers{opacity:0;visibility:hidden;transition:opacity .6s ease-in-out,visibility 0s .6s}
+.vpanel{position:absolute;inset:0;z-index:5;border-radius:inherit;background:radial-gradient(120% 100% at 50% 38%,#fff 0%,#F8FAFD 62%,#EEF3FA 100%);opacity:0;visibility:hidden;transform:scale(.6);transform-origin:50% 50%;transition:opacity 1s ease-in-out,transform 1.9s cubic-bezier(.65,0,.25,1),visibility 0s 1.9s}
+.sty-art.has-panel .vpanel{opacity:1;visibility:visible;transform:none;transition:opacity 1.3s ease-in-out .7s,transform 1.9s cubic-bezier(.65,0,.25,1),visibility 0s}
+/* the zoom control: one pill on the picture, the same button sits in the text column */
+.sty-art.can-zoom:not(.has-panel){cursor:zoom-in}
+.zhint{position:absolute;z-index:7;display:none;align-items:center;gap:7px;border:1px solid rgba(10,47,110,.14);background:rgba(255,255,255,.92);color:var(--navy,#0A2F6E);font:500 12.5px/1 Poppins,system-ui,sans-serif;padding:9px 14px 9px 11px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(10,47,110,.12);transition:transform .25s ease,box-shadow .25s ease,opacity .5s ease}
+.zhint:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(10,47,110,.18)}
+.zhint svg{flex:none}
+.sty-art.can-zoom .zhint{display:inline-flex}
+.sty-art.can-zoom:not(.has-panel) .zhint{top:14px;left:14px;opacity:0;pointer-events:none}
+.sty-art.can-zoom:not(.has-panel):hover .zhint,.sty-art.can-zoom:not(.has-panel) .zhint:focus-visible{opacity:1;pointer-events:auto}
+@media (hover:none){.sty-art.can-zoom:not(.has-panel) .zhint{opacity:1;pointer-events:auto}}
+.sty-art.has-panel .zhint{top:12px;right:12px;padding:9px;opacity:0;animation:zin .6s ease 1.9s forwards}
+.sty-art.has-panel .zhint span{display:none}
+@keyframes zin{to{opacity:1}}
+.sty-zoom{margin-top:6px}
+.btn.zoom{background:#fff;color:var(--navy,#0A2F6E);border:1px solid rgba(10,47,110,.18);padding:10px 18px 10px 14px;font-size:13.5px;box-shadow:0 4px 14px rgba(10,47,110,.08);transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.btn.zoom:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(10,47,110,.14);background:#F4F8FF}
+@media (prefers-reduced-motion:reduce){.sty-art.can-zoom:not(.has-panel) .zhint::after{display:none}}
 .sty.paused .pn *,.sty.paused .pn *::before,.sty.paused .pn *::after{animation-play-state:paused!important}
 
 .vpanel .pn{width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));transform:scale(var(--z,1));transform-origin:0 0}
@@ -854,7 +873,7 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 .ia-body{padding:11px 10px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:linear-gradient(#FAFCFE,#F1F6FC);flex:1}
 .ib-b{max-width:94%;padding:8px 10px;border-radius:13px;font-size:11.6px;line-height:1.4;color:var(--ink)}
 .ib-b small{display:block;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
-.ib-b.his{align-self:flex-end;background:#E4F6EB;border-bottom-right-radius:4px}
+.ib-b.her{align-self:flex-end;background:#E4F6EB;border-bottom-right-radius:4px}
 .ib-b.bot{align-self:flex-start;background:#fff;box-shadow:0 0 0 1px var(--line);border-bottom-left-radius:4px}
 .ib-b .bt{display:block;margin-top:7px;text-align:center;border-radius:10px;box-shadow:inset 0 0 0 1.2px #1FAF5A;color:#14733B;padding:5px 8px;font-weight:600;font-size:11px}
 .ia-t{background:#fff;border-radius:14px;padding:9px 12px 5px;box-shadow:0 0 0 1px var(--line);flex:none}
@@ -908,9 +927,9 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 /* ---------- 8. the path: three boxes ---------- */
 .pn-n .sgd{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--blue2);margin-right:6px;vertical-align:-1px}
 .bnt{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.bx{flex:1 1 auto;display:grid;grid-template-columns:116px minmax(0,.9fr) minmax(0,1.5fr);gap:8px;min-width:0;opacity:0;transform:translateY(22px);animation:ldIn 1.1s calc(.2s + var(--k)*.9s) cubic-bezier(.2,.9,.2,1) both}
+article.bx{flex:1 1 auto;display:grid;grid-template-columns:116px minmax(0,.9fr) minmax(0,1.5fr);gap:8px;min-width:0;opacity:0;transform:translateY(22px);animation:ldIn 1.1s calc(.2s + var(--k)*.9s) cubic-bezier(.2,.9,.2,1) both}
 @keyframes ldIn{to{opacity:1;transform:none}}
-.bx>*{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line)}
+article.bx>*{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line)}
 .bx-h{padding:11px 13px;border-top:4px solid var(--tc);display:flex;flex-direction:column;gap:4px}
 .bx-c{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--navy);line-height:1.05}
 .bx-h span{font-size:11px;color:var(--ink);font-weight:500;line-height:1.3;display:block}
@@ -918,7 +937,7 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 .bx-n b{display:block;font-size:26px;font-weight:600;color:var(--navy);letter-spacing:-.03em;line-height:1}
 .bx-n span{font-size:10px;color:var(--faint);font-weight:400;margin:0;display:block;margin-top:2px}
 .bx-p{padding:10px 13px 6px}
-.bx h5{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;font-weight:600}
+article.bx h5{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;font-weight:600}
 .bx-p ul{list-style:none;margin:0;padding:0}
 .bx-p li{display:flex;gap:7px;font-size:11px;line-height:1.35;padding:2.5px 0;color:var(--ink)}
 .bx-p li .ic{color:var(--blue);margin-top:2px;flex:none}
@@ -940,7 +959,7 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 
 /* calm motion: keep the fades, drop the travelling and the loops */
 .pn.calm .br .bus,.pn.calm .br .tk .tr,.pn.calm .pn-live i{animation:none}
-.pn.calm .tl.ev,.pn.calm .tl.plan,.pn.calm .ac,.pn.calm .ia,.pn.calm .fw-g,.pn.calm .bx,.pn.calm .bt-f{transform:none}
+.pn.calm .tl.ev,.pn.calm .tl.plan,.pn.calm .ac,.pn.calm .ia,.pn.calm .fw-g,.pn.calm article.bx,.pn.calm .bt-f{transform:none}
 .pn.calm .pk li,.pn.calm .rs li{transform:none}
 
 @container (max-width:700px){
@@ -957,13 +976,15 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 
 /* phones: the picture is replaced by the view, which grows to fit */
 @media (max-width:900px){
+  .zhint{display:none!important}
+  .sty-art.can-zoom:not(.has-panel){cursor:auto}
   .sty-art{height:auto!important}
   .sty-art.has-panel .iso-wrap{display:none}
   .vpanel{position:static;transform:none;display:none;opacity:1;visibility:visible;overflow:visible;background:transparent;transition:none}
   .sty-art.has-panel .vpanel{display:block;transform:none}
   .vpanel .pn{width:auto;height:auto;transform:none}
   .pn{height:auto;padding:16px 14px 18px}
-  .c3,.fw,.ib,.lr,.bx{grid-template-columns:1fr}
+  .c3,.fw,.ib,.lr,article.bx{grid-template-columns:1fr}
   .bt-f{flex-direction:column;align-items:flex-start;gap:8px}
   .bt-f ul{grid-template-columns:repeat(2,1fr);width:100%}
   .sh-tabs,.sh-tabs:not(.sm),.sh-tabs.sm{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -998,6 +1019,12 @@ body.no-head .page.pg-vision{padding:32px 44px 26px;overflow:hidden}
 .ib-a .ic{fill:none}
 .art-portal{display:block;max-width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(10,47,110,.12))}
 .ev-art{margin-top:9px;line-height:0}
+.vpanel .pn-h{padding-right:46px}
+@media (prefers-reduced-motion:reduce){
+  .sty-art .iso-wrap,.sty-art.has-panel .iso-wrap{transform:none!important;transition:opacity .4s ease!important}
+  .vpanel,.sty-art.has-panel .vpanel{transform:none!important;transition:opacity .4s ease,visibility 0s!important}
+  .sty-art.has-panel .zhint{animation:none;opacity:1}
+}
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */

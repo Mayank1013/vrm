@@ -4,9 +4,9 @@ An app-style concept site for VRM (Virtual Relationship Manager). No build step.
 
 ## Pages
 Left navigation, no page scroll on desktop:
-1. **Vision**: one page, ten slides, moved by hand (Prev, Next, arrow keys). Text on the left, one white-clay 3D isometric world on the right. Slide 1 shows the whole vision; each later slide zooms into one part of it, Prezi-style: the world scales up and fades, the inside view scales up out of the same spot, and leaving zooms back out. The running example is a made-up customer, Umesh Shetty. Change the name in the files if you prefer another.
-   - **The problem**: four teams message Umesh in one hour.
-   - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred, with a timeline. He checks his surrender value three times in five days on the policy portal; VRM updates the profile and decides on a friendly call.
+1. **Vision**: one page, ten slides, moved by hand (Prev, Next, arrow keys). Text on the left, one white-clay 3D isometric world on the right. Slide 1 shows the whole vision; each later slide shows one part of it. Zooming is by hand, Prezi-style: press Zoom in (or click the picture) and the world scales up into the inside view, slowly; Zoom out (or Esc, Prev, Next) comes back. Nothing zooms on its own. Every object in the world carries an icon, and each slide keeps only what it needs, to keep the visual, thinking and memory load low. The running example is a made-up customer, Madhuri Dixit. Change the name in the files if you prefer another.
+   - **The problem**: four teams message Madhuri in one hour.
+   - **The memory**: one live Customer 360 profile, split into Fact, Said and Inferred, with a timeline. She checks her surrender value three times in five days on the policy portal; VRM updates the profile and decides on a friendly call.
    - **The moments**: all 34 moments across eight life stages, with a family filter. Behaviour signals (what a customer does on MyAccount or the app) are highlighted.
    - **Inside the brain**: four gates in order (can we, should we, how, then what), with three scenarios: the surrender-value signal, the auto-debit pilot, and an offer held because a complaint is open.
    - **After the call**: one example, start to finish. The result becomes a task for the senior service desk with a context packet, ready for an agent later.
@@ -41,4 +41,4 @@ This is an internal concept draft that uses an HDFC Life name and illustrative f
 - Rules shown (consent, do-not-disturb, quiet hours, approved templates) are generic real-world constraints, not claims about HDFC Life's actual systems.
 
 ## Accessibility
-Keyboard navigable. If the system asks for reduced motion, the Vision page stays alive in a calm form (fades and drawing routes, no zoom or bobbing) and a small button switches full motion on. Vision: Left and Right arrow keys move between slides, and Space pauses the animation inside a slide. On a phone the diagram pans to each chapter by itself and can be swiped, and the inside views stack in one column.
+Keyboard navigable. If the system asks for reduced motion, the Vision page stays alive in a calm form (fades and drawing routes, no zoom or bobbing) and a small button switches full motion on. Vision: Left and Right arrow keys move between slides, Esc zooms out, and Space pauses the animation inside a slide. On a phone the diagram pans to each chapter by itself and can be swiped, and the inside views stack in one column.

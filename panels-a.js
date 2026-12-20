@@ -11,9 +11,9 @@
      ===================================================================== */
   D.c360 = function (ctx) {
     var TL = [
-      ['voice', 'Day 1', 'Welcome call', 'Answered. His goal is noted: his daughter\'s education.'],
+      ['voice', 'Day 1', 'Welcome call', 'Answered. Her goal is noted: her daughter\'s education.'],
       ['wa', 'Month 3', 'Premium reminder', 'Paid the same day.'],
-      ['wa', 'Month 6', 'Birthday greeting', 'He wrote back: thank you.']
+      ['wa', 'Month 6', 'Birthday greeting', 'She wrote back: thank you.']
     ];
     function tli(x, cls, id) {
       var c = VRM.CH[x[0]];
@@ -23,15 +23,15 @@
       '<header class="pn-h"><span class="pn-k">Customer 360 · one live profile</span><span class="pn-r"><span class="pn-live"><i></i><span id="c3up">Live</span></span><button class="pn-rp" type="button" aria-label="Replay this view">' + ic('replay', 13) + 'Replay</button></span></header>' +
       '<div class="c3">' +
         '<div class="c3-l">' +
-          '<div class="c3-id">' + VRM.art.avatar('umesh', 58) + '<div><b>Umesh Shetty</b><span>34 · Mumbai · Hindi and English</span><em class="c3-ph" id="c3ph">Month 12 · Renewal</em></div></div>' +
+          '<div class="c3-id">' + VRM.art.avatar('customer', 58) + '<div><b>Madhuri Dixit</b><span>34 · Mumbai · Hindi and English</span><em class="c3-ph" id="c3ph">Month 12 · Renewal</em></div></div>' +
           '<section class="c3-s"><h4><em class="tg tg-f">Fact</em>From our systems</h4>' +
             '<div class="kv"><span>Plan</span><b>Savings with life cover</b></div>' +
             '<div class="kv"><span>Premium</span><b>₹12,500 every quarter</b></div>' +
             '<div class="kv" id="c3ma"><span>MyAccount</span><b>Last visit 2 months ago</b></div>' +
           '</section>' +
-          '<section class="c3-s"><h4><em class="tg tg-s">Said</em>He told us</h4>' +
+          '<section class="c3-s"><h4><em class="tg tg-s">Said</em>She told us</h4>' +
             '<div class="kv"><span>Best time</span><b>After 7 pm</b></div>' +
-            '<div class="kv"><span>Goal</span><b>His daughter\'s education</b></div>' +
+            '<div class="kv"><span>Goal</span><b>Her daughter\'s education</b></div>' +
             '<div class="kv"><span>Consent</span><b class="cs">' + ['voice', 'wa', 'sms'].map(function (k) { return '<span class="cs-i" style="--c:' + VRM.CH[k].color + '">' + VRM.ic(VRM.CH[k].icon, 12) + '</span>'; }).join('') + '<span class="cs-i no">' + VRM.ic('mail', 12) + '</span></b></div>' +
           '</section>' +
           '<section class="c3-s"><h4><em class="tg tg-i">Inferred</em>VRM works out</h4>' +
@@ -42,7 +42,7 @@
         '</div>' +
         '<div class="c3-r"><h4>Everything that has happened</h4><ol class="tls" id="c3tl">' +
           TL.map(function (x) { return tli(x); }).join('') +
-          '<li class="tl ev" id="c3e1"><i class="tl-d">' + ic('vision', 13) + '</i><div><b>Checked his surrender value</b><span>On MyAccount, three times in five days.</span><div class="ev-art">' + VRM.art.portal(250) + '</div></div><em>Month 13</em></li>' +
+          '<li class="tl ev" id="c3e1"><i class="tl-d">' + ic('vision', 13) + '</i><div><b>Checked her surrender value</b><span>On MyAccount, three times in five days.</span><div class="ev-art">' + VRM.art.portal(250) + '</div></div><em>Month 13</em></li>' +
           tli(['voice', 'Today', 'VRM decides', 'A friendly call at 7:10 pm, in Hindi, from a senior service executive. Not a sales call.'], 'plan', 'c3e2') +
         '</ol></div>' +
       '</div>';

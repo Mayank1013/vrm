@@ -39,7 +39,7 @@
   var CHN = [['ch_voice', 'voice', 'then a person'], ['ch_wa', 'wa', 'templates'], ['ch_sms', 'sms', 'registered'], ['ch_mail', 'mail', 'policy kits'],
     ['ch_push', 'push', 'in-app inbox'], ['ch_human', 'human', 'senior desk'], ['ch_alert', 'alert', 'severe cases']];
   CHN.forEach(function (c, i) { node(c[0], 896, RY(i), 128, RH, VRM.CH[c[1]].short, c[2], VRM.CH[c[1]].icon, 'ch', { ch: c[1] }); });
-  node('cust', 1064, 155, 112, 140, 'Customer', 'Umesh S. · ••4821', 'person', 'cust', { tall: true, band: 'cust' });
+  node('cust', 1064, 155, 112, 140, 'Customer', 'Madhuri D. · ••4821', 'person', 'cust', { tall: true, band: 'cust' });
 
   /* bottom band: LEARN (left) and the next owner (right) */
   node('rsp', 40, 488, 170, 40, 'Outcome ledger', 'replies · results', 'tick', 'learn', { band: 'learn' });
@@ -107,15 +107,15 @@
       sh: { would: 'Call 11:20, WhatsApp link after', team: 'Call next day, 15:40', note: 'VRM acts about a day earlier' },
       hops: [
         H('pay', 'bus', 'Mandate detagged', 'The payments system reports that a customer\'s auto-debit mandate was switched off.', { event: 'mandate.detagged', policy: '••4821', reason: 'bank changed', at: '11:18' }),
-        H('bus', 'c36', 'Enrich with history', 'The event is matched to one customer and enriched from Customer 360, which VRM reads but does not own.', { customer: 'Umesh S.', policy_age_months: 12, annual_premium: '₹30,000', last_touch_days: 9 }),
+        H('bus', 'c36', 'Enrich with history', 'The event is matched to one customer and enriched from Customer 360, which VRM reads but does not own.', { customer: 'Madhuri D.', policy_age_months: 12, annual_premium: '₹30,000', last_touch_days: 9 }),
         H('c36', 'risk', 'Score the risk', 'A lapse-risk model scores how likely this policy is to lapse.', { lapse_risk: 0.82, band: 'high', drivers: ['mandate off', 'no app login in 45 days'] }),
         H('risk', 'dec', 'Choose the action', 'The decision engine picks the action with the best expected save, using the playbook for this moment.', { candidates: ['restore_mandate', 'payment_link'], chosen: 'restore_mandate' }, [], { also: ['play'] }),
-        REC({ decision_id: 'D-90214', customer: 'Umesh S.', whom: 'policy ••4821', how: ['voice', 'whatsapp'], what: 'restore auto-debit', when: 'today 11:20', why: ['lapse risk 0.82', 'mandate off'], valid_until: '11:50' }),
+        REC({ decision_id: 'D-90214', customer: 'Madhuri D.', whom: 'policy ••4821', how: ['voice', 'whatsapp'], what: 'restore auto-debit', when: 'today 11:20', why: ['lapse risk 0.82', 'mandate off'], valid_until: '11:50' }),
         PRE('Consent is checked for each channel and purpose. Caps and quiet hours are checked here to plan well, and again at the gateway to enforce.', { voice: true, whatsapp: true, email: false, touches_this_week: 1, cap: 3, window: '09:00–21:00' },
           [['Voice consent', 'ok'], ['WhatsApp opted in', 'ok'], ['Not on the DND list', 'ok'], ['Email consent', 'no'], ['1 of 3 weekly touches used', 'ok']]),
-        ARB('Many teams want to talk to the same customer. The arbiter lets one voice through at a time, ranked by priority.', { queue: ['mandate restore'], other_pending: 0, winner: 'mandate restore' }, [['Nothing else queued for Umesh', 'ok'], ['Payment at risk ranks first', 'ok']]),
+        ARB('Many teams want to talk to the same customer. The arbiter lets one voice through at a time, ranked by priority.', { queue: ['mandate restore'], other_pending: 0, winner: 'mandate restore' }, [['Nothing else queued for Madhuri', 'ok'], ['Payment at risk ranks first', 'ok']]),
         PLAN('The orchestrator sequences the touches and their fallbacks.', { plan: ['voice now', 'WhatsApp link right after the call', 'SMS reminder at T+24 h if still open'], owner: 'vsm-detag-v1' }),
-        GATE('a_vsm', 'Just before acting, VRM checks that the trigger still holds. If Umesh fixed the mandate an hour ago, the call is dropped.', { recheck: 'mandate still detagged', state_age: '2 s', playbook: 'detag-v1', step: 'call' }, [['Mandate still detagged', 'ok'], ['Decision record still valid', 'ok']]),
+        GATE('a_vsm', 'Just before acting, VRM checks that the trigger still holds. If Madhuri fixed the mandate an hour ago, the call is dropped.', { recheck: 'mandate still detagged', state_age: '2 s', playbook: 'detag-v1', step: 'call' }, [['Mandate still detagged', 'ok'], ['Decision record still valid', 'ok']]),
         ASK('a_vsm', 'The VSM agent never calls on its own. It asks the gateway to send, with the decision record attached.', { ask: 'send', decision_id: 'D-90214', channel: 'voice', script: 'restore-mandate', language: 'en-IN' }),
         SEND('ch_voice', 'Gateway approves, the call goes out', 'The gateway checks consent, the call window and the weekly cap once more, then issues a one-time token.', { approval_token: 'T-5517', expires: '15 min', fallback: 'whatsapp' }, [['Consent on file', 'ok'], ['11:20 is inside 09:00–21:00', 'ok'], ['Weekly cap not exceeded', 'ok']]),
         H('ch_voice', 'cust', 'The customer answers', 'The call connects. The agent hears the reason and offers to restore the mandate.', { answered: true, duration: '74 s', reason: 'changed bank', intent: 'will restore' }),
@@ -227,10 +227,10 @@
       hops: [
         H('col', 'bus', 'Premium due in seven days', 'Collections reports a premium due soon.', { event: 'premium.due', due_in_days: 7, amount: '₹30,000' }),
         H('pol', 'bus', 'A birthday, the same morning', 'A second system reports something for the same customer within a minute.', { event: 'customer.birthday', date_match: true }),
-        H('bus', 'c36', 'Merge by customer', 'Both events are matched to one customer. Teams that work alone would each send their own message.', { customer: 'Umesh S.', events: ['premium.due', 'customer.birthday'], merged: true }, [['Two events, one customer', 'warn']]),
+        H('bus', 'c36', 'Merge by customer', 'Both events are matched to one customer. Teams that work alone would each send their own message.', { customer: 'Madhuri D.', events: ['premium.due', 'customer.birthday'], merged: true }, [['Two events, one customer', 'warn']]),
         H('c36', 'risk', 'Score the risk', 'The renewal matters more than a greeting, and the model knows it.', { renewal_risk: 0.31, greeting_value: 'low' }),
         H('risk', 'dec', 'Two candidate actions', 'The engine proposes both, each with its expected value.', { candidates: [{ action: 'renewal_reminder', value: 'high' }, { action: 'birthday_greeting', value: 'low' }] }, [], { also: ['play'] }),
-        REC({ decision_ids: ['D-91010', 'D-91011'], whom: 'Umesh S.', what: ['renewal reminder', 'birthday greeting'], note: 'two records, one customer' }, 'Write both decision records', 'Each candidate becomes its own record, so the arbiter can rank them and each can be audited.'),
+        REC({ decision_ids: ['D-91010', 'D-91011'], whom: 'Madhuri D.', what: ['renewal reminder', 'birthday greeting'], note: 'two records, one customer' }, 'Write both decision records', 'Each candidate becomes its own record, so the arbiter can rank them and each can be audited.'),
         PRE('Consent covers both messages.', { sms: true, whatsapp: true, touches_this_week: 1, cap: 3 }, [['Consent on file for both', 'ok'], ['1 of 3 weekly touches used', 'ok']]),
         ARB('One voice, not two. The renewal outranks a greeting, so the greeting waits a day instead of landing on top of it.',
           { ranked: [{ id: 'D-91010', priority: 1 }, { id: 'D-91011', priority: 2 }], winner: 'D-91010', release: 'tomorrow 10:00' },

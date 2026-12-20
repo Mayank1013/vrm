@@ -58,11 +58,16 @@ window.VRM = window.VRM || { pages: {} };
     flask: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/> <path d="M6.453 15h11.094"/> <path d="M8.5 2h7"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     app: '<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/> <path d="M12 18h.01"/>',
-    replay: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>'
+    replay: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>',
+    brain: '<path d="M12 18V5"/> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/> <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/> <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/> <path d="M18 18a4 4 0 0 0 2-7.465"/> <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/> <path d="M6 18a4 4 0 0 1-2-7.465"/> <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+    sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/>',
+    card: '<rect width="20" height="14" x="2" y="5" rx="2"/> <line x1="2" x2="22" y1="10" y2="10"/> <path d="M6 14h2"/>',
+    zin: '<circle cx="11" cy="11" r="8"/> <line x1="21" x2="16.65" y1="21" y2="16.65"/> <line x1="11" x2="11" y1="8" y2="14"/> <line x1="8" x2="14" y1="11" y2="11"/>',
+    zout: '<circle cx="11" cy="11" r="8"/> <line x1="21" x2="16.65" y1="21" y2="16.65"/> <line x1="8" x2="14" y1="11" y2="11"/>'
   };
   VRM.icons = I;
   /* icons made of closed shapes get a soft tint inside the outline */
-  var DUO = { shield: 1, doc: 1, mail: 1, wallet: 1, bell: 1, cal: 1, app: 1, bot: 1, cube: 1, db: 1, gift: 1, users: 1, person: 1, chat: 1, sms: 1, clock: 1, lock: 1, flask: 1, phone: 1, alert: 1, mic: 1 };
+  var DUO = { shield: 1, doc: 1, mail: 1, wallet: 1, bell: 1, cal: 1, app: 1, bot: 1, cube: 1, db: 1, gift: 1, users: 1, person: 1, chat: 1, sms: 1, clock: 1, lock: 1, flask: 1, phone: 1, alert: 1, mic: 1, brain: 1, card: 1 };
   VRM.ic = function (name, size, cls) {
     return '<svg class="ic' + (DUO[name] ? ' duo' : '') + (cls ? ' ' + cls : '') + '" width="' + (size || 20) + '" height="' + (size || 20) +
       '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +

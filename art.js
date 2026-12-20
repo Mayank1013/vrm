@@ -5,7 +5,7 @@ window.VRM = window.VRM || { pages: {} };
   'use strict';
   var uid = 0;
 
-  /* a head-and-shoulders portrait on a soft disc. kind: 'umesh' (the example customer) or 'exec' (a service executive on a headset) */
+  /* a head-and-shoulders portrait on a soft disc. kind: 'customer' (the example customer) or 'exec' (a service executive on a headset) */
   function avatar(kind, size) {
     var k = ++uid, c = 'avc' + k, g = 'avg' + k, s = size || 56, body;
     if (kind === 'exec') {
@@ -26,19 +26,22 @@ window.VRM = window.VRM || { pages: {} };
         '<linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F3F8F"/><stop offset="1" stop-color="#0A2F6E"/></linearGradient></defs>' +
         '<circle cx="32" cy="32" r="32" fill="#FCE6F1"/><g clip-path="url(#' + c + ')">' + body + '</g></svg>';
     }
-    /* umesh: short dark hair, a blue polo */
+    /* customer: long dark hair, a blue top, a small bindi */
     body =
-      '<path d="M6 66c0-13 11-20 26-20s26 7 26 20z" fill="url(#' + g + ')"/>' +
-      '<path d="M24.500 47l7.500 8 7.500-8z" fill="#EAF1FB"/><path d="M24 46.500l8 9 8-9" fill="none" stroke="#1B4C99" stroke-width="1.600" stroke-linejoin="round"/>' +
-      '<rect x="27" y="36" width="10" height="12" rx="4.500" fill="#B87A54"/>' +
-      '<path d="M27 43.500q5 3 10 0v-3q-5 2.500-10 0z" fill="#000" opacity=".1"/>' +
-      '<circle cx="21.200" cy="28.500" r="2.600" fill="#B87A54"/><circle cx="42.800" cy="28.500" r="2.600" fill="#B87A54"/>' +
-      '<ellipse cx="32" cy="27.500" rx="10.800" ry="12.300" fill="#C98E63"/>' +
-      '<path d="M20.800 26c-1.200-9.500 5-15 11.500-15 7 0 12.800 5.500 10.800 15-1-4.200-3-6.800-6.200-7.600-3.600 1.800-9.600 1.800-13.300-.1-3 .9-4.200 3.400-2.800 7.700z" fill="#1F2A44"/>' +
-      '<path d="M25.500 26.200q2-1.200 4 0M34.500 26.200q2-1.200 4 0" fill="none" stroke="#1F2A44" stroke-width="1.500" stroke-linecap="round"/>' +
-      '<circle cx="27.500" cy="29" r="1.250" fill="#1F2A44"/><circle cx="36.500" cy="29" r="1.250" fill="#1F2A44"/>' +
-      '<path d="M32 29.500v3.600q-1.300.7-2.200 0" fill="none" stroke="#A66A45" stroke-width="1.200" stroke-linecap="round"/>' +
-      '<path d="M28 35.200q4 2.800 8 0" fill="none" stroke="#7E4430" stroke-width="1.500" stroke-linecap="round"/>';
+      '<path d="M15 66c-1-24 0-40 6-46 3-5 7-8 11-8s8 3 11 8c6 6 7 22 6 46z" fill="#1F2230"/>' +
+      '<path d="M7 66c0-12 11-18 25-18s25 6 25 18z" fill="url(#' + g + ')"/>' +
+      '<path d="M24.500 49.500q7.500 6 15 0" fill="none" stroke="#1B4C99" stroke-width="1.500" stroke-linecap="round"/>' +
+      '<rect x="27.500" y="37" width="9" height="12" rx="4.500" fill="#BC835B"/>' +
+      '<path d="M27.500 44q4.500 3 9 0v-3.500q-4.500 2.500-9 0z" fill="#000" opacity=".1"/>' +
+      '<ellipse cx="32" cy="27.500" rx="10.200" ry="12" fill="#CE966B"/>' +
+      '<path d="M21 27c-1.800-10 4.500-16 11-16s12.800 6 11 16c-1.500-4.500-4-8.200-6.500-9.800-2 3-7.500 5-12 5.200-1.200 1.200-2.500 3.200-3.500 4.600z" fill="#1F2230"/>' +
+      '<path d="M32 17.500v3" stroke="#1F2230" stroke-width="1.200"/>' +
+      '<circle cx="21.500" cy="32" r="1.400" fill="#E3B24A"/><circle cx="42.500" cy="32" r="1.400" fill="#E3B24A"/>' +
+      '<path d="M25.500 26q2-1.300 4 0M34.500 26q2-1.300 4 0" fill="none" stroke="#1F2230" stroke-width="1.400" stroke-linecap="round"/>' +
+      '<circle cx="27.500" cy="28.800" r="1.250" fill="#1F2230"/><circle cx="36.500" cy="28.800" r="1.250" fill="#1F2230"/>' +
+      '<circle cx="32" cy="21.800" r="1" fill="#D93A3A"/>' +
+      '<path d="M32 29.500v3.300q-1.300.7-2.200 0" fill="none" stroke="#A66A45" stroke-width="1.200" stroke-linecap="round"/>' +
+      '<path d="M28 35.300q4 3 8 0" fill="none" stroke="#9C4A3C" stroke-width="1.600" stroke-linecap="round"/>';
     return '<svg class="art-av" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="' + c + '"><circle cx="32" cy="32" r="32"/></clipPath>' +
       '<linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B86F0"/><stop offset="1" stop-color="#1F5FC4"/></linearGradient></defs>' +
       '<circle cx="32" cy="32" r="32" fill="#E3F1FD"/><g clip-path="url(#' + c + ')">' + body + '</g></svg>';

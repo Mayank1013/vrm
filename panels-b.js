@@ -1,4 +1,4 @@
-/* Panels 4 to 6: inside the brain, after the call, when he asks. */
+/* Panels 4 to 6: inside the brain, after the call, when she asks. */
 (function () {
   'use strict';
   var $ = VRM.$, ic = VRM.ic, esc = VRM.esc, P = VRM.pnx, D = VRM.panelDefs;
@@ -17,16 +17,16 @@
   ];
   /* each scenario: the moment, what each gate says (status, line 1, line 2), and where it ends up */
   var BR = [
-    { tab: 'Checks surrender value', moment: 'Checks surrender value on MyAccount · Umesh', end: 'Voice call · 7:10 pm · Hindi', endCh: 'voice',
+    { tab: 'Checks surrender value', moment: 'Checks surrender value on MyAccount · Madhuri', end: 'Voice call · 7:10 pm · Hindi', endCh: 'voice',
       g: [['ok', 'Passed. Consent, quiet hours.', 'No open complaint. 0 of 3 touches.'],
-          ['ok', 'Priority 1: he may be unsure.', 'Three visits in five days. A hunch.'],
+          ['ok', 'Priority 1: she may be unsure.', 'Three visits in five days. A hunch.'],
           ['ok', 'Friendly call, 7:10 pm, in Hindi.', 'A senior executive. Not a sales call.'],
           ['ok', 'Unsure: the senior desk takes over.', 'Settled: quiet for 30 days.']] },
     { tab: 'Auto-debit switched off', moment: 'Auto-debit switched off · month 13 · the pilot', end: 'Voice call · 7:10 pm · Hindi', endCh: 'voice',
       g: [['ok', 'Passed. Consent, quiet hours.', 'Touches this week: 1 of 3.'],
           ['ok', 'Priority 2 of 3 moments today.', 'Policy at risk, not yet called.'],
           ['ok', 'Voice call, 7:10 pm, in Hindi.', 'Script for "changed bank".'],
-          ['ok', 'Restored: thank him.', 'Not yet: WhatsApp link.']] },
+          ['ok', 'Restored: thank her.', 'Not yet: WhatsApp link.']] },
     { tab: 'A cross-sell offer', moment: 'Cross-sell offer · a customer with a complaint open', end: 'Held · nothing is sent', endCh: 'alert',
       g: [['bad', 'Held. A complaint is open.', 'No promotional consent either.'],
           ['skip', 'Not reached.', ''],
@@ -148,13 +148,13 @@
      5. After the call: one example, start to finish
      ===================================================================== */
   D.after = function (ctx) {
-    var PK = ['What he checked, and when', 'What he said on the call', 'His policy, premium and goal', 'Nothing promised yet, apart from the call-back'];
+    var PK = ['What she checked, and when', 'What she said on the call', 'Her policy, premium and goal', 'Nothing promised yet, apart from the call-back'];
     var html =
       '<header class="pn-h"><span class="pn-k">After the call · one example, start to finish</span><button class="pn-rp" type="button" aria-label="Replay this view">' + ic('replay', 13) + 'Replay</button></header>' +
       '<div class="fwr"><div class="fw" id="fw">' +
         '<section class="ac" id="ac1"><div class="ac-t"><small><b>1</b>The call ends</small>' + VRM.art.spot('call', 40) + '</div>' +
-          '<div class="ac-d">Unsure about his policy</div>' +
-          '<div class="kv"><span>He said</span><b>"I was told I could take it all back after three years."</b></div>' +
+          '<div class="ac-d">Unsure about her policy</div>' +
+          '<div class="kv"><span>She said</span><b>"I was told I could take it all back after three years."</b></div>' +
           '<div class="kv"><span>Mood</span><b>Worried</b></div>' +
           '<div class="kv"><span>Length</span><b>3 min 12 s</b></div>' +
           '<p class="ac-w">' + ic('db', 13) + 'Written to Customer 360</p>' +
@@ -168,7 +168,7 @@
         '</section>' +
         '<span class="fa" id="fa2"><i></i></span>' +
         '<section class="ac" id="ac3"><div class="ac-t"><small><b>3</b>The result</small>' + VRM.art.spot('kept', 40) + '</div>' +
-          '<div class="ac-d ok">Explained. He keeps the policy.</div>' +
+          '<div class="ac-d ok">Explained. She keeps the policy.</div>' +
           '<ul class="rs">' +
             '<li>' + ic('db', 13) + 'Written to Customer 360</li>' +
             '<li>' + ic('bell', 13) + 'Quiet for 30 days</li>' +
@@ -198,15 +198,15 @@
   };
 
   /* =====================================================================
-     6. When he asks: three asks, side by side, all at once
+     6. When she asks: three asks, side by side, all at once
      ===================================================================== */
   var ASKS = [
-    { n: 'Ask 1', tag: 'A service question', his: 'When is my next premium due?', bot: '12 January, ₹12,500. Want a reminder a week before?',
-      rows: [['Reads', 'His policy record'], ['Checks', 'Nothing to sell here'], ['Does', 'Answers in one line']], out: 'Answered', icon: 'tick' },
-    { n: 'Ask 2', tag: 'A product question', his: 'Can I add some cover for my daughter?', bot: 'Yes, that is possible. Shall an advisor call you tomorrow at 7 pm?', btn: 'Yes, call me',
-      rows: [['Reads', 'Product guide, his goal on file'], ['Checks', 'Consent, no complaint, last offer 140 days ago'], ['Does', 'Offers a needs check, with his yes']], out: 'Offer made, with consent', icon: 'gift' },
-    { n: 'Ask 3', tag: 'A signal he may fit', his: 'My friends keep asking me about insurance.', bot: 'Lovely to hear. Many customers help friends as HDFC Life advisors. Want a short note?', btn: 'Send me the note',
-      rows: [['Reads', 'Five years with us, two referrals'], ['Checks', 'After his question, once in 90 days'], ['Does', 'Invites him to become an advisor']], out: 'Invited, with consent', icon: 'users' }
+    { n: 'Ask 1', tag: 'A service question', her: 'When is my next premium due?', bot: '12 January, ₹12,500. Want a reminder a week before?',
+      rows: [['Reads', 'Her policy record'], ['Checks', 'Nothing to sell here'], ['Does', 'Answers in one line']], out: 'Answered', icon: 'tick' },
+    { n: 'Ask 2', tag: 'A product question', her: 'Can I add some cover for my daughter?', bot: 'Yes, that is possible. Shall an advisor call you tomorrow at 7 pm?', btn: 'Yes, call me',
+      rows: [['Reads', 'Product guide, her goal on file'], ['Checks', 'Consent, no complaint, last offer 140 days ago'], ['Does', 'Offers a needs check, with her yes']], out: 'Offer made, with consent', icon: 'gift' },
+    { n: 'Ask 3', tag: 'A signal she may fit', her: 'My friends keep asking me about insurance.', bot: 'Lovely to hear. Many customers help friends as HDFC Life advisors. Want a short note?', btn: 'Send me the note',
+      rows: [['Reads', 'Five years with us, two referrals'], ['Checks', 'After her question, once in 90 days'], ['Does', 'Invites her to become an advisor']], out: 'Invited, with consent', icon: 'users' }
   ];
   D.inbound = function (ctx) {
     var html =
@@ -214,13 +214,13 @@
       '<div class="ib">' + ASKS.map(function (a, i) {
         return '<article class="ia" data-i="' + i + '"><h5><b>' + a.n + '</b>' + a.tag + '</h5>' +
           '<div class="ia-c"><div class="ia-bar">' + ic('chat', 13) + '<span>HDFC Life · WhatsApp</span></div><div class="ia-body">' +
-            '<div class="ib-r"><div class="ib-b his"><small>Umesh</small>' + esc(a.his) + '</div>' + VRM.art.avatar('umesh', 26) + '</div>' +
+            '<div class="ib-r"><div class="ib-b her"><small>Madhuri</small>' + esc(a.her) + '</div>' + VRM.art.avatar('customer', 26) + '</div>' +
             '<div class="ib-r l"><span class="ib-a">' + ic('bot', 13) + '</span><div class="ib-b bot"><small>HDFC Life</small>' + esc(a.bot) + (a.btn ? '<span class="bt">' + esc(a.btn) + '</span>' : '') + '</div></div>' +
           '</div></div>' +
           '<div class="ia-t"><small>What VRM does</small>' + a.rows.map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div>' +
           '<p class="ia-o">' + ic(a.icon, 13) + a.out + '</p></article>';
       }).join('') + '</div>' +
-      '<p class="ib-f">' + ic('shield', 14) + '<span><b>Answer first.</b> A suggestion comes only after the answer, only with his consent, and never more than once in 90 days.</span></p>';
+      '<p class="ib-f">' + ic('shield', 14) + '<span><b>Answer first.</b> A suggestion comes only after the answer, only with her consent, and never more than once in 90 days.</span></p>';
     return {
       html: html,
       start: function (root) {
